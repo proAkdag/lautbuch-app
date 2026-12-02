@@ -162,7 +162,7 @@ const teil = {
         wahl: [
           { s: 'sz-o-boss-s3-1', wer: 'schaf', tut: 'nascht', was: 'schokobrot', bild: 'Ein Schaf steckt im selben Wohnzimmer den Kopf über den Tisch und nascht Opas Schokobrot, Opa schaut verdutzt zu.' },
           { s: 'sz-o-boss-s3-2', wer: 'koala', tut: 'nascht', was: 'schokobrot', satz: 'Ko-a-la? Ko-a-la nascht O-pas Scho-ko-brot!', bild: 'Ein Koala steckt im selben Wohnzimmer den Kopf über den Tisch und nascht Opas Schokobrot, Opa schaut verdutzt zu.' },
-          { s: 'sz-o-boss-s3-3', wer: 'schaf', tut: 'nascht', was: 'kakao', satz: 'Das Schaf? Das Schaf nascht O-mas Ka-ka-o!', bild: 'Ein Schaf steckt im selben Wohnzimmer den Kopf über den Tisch und nascht aus Omas Tasse Kakao, Opa schaut verdutzt zu.' }
+          { s: 'sz-o-boss-s3-3', wer: 'schaf', tut: 'nascht', was: 'kakao', satz: 'Das Schaf? Das Schaf nascht O-pas Ka-ka-o!',  bild: 'Ein Schaf steckt im selben Wohnzimmer den Kopf über den Tisch und nascht aus Omas Tasse Kakao, Opa schaut verdutzt zu.' }
         ]
       }
     ]

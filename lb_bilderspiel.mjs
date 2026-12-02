@@ -108,16 +108,25 @@ export function bilderSpielModul(_A) {
     feld.dataset.ziel = ziel.s;
     fall.append(feld);
     buehne.replaceChildren(fall);
+    passeLauf(buehne);
     return fall;
   }
   const passeLauf = (buehne) => {
     buehne.style.removeProperty('--zs');
     const fall = buehne.querySelector('.serien-fall');
-    if (!fall || !(fall.querySelector('.zuordnen') || fall.classList.contains('abtippen'))) return;
+    const istGeschichte = !!(fall && fall.querySelector('.sinn.geschichte'));
+    if (!fall || !(fall.querySelector('.zuordnen') || fall.classList.contains('abtippen') || istGeschichte)) return;
     const cs = getComputedStyle(buehne);
     const hoch = buehne.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     const breit = buehne.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     if (hoch < 60 || breit < 60) return;
+    if (istGeschichte) {
+      for (let s = 1; s > .5; s -= .04) {
+        if (s < 1) buehne.style.setProperty('--zs', s.toFixed(2));
+        if (fall.getBoundingClientRect().height <= hoch + .5 && Math.max(fall.offsetWidth, fall.scrollWidth) <= breit + .5) break;
+      }
+      return;
+    }
     let zs = 1;
     for (let k = 0; k < 8 && zs > .5; k++) {
       const r = fall.getBoundingClientRect(), unten = Math.max(r.bottom, ...[...fall.querySelectorAll('*')].map(e => e.getBoundingClientRect().bottom));
