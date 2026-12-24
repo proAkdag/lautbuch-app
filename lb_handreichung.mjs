@@ -1,6 +1,6 @@
 const LAUTBUCH_HANDREICHUNG = {
   titel: 'So begleiten Sie Ihr Kind',
-  einleitung: 'Mein Lautbuch ist ein Leseanfang für Kinder von etwa fünf bis sechs Jahren. Es ist nicht zum Alleinspielen gedacht. Sie sitzen daneben, Ihr Kind liest, und Sie sprechen: Das Lautbuch hat keine Stimme.',
+  einleitung: 'Mein Lautbuch ist ein Leseanfang für Kinder von etwa fünf bis sechs Jahren. Es ist nicht zum Alleinspielen gedacht. Sie sitzen daneben, Ihr Kind liest, und Sie sprechen: Das Lautbuch liest nicht vor. Stimmen gibt es nur im Radio (siehe „Boss, Truhe, Radio und Bilder-Spiel“).',
   abschnitte: [
     {
       id: 'kurz', titel: 'Kurz gefasst: So nutzen Sie das Lautbuch', symbol: 'hinweis',
@@ -27,7 +27,7 @@ const LAUTBUCH_HANDREICHUNG = {
         { p: 'Die Idee stammt aus dem Elif-Bâ, einer alten Lesefibel. Dort lernt man zuerst alle Buchstaben und verbindet sie dann mit einem Vokal nach dem anderen. So ist auch das Lautbuch gebaut: Im Prolog kommen die Konsonanten, danach ist jeder Vokal ein eigener Ort, an dem sich alle Konsonanten mit ihm verbinden.' },
         { liste: [
           'Laut statt Buchstabenname: M klingt „mmm“, nicht „em“. Nur mit dem Laut lässt sich zusammenziehen: mmm-aaa wird MA. Aus „em-a“ wird kein Wort.',
-          'Silbe vor Wort: Die Silbe ist der kleinste Schritt, den ein Kind sicher gehen kann. Unter jeder Silbe eines Worts steht ein Bogen. Er zeigt, was zusammengehört.',
+          'Silbe vor Wort: Die Silbe ist der kleinste Schritt, den ein Kind sicher gehen kann. Unter jeder Silbe eines Worts steht ein Bogen. Er zeigt, was zusammengehört. Die Bögen lassen sich ausblenden (siehe „Eine Lektion: Üben am Kartentisch“).',
           'Nur Gelerntes: So kann Ihr Kind jedes Wort selbst herausfinden. Raten ist nicht nötig.',
           'Ruhe statt Wettbewerb: Es gibt keine Punktzahl, keine Zahlen als Fortschritt, keine Zeitvorgabe und kein Rot. Was gelingt, leuchtet golden. Was noch nicht gelingt, wird leise grau.'
         ] },
@@ -54,7 +54,7 @@ const LAUTBUCH_HANDREICHUNG = {
         { liste: [
           'Das kleine Feuer brennt am Ort, an dem Ihr Kind gerade ist. Es ist dasselbe Feuer wie in der Leiste (siehe „Am Feuer: jede Sitzung beginnt hier“).',
           'Kieselsteine an einem Ort zeigen: Hier liegen Stolpersteine. Antippen öffnet sie.',
-          'Truhe, Staffelei und Bücher erscheinen, wenn ein Ort geschafft ist (siehe „Boss, Truhe und Bilder-Spiel“). Solange sie noch nicht geöffnet sind, liegt ein Lichtring um sie.',
+          'Truhe, Staffelei und Bücher erscheinen, wenn ein Ort geschafft ist (siehe „Boss, Truhe, Radio und Bilder-Spiel“). Solange sie noch nicht geöffnet sind, liegt ein Lichtring um sie.',
           'Die Bewohner, das Haus und das Zimmer: siehe „Die Welt lebt“.'
         ] }
       ]
@@ -83,6 +83,7 @@ const LAUTBUCH_HANDREICHUNG = {
         { p: 'Ab und zu liegt eine schon goldene Karte aus einer früheren Lektion dazwischen. So bleiben zum Beispiel ch und ie wach. Lesen Sie sie einfach mit.' },
         { p: 'Der Reiter „Stolpersteine“ sammelt die Karten dieser Lektion, die noch wackeln: gestolperte aus dem Üben und vorgezeigte aus dem Zeigen. Liest Ihr Kind dort eine Karte selbst, ist der Stein weg.' },
         { p: 'Der Knopf „Aa“ oben rechts ändert die Schrift: GROSS, klein oder gemischt (im Prolog stehen groß und klein fest). Das Gold gilt je Schrift. Wer in GROSS sicher ist, darf in klein noch üben. Im Reiter Stolpersteine wählen Sie dort auch, ob nur diese Lektion oder alle Lektionen des Orts drankommen.' },
+        { p: 'Hinter „Aa“ blenden Sie auch die Silbenbögen aus und wieder ein. Tippen Sie auf „ohne Bögen“, wenn Ihr Kind Wörter schon sicher liest. Das gilt im ganzen Buch, nur im Radio bleiben die Bögen. Ein kurzer Tipp mit dem Finger auf ein Wort lässt seine Silben trotzdem aufleuchten.' },
         { p: 'Sind alle Karten golden, wird der Tisch hell. Dann geht es zum nächsten Blatt oder zum Zeigen, oder Sie üben einfach weiter. Alles golden zu haben ist keine Pflicht: Das Zeigen ist immer offen.' }
       ]
     },
@@ -100,12 +101,19 @@ const LAUTBUCH_HANDREICHUNG = {
       ]
     },
     {
-      id: 'boss', titel: 'Boss, Truhe und Bilder-Spiel', symbol: 'boss',
+      id: 'boss', titel: 'Boss, Truhe, Radio und Bilder-Spiel', symbol: 'boss',
       teile: [
         { p: 'Am Ende jedes Orts wartet der Boss. Er mischt alles, was an diesem Ort gelernt wurde, und läuft wie ein Zeigen: Anlauf, „Jetzt du.“, Wörter aus dem Vorrat, Sätze, Sinnprobe. Ist der Boss geschafft, öffnet sich der nächste Ort.' },
         { p: 'Danach kommen Truhe und Staffelei aus dem Tor des Orts heraus und landen gleich neben ihm, an manchen Orten auch ein Buch. Ein Lichtring zeigt, was Ihr Kind noch nicht geöffnet hat.' },
         { p: 'Die Truhe und die Staffelei stehen am Ort und auf der Karte. Die Truhe ist der Schatz: ein Blatt mit Rätseln, Zungenbrechern, Witzen und, sobald Ihr Kind genug Laute kennt, echten Sprichwörtern, nur zum Lesen, ohne Prüfung. Die Einträge stehen kreuz und quer, je weiter Ihr Kind ist, desto mehr quer oder kopfüber. Ihr Kind dreht das iPad (das Blatt bleibt dabei liegen wie Papier) oder tippt auf „drehen“. Die Lösung eines Rätsels steht klein auf dem Kopf. Ein angetippter Eintrag leuchtet kurz auf. Mit „drucken“ kommt das Blatt aufs Papier. Die Staffelei öffnet das Bilder-Spiel, einen Bonus: Ihr Kind zieht Wörter auf das passende Bild. Unter „abtippen“ legt es Wörter auch selbst aus Buchstaben-Kacheln und tippt dann auf „Prüfen“. Unter „Geschichte“ steht ein Satz über drei Bildern, die sich nur in einer Sache unterscheiden; Ihr Kind tippt das Bild an, das zum Satz passt. Jedes der drei Bilder hat seinen eigenen Satz, darum wechselt, welches Bild gemeint ist. Hat Ihr Kind eine Aufgabe einmal golden gemacht, bleibt ihr Rahmen golden, auch beim Weiterüben.' },
         { p: 'Achten Sie im Bilder-Spiel darauf, dass Ihr Kind zuerst das Wort liest und dann das Bild sucht. Wer nur auf die Bilder schaut, rät.' },
+        { p: 'Nach dem Boss von Tor 1 steht im Ort neben Truhe und Staffelei auch ein Radio. Es ist ein Bonus. Oben stehen drei Zeichen für drei Stufen, alle sind offen:' },
+        { liste: [
+          'Sehen und schneiden: Ein Wort steht ohne Bögen da. Ihr Kind tippt zwischen die Buchstaben, wo eine Silbe endet, und dann auf „Prüfen“. Hat das Wort nur eine Silbe, tippt es gleich auf „Prüfen“.',
+          'Hören und Bögen legen: Ihr Kind schaltet das Radio an und sucht den Sender. Dann spricht eine Stimme ein Wort. Für jede Silbe legt Ihr Kind einen Bogen und tippt dann auf „Prüfen“. Ein Tipp auf den Lautsprecher spielt das Wort noch einmal. Für das nächste Wort sucht Ihr Kind wieder den Sender.',
+          'Hören und schreiben: Erst legt Ihr Kind die Bögen und tippt auf „Prüfen“. Dann füllt es sie mit Buchstaben-Kacheln und prüft noch einmal.'
+        ] },
+        { p: 'Drei Wörter hintereinander ohne Fehler machen eine Stufe golden. Nach einem Fehler zählt Ihr Kind wieder von vorn. Goldene Stufen bleiben golden. Hören Sie nichts, prüfen Sie zuerst die Lautstärke. Kann das Gerät das Wort nicht abspielen, steht das ganz unten. Dann drücken Sie lange auf den Lautsprecher und lesen das Wort vor, das kurz erscheint.' },
         { p: 'Jedes Bild, das Ihr Kind einmal richtig zugeordnet oder abgetippt hat, kommt in die Galerie. Dort hat jeder Ort eine Wand. Bilder, die noch fehlen, sind leere Rahmen im Nebel. Tippen Sie Bilder an, um sie auszuwählen. „Üben“ startet das Bilder-Spiel mit dieser Auswahl, ohne Auswahl mit allen gesammelten Bildern. „farbig drucken“ und „zum Ausmalen“ öffnen eine Druckvorschau (Seite hoch oder quer, Bilder je Seite, mit oder ohne Wort; für die Bilder aus den Geschichten passt quer meist besser); „drucken“ macht daraus ein A4-PDF.' }
       ]
     },
@@ -115,7 +123,7 @@ const LAUTBUCH_HANDREICHUNG = {
         { p: 'Gelesenes zieht ein: Nach jedem Boss ziehen die Figuren aus den Sätzen dieses Orts auf die Karte. Tippt Ihr Kind eine Figur an, grüßt sie, zeigt eine ihrer Eigenarten und kommt mit. Noch ein Tipp schickt sie heim. Auch die Kinder Elif, Conrad, Nora, Ida und Toni ziehen ein, jedes an seinem Ort; wer von ihnen als Figur wandert, steht nicht zugleich als Bewohner auf der Karte oder im Zimmer. Geht Ihr Kind mit einer Begleitung zu einer anderen Figur, spielen die beiden eine kleine Geschichte. Im Vorbeigehen geschieht nichts von selbst, so bleibt die Karte ruhig.' },
         { p: 'Im Haus auf der Karte liegt das Zimmer Ihres Kindes (auch über „Zimmer“ in der Leiste). Dort hängen die gesammelten Bilder an den Wänden, die Laute stehen als Klötze im Regal, die Schatzblätter liegen in der Truhe. Eine Figur zieht ins Haus, wenn Ihr Kind mit ihr als Begleitung zum Haus geht oder sie auf „Zimmer“ in der Leiste zieht. Bis zu drei Figuren können dort wohnen; wer an einem früheren Tag eingezogen ist, steht beim nächsten Öffnen wieder draußen. An der Pinnwand legt Ihr Kind aus Wörtern, die es schon lesen kann, eine eigene Karte, die es zeigen oder drucken kann. Am Laut-Rad dreht es Silben zusammen.' },
         { p: 'An der Wand des Zimmers hängt eine Uhr. Sie zeigt die Zeit des Geräts, ohne Tick und ohne Sekundenzeiger. Daneben hängt ein Kalender mit dem heutigen Tag als Zahl. Ein Tipp zeigt beides groß, die Uhr mit Ziffern zum Uhrlesen und den Kalender mit dem Wochentag als Lesewort, sobald Ihr Kind alle Laute darin kennt (für die meisten Tage ab Tor 1). Ist an der Wand zu wenig Platz, etwa im Hochformat, hängt nur die Uhr; groß ist auch dann beides zu sehen.' },
-        { p: 'Unterwegs findet Ihr Kind acht Bilderbücher und das Reisebuch mit den Bildern seiner Sinnproben. Fünf davon sind kleine Bücher mit wenigen Sätzen je Seite: nach A, O, E, Tor 1 und Ü. Ihr Kind kann sie lesen, sobald der Ort geschafft ist. Die drei großen kommen später. Ein Buch liegt nach einem geschafften Ort am Weg; antippen hebt es auf, danach steht es im Zimmer. Ab dem vierten Buch öffnet ein Tipp auf das Bücherbord „Meine Bücher“ mit allen Umschlägen. Quer liegt es da wie ein aufgeschlagenes Buch, links der Text, rechts das Bild; im Hochformat steht das Bild über dem Text. Dazu kommen ein Zierband und die Seitenzahl. Geblättert wird mit den Holzpfeilen oder durch Wischen; das Buch merkt sich die Seite. Auf der Titelseite tragen Sie einmal den Namen Ihres Kindes ein; er steht dann als „Für …“ mit Silbenbögen auf dem Titel. „Ohne Namen“ überspringt das, und dann fragt kein Buch mehr nach; zurück geht es nur über „Lichter löschen“ → „Alles“ → „Name“. Der Name wird nirgends hin geschickt. Er liegt nur im Speicher dieses Geräts und geht nur mit, wenn Sie selbst den Stand übertragen (Sicherung oder QR) oder ein Buch als PDF weitergeben. Die Bücher sind in normaler Groß- und Kleinschreibung gesetzt, wie jedes Buch. Lesen Sie sie gemeinsam: Ihr Kind liest, was es kann, den Rest lesen Sie. Jedes Buch lässt sich farbig oder zum Ausmalen drucken; steht ein Name auf dem Titel, steht er auch im PDF. Nach der letzten Seite kommt eine Endseite. Ein Tipp auf das Buch macht es zu und legt es weg.' }
+        { p: 'Unterwegs findet Ihr Kind acht Bilderbücher und das Reisebuch mit den Bildern seiner Sinnproben. Fünf davon sind kleine Bücher mit wenigen Sätzen je Seite: nach A, O, E, Tor 1 und Ü. Ihr Kind kann sie lesen, sobald der Ort geschafft ist. Die drei großen kommen später. Ein Buch liegt nach einem geschafften Ort am Weg; antippen hebt es auf, danach steht es im Zimmer. Ab dem vierten Buch öffnet ein Tipp auf das Bücherbord „Meine Bücher“ mit allen Umschlägen. Quer liegt es da wie ein aufgeschlagenes Buch, links der Text, rechts das Bild; im Hochformat steht das Bild über dem Text. Dazu kommen ein Zierband und die Seitenzahl. Geblättert wird mit den Holzpfeilen oder durch Wischen; das Buch merkt sich die Seite. Auf der Titelseite tragen Sie einmal den Namen Ihres Kindes ein; er steht dann als „Für …“ auf dem Titel. „Ohne Namen“ überspringt das, und dann fragt kein Buch mehr nach; zurück geht es nur über „Lichter löschen“ → „Alles“ → „Name“. Der Name wird nirgends hin geschickt. Er liegt nur im Speicher dieses Geräts und geht nur mit, wenn Sie selbst den Stand übertragen (Sicherung oder QR) oder ein Buch als PDF weitergeben. Die Bücher sind in normaler Groß- und Kleinschreibung gesetzt, wie jedes Buch. Lesen Sie sie gemeinsam: Ihr Kind liest, was es kann, den Rest lesen Sie. Jedes Buch lässt sich farbig oder zum Ausmalen drucken; steht ein Name auf dem Titel, steht er auch im PDF. Nach der letzten Seite kommt eine Endseite. Ein Tipp auf das Buch macht es zu und legt es weg.' }
       ]
     },
     {
@@ -128,8 +136,9 @@ const LAUTBUCH_HANDREICHUNG = {
           'weiterlesen: springt dorthin, wo Sie zuletzt gearbeitet haben. Nur kurz in einen anderen Ort hineinzuschauen ändert daran nichts.',
           'Zimmer: das Zimmer Ihres Kindes. Dort öffnet das Würfelregal „Meine Laute“ (jeder gelernte Laut leuchtet, die Vokale tragen Kronen) und die Bilderwand die Galerie mit den gesammelten Bildern, zum Üben und zum Drucken.',
           'Vollbild steht in der Schublade „Begleitung“, wo das Gerät es erlaubt.',
+          'Ton: Das Lautbuch macht leise Geräusche, etwa wenn eine Karte landet. Auf der Karte rauscht das Meer, am Feuer knistert es. In der Schublade „Begleitung“ schaltet die Zeile „Ton“ diese Geräusche aus und wieder an, nur für das aufgeschlagene Buch. Die Stimmen im Radio sprechen auch dann.',
           'Der Hinweis zur Lektion liegt oben rechts neben dem Namen der Lektion. Er erscheint beim ersten Öffnen einmal von selbst.',
-          'Begleitung: die Schublade für Sie, mit Hinweis, dieser Handreichung, den Profilen (Bücher anlegen, wechseln, löschen), der Sicherung, dem Weg zurück zum Regal (Startbildschirm), den Zeilen der App (Aktualisieren, Stand auf ein anderes Gerät) und „Lichter löschen“. Eine neue Fassung der App zeigt ein kleiner Punkt an diesem Knopf an. Diese Handreichung lässt sich oben im Fenster mit „Als PDF speichern“ als Datei sichern oder teilen (Mein_Lautbuch_Handreichung.pdf).'
+          'Begleitung: die Schublade für Sie, mit Hinweis, dieser Handreichung, dem Ton, den Profilen (Bücher anlegen, wechseln, löschen), der Sicherung, dem Weg zurück zum Regal (Startbildschirm), den Zeilen der App (Aktualisieren, Stand auf ein anderes Gerät) und „Lichter löschen“. Eine neue Fassung der App zeigt ein kleiner Punkt an diesem Knopf an. Diese Handreichung lässt sich oben im Fenster mit „Als PDF speichern“ als Datei sichern oder teilen (Mein_Lautbuch_Handreichung.pdf).'
         ] },
         { p: 'Lesen Sie den Hinweis kurz, bevor Ihr Kind eine neue Lektion beginnt. Er sagt in ein bis drei Sätzen, worauf es dort ankommt.' }
       ]
@@ -161,7 +170,7 @@ const LAUTBUCH_HANDREICHUNG = {
           'Die Anstrengung loben, nicht die Begabung: „Du hast dir das Wort selbst erarbeitet“ statt „Du bist so schlau“.',
           'Zum Zusammenziehen den Laut halten und in den Vokal gleiten: mmm-aaa. Erst langsam, dann schneller.',
           'Mit einem Stift auf die Laute zeigen, die Ihr Kind gerade liest. Ohne Stift lässt der Fokus schnell nach, und Kinder fangen an zu raten. Jeder Stift oder Gegenstand geht; ein Apple Pencil darf das Display berühren. Am Kartentisch dürfen Finger und Stift auf der Karte ruhen und mitfahren, dabei passiert nichts. Zeigen Sie anfangs selbst, geben Sie den Stift Stück für Stück ab und übernehmen Sie wieder, wenn der Fokus nachlässt.',
-          'Bei Wörtern mit dem Finger oder dem Stift unter den Bögen entlangfahren, Silbe für Silbe.',
+          'Bei Wörtern mit dem Finger oder dem Stift unter den Silben entlangfahren, eine nach der anderen.',
           'Ein kurzer Tipp mit dem Finger auf die Karte lässt die Silben eines Worts nacheinander aufleuchten, am Kartentisch und am Feuer. Nutzen Sie das, wenn Ihr Kind den Faden verliert, und lassen Sie es danach selbst lesen.',
           'Bei Wörtern, die Ihr Kind vielleicht nicht kennt (etwa Ara, Fasan oder Schakal), vorher kurz darüber sprechen. Ein Wort, das man nicht kennt, kann man lesen, aber nicht wiedererkennen.'
         ] },
@@ -216,7 +225,7 @@ const LAUTBUCH_HANDREICHUNG = {
         { p: 'Unten in der Schublade steht „Lichter löschen“. Es öffnet ein Fenster, in dem Sie wählen:' },
         { liste: [
           'Den Bereich: „Alles“ oder „Ab einer Lektion“. Bei „Ab einer Lektion“ tippen Sie erst den Ort (Prolog, A a, I i … bis zum Leuchtturm, die Regel-Tore heißen Tor 1 bis Tor 4), dann die Lektion. Alles davor bleibt stehen. Die gewählte Lektion und alles danach fällt weg, auch der Boss ihres Orts; Truhe, Staffelei, Bewohner und ein noch nicht aufgehobenes Buch verschwinden von der Karte. Schon aufgehobene Bücher bleiben im Zimmer, außer Sie kreuzen „Bücher“ an.',
-          'Den Umfang, mit Häkchen. Vorbelegt sind: Lichter und Boss, goldene Karten am Kartentisch und alte Haken, Stolpersteine, Gold der Bilder- und Abtipp-Aufgaben samt Schatz. Dazu lassen sich ankreuzen: die Galerie, Mitbringsel und Bewohner-Plätze (welche Mitbringsel schon zur Figur geflogen sind, welche Bewohner schon auf der Karte erschienen oder im Haus waren, wo die Figuren standen; was die Figur trägt, folgt ohnehin den gelesenen Lektionen und verschwindet mit den Lichtern) und die Bücher (gefunden, Seite).',
+          'Den Umfang, mit Häkchen. Vorbelegt sind: Lichter und Boss, goldene Karten am Kartentisch und alte Haken, Stolpersteine, Gold der Bilder- und Abtipp-Aufgaben samt Schatz und Radio. Dazu lassen sich ankreuzen: die Galerie, Mitbringsel und Bewohner-Plätze (welche Mitbringsel schon zur Figur geflogen sind, welche Bewohner schon auf der Karte erschienen oder im Haus waren, wo die Figuren standen; was die Figur trägt, folgt ohnehin den gelesenen Lektionen und verschwindet mit den Lichtern) und die Bücher (gefunden, Seite).',
           'Nur bei „Alles“ lassen sich außerdem die gewählte Figur, das Zimmer (Gäste, Pinnwand-Karten, Laut-Rad), der Name und die Einstellungen löschen. Bei „Ab einer Lektion“ sind diese vier grau.',
           'Das Lesezeichen geht mit dem Fortschritt: bei „Alles“ wird es entfernt, bei „Ab einer Lektion“ springt es zu dieser Lektion.'
         ] },
