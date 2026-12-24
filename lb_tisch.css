@@ -1,0 +1,196 @@
+
+@layer schmal {
+  body.im-tisch .raum-huelle { width: min(100%, 1240px); max-height: calc(100 * var(--vh) - var(--oben-voll) - var(--schiene-unten) - 24px); }
+  .raum.raum-tisch { flex: 1; min-height: 0; position: relative; padding: 10px; gap: 8px; display: flex; flex-direction: column; overflow: hidden; }
+  .kt-kopf { flex: none; width: 100%; display: flex; align-items: center; justify-content: center; position: relative; min-height: 46px; padding: 0 56px; }
+  .knopf.kt-werkzeug-knopf { position: absolute; right: 0; top: 0; width: 46px; height: 46px; min-width: 0; min-height: 0; padding: 0; border-radius: 14px; color: var(--tinte-70); }
+  .kt-werkzeug-knopf .sym { font-size: 26px; }
+  .kt-werkzeug { position: absolute; z-index: 9; right: 10px; top: 64px; display: flex; flex-direction: column; gap: 10px; align-items: flex-end; padding: 12px;
+    border-radius: 18px; background: var(--karte); border: 2px solid var(--rand); box-shadow: 0 12px 30px rgb(42 37 32 / .18); }
+
+  .kt-platte { flex: 1; width: 100%; min-height: 0; position: relative; display: grid; gap: 10px clamp(12px, 2.4vw, 30px); padding: clamp(12px, 2.2vw, 24px);
+    grid-template: "stapel mitte gold" minmax(0, 1fr) "fuss fuss fuss" auto / clamp(92px, 13vw, 150px) minmax(0, 1fr) clamp(92px, 13vw, 150px);
+    border-radius: 18px; overflow: hidden; border: 1px solid rgb(120 84 40 / .22);
+    background: linear-gradient(rgb(251 241 222 / .8), rgb(243 226 196 / .74)), url(start/st-holz-oben.jpg) center / 1400px 420px;
+    box-shadow: inset 0 2px 10px rgb(120 84 40 / .12); }
+  .kt-platte > .stolper-leer { grid-area: mitte; align-self: center; }
+
+  .kt-mitte { grid-area: mitte; position: relative; min-width: 0; min-height: 0; touch-action: none; display: grid; place-items: center; z-index: 2; container-type: size; }
+  .kt-karte { grid-area: 1 / 1; position: relative; width: min(100cqw, 820px); height: min(100cqh, 566px, calc(100cqw / 1.45)); max-width: calc(100cqh * 1.45);
+    display: grid; place-items: center; border-radius: 34px;
+    background: var(--karte); box-shadow: 0 1px 0 rgb(255 255 255 / .9) inset, 0 2px 3px rgb(84 56 22 / .16), 0 16px 30px -8px rgb(84 56 22 / .3); will-change: transform; }
+  .kt-karte.geht { z-index: -1; }
+  .kt-rand { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .kt-linie { fill: none; stroke: rgb(42 37 32 / .13); stroke-width: 2; }
+  .kt-goldlinie { fill: none; stroke: var(--gold); stroke-width: 7; }
+  .kt-goldlinie.leer { visibility: hidden; }
+  .kt-karte.ganz { background: var(--gold-grund); }
+  .kt-karte.stein .kt-linie { stroke: var(--asche); stroke-width: 3; stroke-dasharray: 10 9; }
+  .kt-text { position: relative; top: var(--ruck, 0px); font-weight: 700; line-height: 1.15; white-space: nowrap; }
+  .kt-text .silbe::after { border-width: 3px; }
+  .kt-rueck { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+  .kt-karte .herkunft { position: absolute; left: 18px; top: 14px; }
+
+  .knopf.kt-stapel, .kt-gold { position: relative; align-self: center; justify-self: center; width: 82%; aspect-ratio: 1.45; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 12px; background: transparent; box-shadow: none; }
+  .knopf.kt-stapel { grid-area: stapel; z-index: 3; }
+  .kt-gold { grid-area: gold; z-index: 1; }
+  .kt-ablage { position: absolute; left: -11%; top: -14%; width: 122%; height: 128%; pointer-events: none; }
+  .kt-lagen, .kt-lage { position: absolute; inset: 0; }
+  .kt-lage { transition: transform .25s; } .kt-lage svg, .kt-rueck svg { display: block; width: 100%; height: 100%; }
+
+  .kt-fuss { grid-area: fuss; display: grid; grid-template-columns: 1fr auto auto 1fr; align-items: center; gap: clamp(14px, 3vw, 40px); z-index: 3; }
+  .knopf.kt-zurueck { justify-self: start; width: 56px; height: 56px; min-width: 0; padding: 0; border-radius: 50%; }
+  .kt-zurueck .sym { font-size: 26px; }
+  .knopf.kt-schale { min-width: 190px; height: 84px; padding: 0 18px 0 12px; display: flex; align-items: center; gap: 12px; border-radius: 22px; font-size: 18px; color: var(--tinte-70); }
+  .kt-schale-bild { width: 96px; height: 60px; overflow: visible; flex: none; }
+  .knopf.kt-gelesen { min-width: 210px; height: 84px; border-radius: 22px; font-size: 24px; font-weight: 700; border-color: var(--gold); background: var(--gold-grund); }
+  .kt-gelesen .sym { font-size: 32px; color: var(--gold); }
+
+  .kt-platte::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .9s; background: radial-gradient(circle at 50% 42%, rgb(255 226 140 / .75), transparent 62%); }
+  .kt-platte.alles-gold::after { opacity: 1; }
+  .kt-platte.alles-gold .kt-schale, .kt-platte.alles-gold .kt-gelesen { visibility: hidden; }
+  .kt-gold-ruhe { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; gap: 30px; z-index: 2; }
+  .kt-gold-ruhe > .sym { font-size: clamp(90px, calc(22 * var(--vh)), 170px); color: var(--gold); fill: #ffe9ad; }
+  .kt-gold-knoepfe { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+  .kt-gold-knoepfe .knopf { min-height: 60px; font-size: 20px; padding: 0 24px; }
+  .knopf.kt-folgt { border-color: var(--gold); background: var(--karte); font-weight: 700; }
+
+  .kt-uebersicht { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px; background: rgb(250 243 229 / .97); }
+  .kt-uebersicht-feld { flex: 1; min-height: 0; width: 100%; display: flex; justify-content: center; align-items: flex-start; padding: 8px; overflow: hidden; }
+  .kt-uebersicht .knopf.kt-zu { flex: none; min-height: 56px; }
+  .kt-zelle.stufe-1 { box-shadow: inset 0 -4px 0 rgb(200 134 10 / .35); } .kt-zelle.stufe-2 { box-shadow: inset 0 -4px 0 var(--gold); }
+  .kt-zelle.stufe-3 { border-color: var(--gold); background: var(--gold-grund); }
+
+  :is(body.im-tisch, body.im-zeigen, body.boss) .hinweis-karte { top: 0; bottom: auto; height: auto; min-height: var(--oben-voll); max-height: 40%; border-top: 0; border-bottom: 2px solid rgb(138 171 204 / .7); box-shadow: 0 8px 20px rgb(42 37 32 / .1); padding-top: calc(6px + env(safe-area-inset-top)); padding-bottom: 6px; }
+
+  .knopf.schienen-knopf.ding { width: 70px; min-height: 84px; font-size: 12.5px; color: var(--tinte); }
+  .schienen-bild { width: 52px; height: 48px; overflow: visible; }
+  .schiene { gap: 10px; }
+  .knopf.schienen-knopf[data-ziel="mehr"] { min-height: 52px; color: var(--tinte-60); font-size: 11.5px; }
+  .kopf-hinweis { margin-left: auto; }
+  .kruemel { width: 100%; }
+  .knopf.kopf-hinweis { width: 48px; height: 48px; min-width: 0; min-height: 0; padding: 0; border-radius: 14px; color: var(--ueben-dunkel); }
+  .kopf-hinweis .sym { font-size: 26px; }
+
+  .szene-platz { position: relative; display: grid; }
+  .knopf.szene-lupe { position: absolute; right: 6px; bottom: 6px; width: 44px; height: 44px; min-width: 0; min-height: 0; padding: 0; border-radius: 50%; background: rgb(255 250 240 / .94); }
+  .szene-lupe .sym { font-size: 24px; }
+  .knopf.z-galerie { min-width: 0; min-height: 44px; padding: 0 12px; }
+
+  @media (orientation: portrait) and (max-width: 699px) {
+    .kt-platte { grid-template: "stapel gold" 88px "mitte mitte" minmax(0, 1fr) "fuss fuss" auto / 1fr 1fr; padding: 14px 10px 10px; }
+    .knopf.kt-stapel, .kt-gold { width: 84px; align-self: center; }
+    .knopf.kt-stapel { justify-self: start; margin-left: 14px; } .kt-gold { justify-self: end; margin-right: 14px; }
+    .kt-fuss { grid-template-columns: auto 1fr 1.2fr; gap: 8px; }
+    .knopf.kt-zurueck { width: 48px; height: 48px; }
+    .knopf.kt-schale { min-width: 0; height: 72px; padding: 0 6px; flex-direction: column; gap: 0; justify-content: center; font-size: 13px; }
+    .kt-schale-bild { width: 62px; height: 38px; }
+    .knopf.kt-gelesen { min-width: 0; height: 72px; font-size: 20px; padding: 0 8px; }
+    .kt-kopf { padding: 0 50px 0 0; justify-content: flex-start; }
+    .kt-kopf .stolper-reiter .reiter-wort { display: none; }
+    .kt-kopf .blattwahl { flex-wrap: nowrap; } .kt-kopf .knopf.reiter { padding: 0 11px; font-size: 16px; }
+    .knopf.schienen-knopf.ding { min-height: 60px; width: auto; max-width: 90px; } .schienen-bild { width: 34px; height: 30px; }
+  }
+  @media (max-height: 500px) and (orientation: landscape) {
+    .raum.raum-tisch { padding: 4px; }
+    .raum-tisch > .kt-kopf { position: absolute; top: -40px; right: 14px; width: auto; min-height: 0; padding: 0 50px 0 0; }
+    .kt-kopf .stolper-reiter .reiter-wort { display: none; }
+    .knopf.kt-werkzeug-knopf { width: 40px; height: 38px; }
+    .kt-werkzeug { top: 6px; }
+    .raum.raum-tisch { overflow: visible; }
+    .kt-platte { padding: 8px; gap: 6px 12px; grid-template-columns: 74px minmax(0, 1fr) 74px; }
+    .kt-karte { border-radius: 20px; max-width: 100cqw; }
+    .knopf.kt-schale, .knopf.kt-gelesen { height: 48px; font-size: 16px; min-width: 150px; } .kt-schale-bild { width: 52px; height: 32px; }
+    .knopf.kt-zurueck { width: 44px; height: 44px; }
+    .knopf.schienen-knopf.ding { width: 50px; min-height: 50px; } .schienen-bild { width: 36px; height: 32px; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kt-text, .kt-text *, .kt-tafel, .kt-tafel *, .kt-rand * { transition-property: none !important; }
+}
+
+@layer schmal {
+  body.im-zeigen .raum-zeigen { position: relative; overflow: hidden; background: linear-gradient(rgb(253 244 224 / .8), rgb(246 229 194 / .72)), url(start/st-holz-oben.jpg) center / 1400px 420px; box-shadow: inset 0 2px 10px rgb(120 84 40 / .12); }
+  body.im-zeigen .raum .seite.einzeln { width: min(100%, 860px); max-height: 100%; min-height: 0;  }
+  body.im-zeigen .raum .seite.einzeln > .zeile, body.im-zeigen .raum .seite.einzeln > .zeile:is(.jetzt, .gold, .erloschen) { position: relative; isolation: isolate; border-color: transparent; background: none; box-shadow: none; }
+  body.im-zeigen .raum .seite.einzeln > .zeile::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; translate: -50% -50%; box-sizing: border-box;
+    width: min(calc(1 * var(--sb, 800px)), 820px, calc(1.45 * var(--sh, 480px))); height: min(calc(1 * var(--sh, 480px)), 566px, calc(.69 * var(--sb, 800px))); min-height: 100%; border-radius: 34px; background: var(--karte); border: 2px solid rgb(42 37 32 / .1); outline: 2px solid rgb(42 37 32 / .1); outline-offset: -13px;
+    box-shadow: 0 2px 3px rgb(84 56 22 / .16), 0 16px 30px -8px rgb(84 56 22 / .3); transition: background-color .4s ease, border-color .4s ease; }
+  body.im-zeigen .raum .seite.einzeln > .zeile.gold::before { background: var(--gold-grund); border: 6px solid var(--gold); outline-color: transparent; }
+  body.im-zeigen .raum .seite.einzeln > .zeile.erloschen::before { background: var(--asche-grund); border: 3px dashed var(--asche); outline-color: transparent; }
+  body.im-zeigen .raum .seite.einzeln > .zeile:not(.ist-satz) { padding-inline: .45em; max-width: min(100%, 812px, calc(1.45 * var(--sh, 480px) - 8px)); font-size: clamp(40px, min(calc(0.16 * var(--sb, 800px)), calc(0.3 * var(--sh, 480px))), 140px); }
+  body.im-zeigen .raum .seite.einzeln > .zeile.anlauf { font-size: clamp(30px, min(calc(0.09 * var(--sb, 800px)), calc(0.2 * var(--sh, 480px))), 84px); }
+  body.im-zeigen .raum .seite.einzeln > .zeile.ist-satz { font-size: clamp(26px, min(calc(0.08 * var(--sb, 800px)), calc(0.13 * var(--sh, 480px))), 68px); max-width: min(calc(0.92 * var(--sb, 800px)), 760px, calc(1.32 * var(--sh, 480px))); }
+  body.im-zeigen .leiste-unten:has(.ende) { height: auto; min-height: var(--unten); padding-block: 8px; }
+  body.im-zeigen .lauf-punkt { background: rgb(120 84 40 / .28); }
+  body.im-zeigen .lauf-punkt.gold { background: var(--gold); } body.im-zeigen .lauf-punkt.jetzt { background: var(--tinte-60); }
+  body.im-zeigen .raum .eingang { padding: clamp(18px, calc(4 * var(--vh)), 44px) clamp(24px, 6vw, 80px); border-radius: 34px; background: var(--karte); box-shadow: 0 2px 3px rgb(84 56 22 / .16), 0 16px 30px -8px rgb(84 56 22 / .3); }
+  :is(body.im-zeigen, body.boss) .leiste-unten { background: none; border-top: 0; box-shadow: none; }
+  .antwort.am-tisch .knopf.gelesen.zaehlt { border-color: var(--gold); background: var(--gold-grund); }
+  .leiste-unten .ende .knopf { white-space: nowrap; flex: none; }
+  .antwort.am-tisch { margin: 0 auto; gap: clamp(14px, 3vw, 40px); }
+}
+@media (min-width: 700px) and (min-height: 620px) { @layer schmal {
+  :is(body.im-zeigen, body.boss) { --unten: 112px; }
+  .antwort.am-tisch .knopf { min-width: 190px; height: 84px; border-radius: 22px; font-size: 18px; color: var(--tinte-70); }
+  .antwort.am-tisch .knopf.gelesen { min-width: 210px; font-size: 24px; font-weight: 700; color: var(--tinte); }
+} }
+
+@media (max-height: 520px) { @layer schmal {
+  body.im-zeigen .raum .seite.einzeln > .zeile::before { width: min(calc(1 * var(--sb, 800px)), 620px); }
+  body.im-zeigen .raum .seite.einzeln > .zeile.ist-satz { max-width: min(calc(0.92 * var(--sb, 800px)), 560px); }
+  body.im-zeigen .raum .seite.einzeln > .zeile:not(.ist-satz) { max-width: min(100%, 612px); }
+  body.im-zeigen .raum .eingang { padding: 6px 40px; gap: 4px; border-radius: 20px; } body.im-zeigen .raum .eingang .sym.gross { display: none; }
+} }
+@media (max-width: 699px) { @layer schmal {
+  .leiste-unten .ende { flex-wrap: wrap; justify-content: center; gap: 8px 10px; }
+  .leiste-unten .ende .frage-begleitung { flex: 1 0 100%; max-width: none; margin: 0; justify-content: center; }
+  :is(body.im-zeigen, body.boss) .leiste-unten:has(.ende) { height: auto; min-height: var(--unten); padding-block: 8px; background: var(--papier); }
+} }
+
+@layer schmal {
+  .titel-schwelle .boss-feld.boss-tor { width: clamp(170px, 22vw, 270px); overflow: visible; }
+  .boss-tor .tor-fluegel { stroke: none; }
+  .boss-tor .tor-stein { transition: opacity .6s ease; opacity: .62; } .boss-tor:is(.jetzt, .gold, .oeffnet) .tor-stein { opacity: 1; }
+  .boss-tor .tor-hell { opacity: 0; transition: opacity .5s ease; } .boss-tor:is(.gold, .oeffnet) .tor-hell { opacity: 1; }
+  .boss-tor:not(.gold) .tor-hinter { opacity: .8; }
+  .boss-tor .tor-laut { margin-bottom: 7%; padding: .16em .5em .2em; border-radius: .4em; background: var(--karte); border: 2px solid #2c1810; box-shadow: 1px 2px 0 rgb(42 37 32 / .25); }
+  .boss-tor.gold .tor-laut { background: var(--gold-grund); border-color: var(--gold); }
+  .titel-schwelle .feld.trittstein { border: 2.5px solid rgb(44 24 16 / .45); box-shadow: 3px 5px 0 rgb(42 37 32 / .13); }
+  .titel-schwelle .feld.trittstein.jetzt { border-color: #2c1810; box-shadow: 0 0 0 6px var(--tinte-licht), 3px 5px 0 rgb(42 37 32 / .18); }
+  .titel-schwelle .feld.trittstein.gold { border-color: var(--gold); box-shadow: 0 0 20px rgb(200 134 10 / .2), 3px 5px 0 rgb(200 134 10 / .28); }
+  .trittsteine::before { border-top: 4px dotted rgb(120 84 40 / .4); }
+  .schatz-truhe .ding-bild { width: 120px; height: 120px; }
+}
+@media (max-width: 699px), (max-height: 520px) { @layer schmal { .schatz-truhe .ding-bild { width: 76px; height: 76px; } } }
+
+@layer schmal { .schienen-knopf.nimmt { background: var(--gold-grund); box-shadow: inset 0 0 0 3px var(--gold); } }
+
+@layer schmal {
+  .raum.raum-bilder { background: linear-gradient(rgb(251 241 222 / .8), rgb(243 226 196 / .74)), url(start/st-holz-oben.jpg) center / 1400px 420px; box-shadow: inset 0 2px 10px rgb(120 84 40 / .12); }
+  .raum-bilder .serien-fall { background-color: var(--karte); border-color: rgb(42 37 32 / .1); border-radius: 30px; box-shadow: 0 2px 3px rgb(84 56 22 / .16), 0 16px 30px -8px rgb(84 56 22 / .3); }
+  .raum-bilder .serien-fall:is(.golden, .freude) { background-color: var(--gold-grund); border-color: var(--gold); }
+  .raum-bilder .serie-punkt:not(.an) { background: rgb(120 84 40 / .28); }
+  .raum-bilder .knopf.pruefen-knopf { border-radius: 22px; font-weight: 700; border-color: var(--gold); background: var(--gold-grund); }
+}
+
+@layer schmal { .kt-steinflug { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 5; } }
+
+@layer schmal {
+  .falz { position: fixed; z-index: 1500; perspective: 2200px; perspective-origin: 50% 42%; }
+  .fz-bogen, .fz-gross, .fz-viertel, .fz-klappe, .fz-klappe2 { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-style: preserve-3d; }
+  .fz-bogen { transform-origin: 0 0; will-change: transform; }
+  .fz-klappe { transform-origin: 50% 0; will-change: transform; } .fz-klappe2 { transform-origin: 0 50%; will-change: transform; }
+  .fz-halb, .fz-seite { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; background: var(--papier, #f5efe4); box-shadow: inset 0 0 0 2px rgb(44 24 16 / .55); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .fz-klappe .fz-rueck { transform: rotateX(180deg); }
+  .fz-rueck { background: linear-gradient(rgb(120 84 40 / .1), rgb(120 84 40 / 0) 30%), #fbf4e4; }
+  .fz-aussen { transform: rotateY(180deg); background: #fffaf0; box-shadow: inset 0 0 0 5px #2c1810, inset 0 0 0 14px #fffaf0, inset 0 0 0 17px rgb(184 134 11 / .55); display: grid; place-items: center; }
+  .fz-zeichen { display: grid; justify-items: center; gap: 2vh; } .fz-zeichen .ort-bild { width: min(24vh, 20vw); height: auto; } .fz-zeichen b { font-size: min(13vh, 11vw); line-height: 1.1; }
+}
+
+.lb-land.ld-flach :is(.ld-klappt, .ld-ort, .ld-ding, .ld-bewohner, .ld-figur, .ld-lebendig) { visibility: hidden; }
+
+.silbe { transition: background-color .22s, box-shadow .22s; }
+.silbe.licht { background: rgb(138 171 204 / .3); box-shadow: 0 0 .22em .1em rgb(138 171 204 / .3); border-radius: .2em; }
+.silbe.licht::after { border-color: var(--ueben-dunkel); border-width: .07em; }

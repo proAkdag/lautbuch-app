@@ -20,10 +20,12 @@ export function hinweisModul(_A) {
     if (gesehen.includes(id) && !opt.immer) return;
     const k = el('div', 'hinweis-karte');
     k.setAttribute('role', 'note'); k.dataset.hid = id;
-    k.append(sym('haus'), el('span', null, lv.hinweis), knopf('ikon schliessen', '×', () => {
+    k.append(sym('hinweis'), el('span', null, lv.hinweis), knopf('ikon schliessen', '×', () => {
       schreib(HINWEIS_KEY, [...gesehen, id]); geht(k, 10).then(() => k.remove());
     }, 'Hinweis schließen'));
     main.append(k);
+    const tuer = document.body.classList.contains('im-tisch') && document.querySelector('.ueben-tuer'), r = tuer && tuer.getBoundingClientRect();
+    if (r && k.offsetHeight > r.top + 4 && k.offsetHeight < r.bottom) k.style.minHeight = Math.ceil(r.bottom + 2) + 'px';
     kommt(k, opt.immer ? 0 : 500, opt.immer ? 8 : 12, opt.immer ? 220 : 420);
   }
   const hinweisZu = () => {

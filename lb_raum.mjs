@@ -21,7 +21,7 @@ export function raumModul(_A) {
   function level(teil, lv, modus, blatt) {
     leer();
     kopfLeiste(teil, lv.id, lv);
-    const ueb = knopf('reiter-tuer ueben-tuer', mitSymbol('haus', 'Üben'), () => level(teil, lv, 'ueben'), 'Üben');
+    const ueb = knopf('reiter-tuer ueben-tuer', mitSymbol('stapel', 'Üben'), () => level(teil, lv, 'ueben'), 'Üben');
     const zei = knopf('reiter-tuer zeigen-tuer', mitSymbol('raute', 'Zeigen'), () => level(teil, lv, 'zeigen'), 'Zeigen');
     ueb.setAttribute('aria-pressed', String(modus === 'ueben'));
     ueb.append(sym('stein', 'tuer-stein' + (stolper(teil, lv).length ? '' : ' aus')));

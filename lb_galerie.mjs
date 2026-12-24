@@ -5,8 +5,10 @@ import LB_AUSGABE from './lb_ausgabe.mjs';
 import LB_BILDDATEN from './lb_bilder_daten.mjs';
 import LAUTBUCH_FOLGE from './lb_folge.mjs';
 import { ruhig, KURVE, fertigVon, kommt, geht } from './lb_bewegung.mjs';
-import { gesperrtBis, knopf, langDruck } from './lb_knopf.mjs';
+import { gesperrtBis, knopf } from './lb_knopf.mjs';
 import { lies, schreib, schluessel, licht, einst, einstSpeichern } from './lb_speicher.mjs';
+import { weltModul } from './lb_landstand.mjs';
+import { figur as lebendeFigur } from './lb_fig.mjs';
 const { el, faerbe, wort, satz, sym, bild, bildSchluessel, bildPool, ablenkerWoerter } = LB;
 
 export function galerieModul(_A) {
@@ -19,7 +21,7 @@ export function galerieModul(_A) {
   const ruhe = (...x) => _A.ruhe(...x);
   const wiederholen = (...x) => _A.wiederholen(...x);
   const schatz = (...x) => _A.schatz(...x);
-  const schublade = (...x) => _A.schublade(...x);
+  const sammlung = (...x) => _A.sammlung(...x);
   const GALERIE_KEY = 'lautbuch.galerie.v1';
   const sammle = (woerter) => {
     const g = lies(GALERIE_KEY, {}) || {}; let neu = false;
@@ -134,15 +136,14 @@ export function galerieModul(_A) {
           if (g[b.s] || (haupt && licht[t.id][lv.id])) {
             szeneVon.set(b.s, { b, sz });
             const k = knopf('galerie-bild galerie-szene', LB.szeneBild(b), () => {
-              if (k.dataset.lang) { delete k.dataset.lang; return; }
               const an = !gewaehlt.has(b.s);
               if (an) gewaehlt.add(b.s); else gewaehlt.delete(b.s);
               k.classList.toggle('gewaehlt', an); k.setAttribute('aria-pressed', String(an));
             }, sz.replace(/-/g, ''));
-            langDruck(k, () => { k.dataset.lang = '1'; addEventListener('pointerup', () => setTimeout(() => delete k.dataset.lang, 0), { once: true }); szeneGross(b, sz); });
             k.setAttribute('aria-pressed', String(gewaehlt.has(b.s))); k.classList.toggle('gewaehlt', gewaehlt.has(b.s));
             k.dataset.teil = t.id; k.dataset.s = b.s;
-            gesammelt.push([b.s, t]); sr.append(k);
+            const platz = el('div', 'szene-platz'); platz.append(k, knopf('szene-lupe', sym('lupe'), () => szeneGross(b, sz), 'groß ansehen'));
+            gesammelt.push([b.s, t]); sr.append(platz);
           } else { const f = el('div', 'galerie-leer galerie-szene'); f.setAttribute('aria-hidden', 'true'); f.append(el('i', 'galerie-nebel')); sr.append(f); }
         }
         gruppeEl.append(kopf, reihe, el('div', 'galerie-luecke'), sr);
@@ -239,12 +240,13 @@ export function galerieModul(_A) {
   const buchAuf = (id, zu) => window.LB_BUECHER && window.LB_BUECHER.oeffne(id, { zu });
   const zimmerApi = () => ({ licht, TEILE, WEG, wegStand, bewohner: bewohnerJetzt(), lies, schreib, ruhig,
     weg: () => weg(), galerieOrte, istGesammelt, schatz: (t) => schatz(t),
+    laute: () => sammlung(), galerie: () => galerie(),
     figur: { wer: () => figurStand().wer, bild: (s) => { const f = figurVon(s); return f ? figurBild(f) : null; },
       wahl: () => figurWahlen().map(f => ({ s: f.s, name: f.name, bild: figurBild(f) })),
       setze: (s) => { if (figurVon(s)) schreib(FIGUR_KEY, Object.assign(figurStand(), { wer: s })); },
       svg: (s) => figurSvg(s) },
     buecher: window.LB_BUECHER ? { gefunden: () => window.LB_BUECHER.gefunden(), bild: (id) => window.LB_BUECHER.regal(id),
-      titel: (id) => window.LB_BUECHER.titel(id), oeffne: (id, zu) => buchAuf(id, zu) } : null });
+      titel: (id) => window.LB_BUECHER.titel(id), oeffne: (id, zu) => buchAuf(id, zu), alle: () => window.LB_BUECHER.regalAuf() } : null });
   const galerieKopf = (titel = 'Üben') => {
     const kr = el('div', 'kruemel');
     kr.append(knopf('ort-chip', [sym('bild'), el('span', 'chip-zeichen', 'Galerie')], () => galerie(), 'zur Galerie'), el('span', 'krume', '›'), el('span', 'lektion-titel', titel));
@@ -321,7 +323,6 @@ export function galerieModul(_A) {
     leer();
     document.body.classList.add('auf-weg', 'ohne-unten');
     const marke = titelZeile('Mein Lautbuch');
-    langDruck(marke, () => schublade());
     oben.append(marke);
     schieneSetzen('weg');
     const land = el('div', 'weg-land');
@@ -333,10 +334,21 @@ export function galerieModul(_A) {
     const neu = WEG.teile.filter(w => stand[w.id] === 'meister' && !gesehen.has(w.id)).pop();
     const zeig = neu ? wegStand(neu.id) : Object.assign({}, stand);
     schreib(WEG_KEY, WEG.teile.filter(w => stand[w.id] === 'meister').map(w => w.id));
+    if (VERSUCH.land) { welt().zeichne(land, neu); return; }
     const K = wegZeichnen(land, zeig);
     if (neu) nachRegal(() => setTimeout(() => nachRegal(() => { if (land.isConnected) wegLichtung(K, WEG.teile.indexOf(neu), stand); }), ruhig() ? 0 : 700));
     let tR = null;
     hoere(window, 'resize', () => { clearTimeout(tR); tR = setTimeout(() => { if (land.isConnected) { land.replaceChildren(); wegZeichnen(land, wegStand()); } }, 160); });
+  }
+  let weltNeu = null;
+  const welt = () => weltNeu ||= weltModul({ WEG, ortVon, perlenVon, bildPool, wegStand, FIGUR_KEY, figurStand, figurVon, figurWahlen, figurBewohner, mbHat, mbId, wiederholenPool, ruhig, nachRegal, buchAuf, zimmerApi,
+    zimmerDa: zimmerDa && !!window.LB_ZIMMER, imZimmerNeu: () => !!(window.LB_ZIMMER.neu && window.LB_ZIMMER.neu(zimmerApi())), beimGehen: _A.beimGehen,
+    titel, level, schatz, bilderRaum, wiederholen, zimmer: () => zimmer(), finale: () => finale(null), lesezeichenWeiter });
+  const weltHeim = () => { const k = weltNeu && weltNeu.karte(); if (!k || !document.body.classList.contains('auf-weg')) return false; k.heim(); return true; };
+  const weltVerdeckt = () => { if (weltNeu) weltNeu.verdeckt(); };
+  function lesezeichenWeiter(w) {
+    const i = WEG.teile.indexOf(w), lz = lesezeichen(), alt = ortVon(w), st = wegStand(), n = WEG.teile.slice(i + 1).find(x => st[x.id] === 'hier' || st[x.id] === 'offen'), neu = n && ortVon(n);
+    if (neu && neu.lv.length && (!lz || (alt && lz.teil === alt.t.id && alt.ids.includes(lz.level)))) setzeLesezeichen(neu.t, neu.lv[0], (neu.lv[0].blaetter || neu.t.blaetter)[0][0]);
   }
   function wegZeichnen(land, stand) {
     const breit = land.clientWidth || innerWidth, hoch = land.clientHeight || (innerHeight - 72);
@@ -539,6 +551,7 @@ export function galerieModul(_A) {
   }
   const figurSvg = (s) => {
     const f = figurVon(s); if (!f) return null;
+    if (VERSUCH.land) { const d = el('div', 'figur-svg'); d.style.position = 'relative'; lebendeFigur(d, f.s, { spielt: true, traegt: mbHat().map(m => m[2]) }); return d; }
     const S = 52 / .9, svg = sv('svg', { viewBox: `0 0 ${S} ${S}`, class: 'figur-svg', 'aria-hidden': 'true' });
     svg.append(figurKoerper(f, S, 0, 0)); return svg;
   };
@@ -1032,9 +1045,9 @@ export function galerieModul(_A) {
     if (ring) ring.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.3)', opacity: 1, offset: .7 }, { transform: 'scale(1)', opacity: 1 }], { duration: 700, delay: verz + T * .88, easing: 'ease-out', fill: 'backwards' });
   }
   function finale(K) {
-    K.svg.classList.add('leuchtet');
+    if (K) K.svg.classList.add('leuchtet');
     if (main.querySelector('.finale')) return;
-    figurFinale(K);
+    if (K) figurFinale(K);
     const f = el('div', 'finale');
     const bilder = el('div', 'finale-bilder'); bilder.append(bild('lama', 'finale-bild'), bild('schaf', 'finale-bild'));
     const s = el('div', 'finale-satz'); s.append(satz('Du kannst le-sen!'));
@@ -1047,6 +1060,6 @@ export function galerieModul(_A) {
   galerie = sanft(galerie, true);
   zimmer = sanft(zimmer, true);
   druckRaum = sanft(druckRaum, 'beiTipp');
-  weg = sanft(weg, true);
-  return { GALERIE_KEY, sammle, istGesammelt, galerieOrte, sinne, sinnDa, waehleSinn, sinnVorladen, bilderVorladen, sammleSzene, galerie, bewohnerJetzt, zimmerMitGang, zimmer, galerieKopf, oeffne, weg, FIGUR_KEY, figurStand, FIGUR_BILD, FIGUR_SEITE, druckRaum };
+  weg = sanft(weg, true, true);
+  return { weltVerdeckt, weltHeim, GALERIE_KEY, sammle, istGesammelt, galerieOrte, sinne, sinnDa, waehleSinn, sinnVorladen, bilderVorladen, sammleSzene, galerie, bewohnerJetzt, zimmerMitGang, zimmer, galerieKopf, oeffne, weg, FIGUR_KEY, figurStand, FIGUR_BILD, FIGUR_SEITE, druckRaum };
 }

@@ -6,11 +6,11 @@
     { teil: 'o', art: 'vokal', vokal: 'o', kern: 'o', neu: ['o'] },
     { teil: 'u', art: 'vokal', vokal: 'u', kern: 'u', neu: ['u'] },
     { teil: 'e', art: 'vokal', vokal: 'e', kern: 'e', neu: ['e'] },
-    { teil: 'r1', art: 'regel', kern: 'ie|(?<!s)ch|[bdgr]$', neu: ['ie', 'ch'], erlaubt: ['ie', 'ch', 'ende-bdg', 'ende-r'] },
+    { teil: 'r1', art: 'regel', kern: 'ie|(?<!s)ch|[bdgr]$|([bdfglmnprst])\\1', neu: ['ie', 'ch'], erlaubt: ['ie', 'ch', 'ende-bdg', 'ende-r', 'doppel'] },
+    { teil: 'ei', art: 'klang', kern: 'ei|ai', neu: ['ei', 'ai'], erlaubt: ['ei', 'ai'] },
     { teil: 'ae', art: 'klang', kern: 'ä', neu: ['ä'], erlaubt: ['ä'] },
     { teil: 'oe', art: 'klang', kern: 'ö', neu: ['ö'], erlaubt: ['ö'] },
     { teil: 'ue', art: 'klang', kern: 'ü', neu: ['ü'], erlaubt: ['ü'] },
-    { teil: 'ei', art: 'klang', kern: 'ei|ai', neu: ['ei', 'ai'], erlaubt: ['ei', 'ai'] },
     { teil: 'au', art: 'klang', kern: 'au', neu: ['au'], erlaubt: ['au'] },
     { teil: 'eu', art: 'klang', kern: 'eu|äu', neu: ['eu', 'äu'], erlaubt: ['eu', 'äu'] },
     { teil: 'r2', art: 'regel', kern: 'v|y|c(?![hk])', neu: ['v', 'y', 'c'], erlaubt: ['v', 'y', 'c'] },
@@ -19,7 +19,7 @@
     { teil: 'ziel', art: 'ziel' }
   ];
   const GRAPHEME = ['sch', 'äu', 'ei', 'ai', 'au', 'eu', 'ie', 'ch', 'qu', 'ng'];
-  const TASTEN = [['a', 'i', 'o', 'u', 'e'], ['ie', 'ch'], ['ä', 'ö', 'ü'], ['ei', 'au', 'eu', 'äu'],
+  const TASTEN = [['a', 'i', 'o', 'u', 'e'], ['ie', 'ch'], ['ei'], ['ä', 'ö', 'ü'], ['au', 'eu', 'äu'],
     ['m', 'l', 'n', 's', 'f', 'r', 'h'], ['p', 't', 'k', 'b', 'g', 'd'], ['w', 'j', 'z', 'sch'],
     ['v', 'y', 'c'], ['sp', 'st', 'qu', 'ng', 'x'], ['ß']];
   const zerlege = (w) => {

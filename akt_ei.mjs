@@ -7,7 +7,7 @@ const teil = {
   level: [
     {
       id: 'l1',
-      hinweis: 'EI sind zwei Buchstaben, aber ein Klang: „ai“ wie in „Ei“. Nicht E und I einzeln lesen. Mit einem Finger unter beide Buchstaben zugleich zeigen.',
+      hinweis: 'EI sind zwei Buchstaben, aber ein Klang: „ai“ wie in „Ei“. Mit einem Finger unter beide Buchstaben zugleich zeigen. Das ie aus Tor 1 sieht ähnlich aus: Steht das i vorn, klingt es lang wie in Wie-se. Steht das e vorn, klingt es „ai“ wie in Sei-fe.',
       probe: ['mei', 'lei', 'sei'],
       tafel: [['EI', 'MEI', 'LEI', 'NEI', 'SEI'], ['REI', 'HEI', 'BEI', 'KEI', 'SCHEI'],
               ['MEIT', 'LEIN', 'NEIS', 'FEIL', 'HEIM'], ['KEIP', 'TEIS', 'BEIF', 'GEIN', 'SCHEIT']],
@@ -127,8 +127,8 @@ const teil = {
     { s: 'bw-meise', wer: 'Meise', bild: 'Eine kleine Blaumeise mit gelbem Bauch sitzt auf einem Zweig und hält ein rotes Band im Schnabel.' }
   ],
   schatz: [
-    { art: 'sprichwort', text: 'Lü-gen ha-ben kur-ze Bei-ne.' },
-    { art: 'witz', text: 'Das Schwein ruft: Hü, Schaf! Das Schaf: Ei-le mit Wei-le.' },
+    { art: 'sprichwort', text: 'Klein, a-ber o-ho!' },
+    { art: 'witz', text: 'Das Schwein ruft: Hopp, Schaf! Das Schaf: Ei-le mit Wei-le.' },
     { art: 'raetsel', text: 'Was hat ein Horn, ist kein Ein-horn?', loesung: 'Ein Nas-horn' },
     { art: 'zunge', text: 'Zwi-schen zwei Zwetsch-gen-zwei-gen zwit-schern zwei Schwal-ben.' },
     { art: 'witz', text: 'Ein Wolf im Schafs-pelz? Nein, ein Schaf im Wolfs-pelz!' },

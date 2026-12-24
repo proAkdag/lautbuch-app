@@ -4,6 +4,8 @@ import './lb_lernweg_daten.mjs';
 import WEG from './lb_weg.mjs';
 import { knopf } from './lb_knopf.mjs';
 import { lies } from './lb_speicher.mjs';
+import { ding, rege, brenne } from './lb_dinge.mjs';
+import { FEUER_KEY, heute } from './lb_wiederholen.mjs';
 const { el, sym } = LB;
 const TEILE =  (window).LAUTBUCH_TEILE;
 
@@ -17,15 +19,17 @@ export function leiste(A) {
   };
   const zimmerDa = A.VERSUCH.zimmer && !!window.LB_ZIMMER;
   const OBEN = [
-    { ziel: 'weg', zeichen: 'welt', wort: 'Weg', tun: () => A.weg(), an: true },
-    { ziel: 'weiter', zeichen: 'band', wort: 'weiter', tun: () => weiterLesen() },
-    { ziel: 'laute', zeichen: 'laute', wort: 'Laute', tun: () => A.sammlung(), an: true },
-    { ziel: 'galerie', zeichen: 'bild', wort: 'Galerie', tun: () => A.galerie(), an: true },
-    zimmerDa && { ziel: 'zimmer', zeichen: 'haus', wort: 'Zimmer', tun: () => A.zimmerMitGang(), an: true }
+    { ziel: 'weg', bild: 'karte', wort: 'Karte', tun: () => A.weg(), an: true },
+    { ziel: 'feuer', bild: 'feuer', wort: 'Feuer', tun: () => { if (A.feuerDa()) A.wiederholen(); }, an: true },
+    { ziel: 'weiter', bild: 'buch', wort: 'weiterlesen', tun: () => weiterLesen() },
+    zimmerDa && { ziel: 'zimmer', bild: 'haus', wort: 'Zimmer', tun: () => A.zimmerMitGang(), an: true }
   ].filter(Boolean);
-  const oben = OBEN.map(e => schKnopf(e.ziel, e.zeichen, e.wort, e.tun));
+  const oben = OBEN.map(e => {
+    const b = ding(e.bild, 'schienen-bild'), k = knopf('schienen-knopf ding', [b, el('span', 'schienen-wort', e.wort)], () => { if (e.bild !== 'feuer') rege(b); e.tun(); }, e.wort);
+    if (e.bild === 'feuer') brenne(b, () => !k.classList.contains('licht-ruht'));
+    k.dataset.ziel = e.ziel; return k;
+  });
   const leuchten = oben.filter((k, i) => OBEN[i].an);
-  const sHinweis = schKnopf('hinweis', 'hinweis', 'Hinweis', () => { if (schieneZustand.lv) A.hinweisKarte(schieneZustand.lv, { immer: true }); });
   const sMehr = schKnopf('mehr', 'mehr', 'Begleitung', () => A.schublade(schieneZustand.teil || undefined, schieneZustand.lv || undefined));
   const vollbildDa = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
   const imVollbild = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
@@ -36,19 +40,17 @@ export function leiste(A) {
       if (p && p.catch) p.catch(() => {});
     } catch {}
   };
-  const sVoll = schKnopf('vollbild', 'vollbild', 'Vollbild', vollbildUmschalten);
-  const vollbildZeigen = () => { const an = imVollbild(); sVoll.setAttribute('aria-pressed', String(an)); sVoll.querySelector('.schienen-wort').textContent = an ? 'Fenster' : 'Vollbild'; };
-  for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, vollbildZeigen);
-  vollbildZeigen();
   const schiene = el('nav', 'schiene'); schiene.setAttribute('aria-label', 'Leiste');
-  const schieneUnten = el('div', 'schiene-unten'); if (vollbildDa) schieneUnten.append(sVoll); schieneUnten.append(sHinweis, sMehr);
+  const schieneUnten = el('div', 'schiene-unten'); schieneUnten.append(sMehr);
   schiene.append(...oben, schieneUnten);
   document.body.append(schiene);
   const schieneSetzen = (aktiv, lv, teil) => {
     schieneZustand = { aktiv, lv: lv && lv.hinweis ? lv : null, teil: teil || null };
-    for (const k of leuchten) { const an = k.dataset.ziel === aktiv; k.classList.toggle('an', an); if (an) k.setAttribute('aria-current', 'page'); else k.removeAttribute('aria-current'); }
-    sHinweis.classList.toggle('licht-ruht', !schieneZustand.lv);
-    if (schieneZustand.lv) sHinweis.removeAttribute('aria-disabled'); else sHinweis.setAttribute('aria-disabled', 'true');
+    const f = oben.find(k => k.dataset.ziel === 'feuer'), da = A.feuerDa();
+    f.classList.toggle('wartet', da && aktiv !== 'feuer' && lies(FEUER_KEY, '') !== heute()); f.classList.toggle('licht-ruht', !da);
+    if (da) f.removeAttribute('aria-disabled'); else f.setAttribute('aria-disabled', 'true');
+    const wo = aktiv === 'laute' || aktiv === 'galerie' ? 'zimmer' : aktiv;
+    for (const k of leuchten) { const an = k.dataset.ziel === wo; k.classList.toggle('an', an); if (an) k.setAttribute('aria-current', 'page'); else k.removeAttribute('aria-current'); }
   };
-  return { schieneSetzen, weiterLesen, zimmerDa, vollbildDa, sVoll, imVollbild, vollbildUmschalten };
+  return { schieneSetzen, weiterLesen, zimmerDa, vollbildDa, imVollbild, vollbildUmschalten };
 }

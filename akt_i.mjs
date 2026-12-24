@@ -94,7 +94,7 @@ const teil = {
                 ['frisch', 'Prinz', 'zischt'], ['Schirm', 'wirft', 'zirpt']],
       anlauf: ['WI', 'JI', 'ZI', 'SCHI', 'JIL', 'WIS', 'SCHIN', 'PI', 'TI', 'IM', 'DI', 'IL'],
       z4: ['Fisch', 'Pilz'],
-      z5: ['Jim', 'Wi-schi-wa-schi'],
+      z5: ['Pitsch-patsch', 'Wi-schi-wa-schi'],
       zMehr: ['Ki-wi', 'Prinz', 'fan-tas-tisch', 'prak-tisch'],
       bilder: ['Fisch', 'Ki-wi', 'Pilz', 'Hirsch', 'wischt', 'wirft'],
       z6: 'Das Schaf wischt, das La-ma fischt.',

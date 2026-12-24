@@ -1,5 +1,8 @@
 import LB_BILDDATEN from './lb_bilder_daten.mjs';
 import LAUTBUCH_WEG_BILDER from './lb_weg_daten.mjs';
+import ORT_DINGE from './lb_dinge_ort.mjs';
+import { figurVon } from './lb_regung.mjs';
+import { truhe as truheHaltung } from './lb_truhe_regung.mjs';
 
 (() => {
   'use strict';
@@ -58,11 +61,11 @@ import LAUTBUCH_WEG_BILDER from './lb_weg_daten.mjs';
     { id: 'u', z: 'vok', zeichen: ['U', 'u'], ort: 'hafen', gestalt: 'U', krone: true },
     { id: 'e', z: 'vok', zeichen: ['E', 'e'], ort: 'zaun', gestalt: 'E', krone: true },
     { id: 'r1', z: 'regel', regel: 'ende', zeichen: ['ie ch', ''], ort: 'burgtor', gestalt: 'tor' },
+    { id: 'ei', z: 'zwie', zeichen: ['EI', ''], ort: 'huehnerhof', gestalt: 'E|I' },
     { id: 'ae', z: 'uml', zeichen: ['Ä', 'ä'], ort: 'zirkus', voegel: true, gestalt: 'A', edel: true },
     { id: 'oe', z: 'uml', zeichen: ['Ö', 'ö'], ort: 'brunnen', voegel: true, gestalt: 'O', edel: true },
     { id: 'ue', z: 'uml', zeichen: ['Ü', 'ü'], ort: 'haengematte', voegel: true, gestalt: 'U', edel: true },
-    { id: 'ei', z: 'zwie', zeichen: ['EI', ''], ort: 'huehnerhof', gestalt: 'E|I' },
-    { id: 'au', z: 'zwie', zeichen: ['AU', ''], ort: 'baumhaus', gestalt: 'A|U' },
+    { id: 'au', braucht: 'ei', z: 'zwie', zeichen: ['AU', ''], ort: 'baumhaus', gestalt: 'A|U' },
     { id: 'eu', z: 'zwie', zeichen: ['EU', ''], ort: 'scheune', gestalt: 'E|U' },
     { id: 'r2', z: 'regel', regel: 'chamaeleon', zeichen: ['v y', ''], ort: 'rankentor', gestalt: 'tor' },
     { id: 'r3', z: 'regel', regel: 'sp-st', zeichen: ['sp', ''], ort: 'treppentor', gestalt: 'tor' },
@@ -171,7 +174,11 @@ import LAUTBUCH_WEG_BILDER from './lb_weg_daten.mjs';
   const dingBild = (art, groesse = 64) => {
     const roh = LB_BILDDATEN['ding-' + art];
     const svg = s('svg', { viewBox: '0 0 64 64', width: groesse, height: groesse, class: 'ding-bild', 'aria-hidden': 'true' });
-    if (roh && roh.farbe) svg.append(s('image', { href: roh.farbe, x: 0, y: 0, width: 64, height: 64 }));
+    const neu = ORT_DINGE[art === 'truhe-offen' ? 'truhe' : art];
+    if (neu) {
+      const h = document.createElement('template'); h.innerHTML = neu; const innen = h.content.firstElementChild; innen.setAttribute('width', '64'); innen.setAttribute('height', '64'); svg.append(innen);
+      if (art.startsWith('truhe')) { const f = figurVon(innen); svg.auf = (u) => f.setze(truheHaltung(ORT_DINGE.truheMass, u)); svg.auf(art === 'truhe-offen' ? 1 : 0); }
+    } else if (roh && roh.farbe) svg.append(s('image', { href: roh.farbe, x: 0, y: 0, width: 64, height: 64 }));
     else svg.innerHTML = DINGE[art] || '';
     return svg;
   };

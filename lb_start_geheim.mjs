@@ -1,11 +1,10 @@
-import LB_BILDDATEN from './lb_bilder_daten.mjs';
+import { figur, figurBild, kannSchlafen, nameVon } from './lb_fig.mjs';
 import LAUTBUCH_WEG_BILDER from './lb_weg_daten.mjs';
 
 (() => {
   'use strict';
   if (!window.LB_START || !window.LB_START.erweitern) return;
   const el = (tag, cls, inhalt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (inhalt != null) e.append(inhalt); return e; };
-  const bild = (k) => { const d = LB_BILDDATEN[k]; return d ? (d.klein || d.farbe) : null; };
   const zufall = (liste) => liste[Math.floor(Math.random() * liste.length)];
   const WOERTER = ['Mama', 'Oma', 'Opa', 'Lama', 'Mimi', 'Uhu', 'Esel', 'Igel', 'Ofen', 'Rose', 'Nase', 'Hose', 'Dose', 'Salat', 'Tomate',
     'Limo', 'Sofa', 'Auto', 'Eis', 'Mut', 'Tal', 'Mais', 'Seil', 'Maus', 'Haus', 'Baum', 'Name', 'Wolke', 'Blume', 'Sonne'];
@@ -31,6 +30,7 @@ import LAUTBUCH_WEG_BILDER from './lb_weg_daten.mjs';
     const flaeche = (p) => (p.ruecken || p.knopf).getBoundingClientRect();
     const K = kante.getBoundingClientRect(), R = plaetze.map(flaeche);
     const fuss = K.top - 3, links = Math.min(...R.map(r => r.left)), rechts = Math.max(...R.map(r => r.right)), oben = Math.min(...R.map(r => r.top));
+    const hinten = Math.min(raum.querySelector('.st-brett-oben').getBoundingClientRect().top, K.top - 6), steht = hinten + (K.top - hinten) * .62, stehtHinten = hinten + (K.top - hinten) * .16;
     const freiAb = ctx.begleit ? Math.max(rechts, (ctx.begleit.querySelector('.st-bg-ruecken') || ctx.begleit).getBoundingClientRect().right) + 10 : rechts + 16, freiBis = K.right - 12;
     const paare = plaetze.filter(b => !b.leer).map(b => ({ b: b.knopf, ruecken: b.ruecken, r: flaeche(b), d: b.daten || {} }));
     const haupt = paare.find(p => p.d.aktiv) || paare[0], erstes = haupt ? haupt.d : {};
@@ -50,18 +50,21 @@ import LAUTBUCH_WEG_BILDER from './lb_weg_daten.mjs';
     const dunkel = zu(el('div', 'sg-dunkel'));
     if (ctx.verblasst) { ctx.verblasst(licht); ctx.verblasst(dunkel); }
     setze(dunkel, { opacity: nacht() ? 1 : 0, backgroundPosition: '0 0' });
-    dunkel.style.setProperty('--sg-x', px((links + rechts) / 2)); dunkel.style.setProperty('--sg-y', px(fuss - (fuss - oben) * .4));
+    dunkel.style.setProperty('--sg-x', px((links + rechts) / 2));
+    dunkel.style.setProperty('--sg-lx', px((schmal ? VW * .74 : VW * .8) + (schmal ? VW * .065 : VW * .0325))); dunkel.style.setProperty('--sg-ly', px((schmal ? VH * .09 : VH * .1) + (schmal ? VW * .13 : VW * .065)));
+    dunkel.style.setProperty('--sg-y', px(fuss - (fuss - oben) * .4));
 
     const fw = schmal ? VW * .32 : Math.min(VW * .16, (fuss - VH * .24) / 1.17), fh = fw * 896 / 768;
     const fenster = zuWand(el('div', 'sg-fenster'));
     setze(fenster, { left: px(schmal ? VW * .1 : VW * .1), top: px(schmal ? VH * .07 : VH * .08), width: px(fw), height: px(fh) });
     const blick = el('div', 'sg-blick'), himmel = el('div', 'sg-himmel'), rahmen = el('div', 'sg-rahmen');
-    fenster.append(blick, himmel, rahmen);
+    fenster.append(blick, himmel, rahmen, el('div', 'sg-vorhang'));
+    if (!schmal) setze(zuWand(el('div', 'sg-bilder')), { left: px(VW * .52), top: px(VH * .085), width: px(VW * .235), height: px(VW * .235 * 190 / 330) });
     const blickSetzen = () => {
-      blick.className = 'sg-blick sg-' + (nacht() ? 'nacht' : jahreszeit === 'sommer' ? 'tag' : jahreszeit);
+      blick.className = 'sg-blick sg-' + (nacht() ? 'nacht sg-nacht-' + jahreszeit : jahreszeit === 'sommer' ? 'tag' : jahreszeit);
       himmel.replaceChildren();
       if (nacht()) {
-        const plaetze = [[.18, .14], [.66, .1], [.42, .22], [.84, .3], [.2, .4], [.18, .62]];
+        const plaetze = [[.18, .14], [.66, .1], [.42, .22], [.84, .3], [.2, .38], [.62, .36]];
         plaetze.forEach(([x, y], k) => { const s = el('span', 'sg-stern', laute.length ? laute[k % laute.length] : ''); setze(s, { left: x * 100 + '%', top: y * 100 + '%' }); himmel.append(s); });
       }
       setze(dunkel, { opacity: nacht() ? 1 : 0 });
@@ -90,12 +93,13 @@ import LAUTBUCH_WEG_BILDER from './lb_weg_daten.mjs';
       blickSetzen(); lampeSchein();
     });
 
-    const lw = schmal ? VW * .13 : VW * .065, lh = lw * 512 / 384;
+    const lw = schmal ? VW * .15 : VW * .08, lh = lw * 160 / 120;
     const lampe = zuWand(el('div', 'sg-lampe')), schein = zuWand(el('div', 'sg-schein'));
     const lx = schmal ? VW * .74 : VW * .8, ly = schmal ? VH * .09 : VH * .1;
     setze(lampe, { left: px(lx), top: px(ly), width: px(lw), height: px(lh) });
     setze(schein, { left: px(lx + lw / 2 - lw * 2.2), top: px(ly + lh * .55 - lw * 2.2), width: px(lw * 4.4), height: px(lw * 4.4) });
-    const lampeSchein = () => setze(schein, { opacity: nacht() ? .9 : .35 });
+    const lampeAn = () => nacht() || tageszeit === 'abend';
+    const lampeSchein = () => { lampe.classList.toggle('sg-an', lampeAn()); setze(schein, { opacity: lampeAn() ? 1 : 0 }); };
     lampeSchein();
     const schatten = zuWand(el('div', 'sg-schatten-wand'));
     const lampeTipp = zu(el('button', 'sg-tipp'));
@@ -105,38 +109,41 @@ import LAUTBUCH_WEG_BILDER from './lb_weg_daten.mjs';
     lampeTipp.addEventListener('click', () => {
       if (ruhig() || flackert) return;
       flackert = true;
-      const o = +schein.style.opacity;
+      const o = 1; lampe.classList.add('sg-an');
       eigene.push(schein.animate([o, o * .62, o, o * .7, o * .95, o * .58, o * .9, o].map(x => ({ opacity: x })), { duration: 2400, easing: 'ease-in-out' }));
       schatten.replaceChildren(...bewohnerBilder.map(b => { const s = b.cloneNode(true); s.className = 'sg-schatten'; setze(s, { left: px(parseFloat(b.style.left) - 10), top: px(parseFloat(b.style.top) - b.offsetHeight * .7) }); return s; }));
       [...schatten.children].forEach((s, k) => eigene.push(s.animate([{ transform: 'skewX(0deg) scale(1.15)', opacity: 0 }, { transform: 'skewX(-9deg) scale(1.22)', opacity: .22, offset: .3 },
         { transform: 'skewX(7deg) scale(1.18)', opacity: .18, offset: .65 }, { transform: 'skewX(0deg) scale(1.15)', opacity: 0 }], { duration: 2400, delay: k * 60, easing: 'ease-in-out' })));
-      danach(2500, () => { flackert = false; schatten.replaceChildren(); });
+      danach(2500, () => { flackert = false; schatten.replaceChildren(); lampeSchein(); });
     });
 
-    const bh = Math.min(VH * (schmal ? .07 : .12), (paare[0] ? paare[0].r.height : VH * .3) * .42);
-    const bewohnerBilder = [];
+    const bh = Math.min(VH * (schmal ? .085 : .138), (paare[0] ? paare[0].r.height : VH * .3) * .5);
+    const bewohnerBilder = [], lebende = [];
     let x = links - 10;
     for (const k of [...(erstes.bewohner || [])].reverse()) {
-      const src = bild(k); if (!src) continue;
-      if (x - bh < K.left + 8) break;
-      const im = zuHinten(new Image()); im.className = 'sg-bewohner'; im.src = src; im.alt = '';
-      setze(im, { left: px(x - bh), top: px(fuss - bh), width: px(bh), height: px(bh) });
-      bewohnerBilder.push(im); x -= bh * .92;
+      if (!nameVon(k)) continue;
+      if (x - bh < K.left - 4) break;
+      const im = zuHinten(el('div', 'sg-bewohner')); setze(im, { left: px(x - bh), top: px(fuss - bh), width: px(bh), height: px(bh) });
+      const f = figur(im, k, { saat: bewohnerBilder.length + 3 }); setze(im, { top: px(steht - bh * (f.lebt.mass.sohle || 456) / 500) }); lebende.push(f);
+      const stand = el('i', 'sg-stand'); stand.setAttribute('aria-hidden', 'true'); szene.insertBefore(stand, im); setze(stand, { left: px(x - bh * .92), top: px(steht - bh * .075), width: px(bh * .84), height: px(bh * .13) });
+      const tipp = zu(el('button', 'sg-tipp')); tipp.type = 'button'; tipp.tabIndex = -1; setze(tipp, { left: im.style.left, top: im.style.top, width: px(bh * .92), height: px(bh) });
+      tipp.addEventListener('click', () => { if (!ruhig() && f.lebt.geste) f.lebt.geste(); });
+      bewohnerBilder.push(im); x -= bh * .8;
     }
-    const rechtsFrei = [freiAb, freiBis], linksFrei = [K.left + 12, (bewohnerBilder.length ? x + bh * .92 - bh : links) - 12];
+    const rechtsFrei = [freiAb, freiBis], linksFrei = [K.left + 12, (bewohnerBilder.length ? x + bh * .8 - bh : links) - 12];
     const streifen = rechtsFrei[1] - rechtsFrei[0] >= linksFrei[1] - linksFrei[0] ? rechtsFrei : linksFrei;
 
     const lmh = Math.min(VH * (schmal ? .1 : .17), (oben < fuss ? (fuss - oben) * .55 : VH * .15)), lmb = lmh * .82;
     const raumRechts = K.right - 6 - rechts;
     const gefallen = [];
-    if (raumRechts > lmb * .35 && bild('fig-lama-seite')) {
+    if (raumRechts > lmb * .35) {
       const letztes = R[R.length - 1], lama = zuHinten(el('div', 'sg-lama')), figur = el('div', 'sg-lama-figur'), lim = new Image();
-      lim.src = bild('fig-lama-seite'); lim.alt = ''; figur.append(lim); lama.append(figur);
-      setze(lama, { left: px(letztes.left), top: px(fuss - lmh), width: px(K.right - letztes.left), height: px(lmh + 2) });
+      lim.src = figurBild('lama', { ansicht: 'seite' }); lim.alt = ''; figur.append(lim); lama.append(figur);
+      setze(lama, { left: px(letztes.left), top: px(stehtHinten - lmh), width: px(K.right - letztes.left), height: px(lmh + 2) });
       setze(figur, { left: px(rechts - letztes.left - lmb * .62), top: '0px', width: px(lmb), height: px(lmh) });
       const lamaTipp = zu(el('button', 'sg-tipp'));
       lamaTipp.type = 'button'; lamaTipp.tabIndex = -1;
-      setze(lamaTipp, { left: px(rechts), top: px(fuss - lmh), width: px(Math.max(lmb * .5, 48)), height: px(Math.max(lmh * .6, 48)) });
+      setze(lamaTipp, { left: px(rechts), top: px(stehtHinten - lmh), width: px(Math.max(lmb * .5, 48)), height: px(Math.max(lmh * .6, 48)) });
       let stufe = 0, zurueck = 0;
       const lage = (s) => `translateX(${[0, lmb * .5, lmb * .5][s]}px)`;
       lamaTipp.addEventListener('click', () => {
@@ -146,7 +153,7 @@ import LAUTBUCH_WEG_BILDER from './lb_weg_daten.mjs';
         else {
           eigene.push(figur.animate([{ transform: lage(1) }, { transform: lage(1) + ' rotate(-6deg) scale(.97)', offset: .45 }, { transform: lage(1) + ' rotate(5deg) scale(1.03)', offset: .62 }, { transform: lage(1) }],
             { duration: 700, easing: 'ease-in-out', fill: 'forwards' }));
-          niesen(rechts + lmb * .45, fuss - lmh * .72);
+          niesen(rechts + lmb * .45, stehtHinten - lmh * .72);
         }
         zurueck = danach(5000, () => { if (stufe) { stufe = 0; eigene.push(figur.animate([{ transform: lage(1) }, { transform: lage(0) }], { duration: 700, easing: 'ease-in-out', fill: 'forwards' })); } });
       });
@@ -202,9 +209,8 @@ import LAUTBUCH_WEG_BILDER from './lb_weg_daten.mjs';
     if (haupt) setze(z, { left: px(haupt.r.right - 4), top: px(haupt.r.top - VH * .02) });
     let falter = null, wort = null, schlaeft = false;
     const schlaf = (() => {
-      const D = LB_BILDDATEN, k = Object.keys(D).find(x => /^fig-.+-vorn$/.test(x) && erstes.bild && (D[x].klein || D[x].farbe) === erstes.bild);
-      if (!k || !kopf) return null;
-      const im = new Image(); im.className = 'sg-schlaf'; im.alt = ''; im.src = 'start/sg-schlaeft-' + k.slice(4, -5) + '.webp'; im.decode().catch(() => {});
+      if (!kopf || !erstes.wer || !kannSchlafen(erstes.wer)) return null;
+      const im = new Image(); im.className = 'sg-schlaf'; im.alt = ''; im.src = figurBild(erstes.wer, { schlaeft: true }); im.decode().catch(() => {});
       return im;
     })();
     const einnicken = () => {
@@ -275,6 +281,7 @@ import LAUTBUCH_WEG_BILDER from './lb_weg_daten.mjs';
       aus() {
         uhren.concat(kurz).forEach(clearTimeout); uhren.length = 0; kurz.length = 0; flackert = false;
         halt.abort();
+        lebende.forEach(f => f.halte(true));
         eigene.forEach(a => { try { if (a.playState === 'running') a.finish(); } catch (e) { a.cancel(); } });
         z.replaceChildren(); schatten.replaceChildren();
         if (schlaf) { schlaf.getAnimations().forEach(a => a.cancel()); schlaf.remove(); }

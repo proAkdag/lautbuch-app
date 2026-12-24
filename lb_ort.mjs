@@ -5,6 +5,8 @@ import { ruhig } from './lb_bewegung.mjs';
 import { knopf } from './lb_knopf.mjs';
 import { licht } from './lb_speicher.mjs';
 import WEG from './lb_weg.mjs';
+import ORT_DINGE from './lb_dinge_ort.mjs';
+import { spieleOrt } from './lb_orte_leben.mjs';
 const { el, faerbe, satz, sym, bild, bildSchluessel, bildPool } = LB;
 
 export function ortModul(_A) {
@@ -18,13 +20,12 @@ export function ortModul(_A) {
     const ding = (art, tf) => { const d = WEG.dingBild(art, 64), g = sv('g', { transform: tf }); g.append(...d.childNodes); hinter.append(g); };
     if (teil.schatz) ding('truhe', 'translate(-92 -4) scale(.95)');
     if (bildPool(teil).length) ding('staffelei', 'translate(26 -26) scale(.95)');
-    const zeichen = sym('boss'); zeichen.setAttribute('x', -14); zeichen.setAttribute('y', -70); zeichen.setAttribute('width', 28); zeichen.setAttribute('height', 28);
+    const zeichen = sym('boss'); zeichen.setAttribute('x', -14); zeichen.setAttribute('y', -86); zeichen.setAttribute('width', 28); zeichen.setAttribute('height', 28);
+    const stein = sv('g', { class: 'tor-stein', transform: 'translate(-54 -60) scale(.27)', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    for (const [cls, t] of [['tor-dahinter', ORT_DINGE.torDahinter], ['tor-hell', ORT_DINGE.torHell], ['tor-fluegel links', ORT_DINGE.torLinks], ['tor-fluegel rechts', ORT_DINGE.torRechts], ['tor-rahmen', ORT_DINGE.torRahmen]]) { const g = sv('g', { class: cls }); g.innerHTML = t; stein.append(g); }
     const tor = sv('svg', { class: 'tor', viewBox: '-100 -74 200 128', 'aria-hidden': 'true' }, [
       sv('ellipse', { cx: 0, cy: 48, rx: 66, ry: 7, class: 'tor-boden' }), hinter,
-      sv('path', { d: 'M-36 48 V-4 A36 36 0 0 1 36 -4 V48 Z', class: 'tor-bogen' }),
-      sv('path', { d: 'M-24 48 V0 A24 24 0 0 1 24 0 V48 Z', class: 'tor-innen' }),
-      sv('path', { d: 'M-24 48 V0 A24 24 0 0 1 0 -24 V48 Z', class: 'tor-fluegel links' }),
-      sv('path', { d: 'M0 -24 A24 24 0 0 1 24 0 V48 H0 Z', class: 'tor-fluegel rechts' }),
+      stein,
       zeichen]);
     const laut = el('span', 'tor-laut');
     const z = w && w.zeichen && w.zeichen[0] ? w.zeichen[0] : String(teil.zeichen || '').split(' ')[0];
@@ -66,7 +67,7 @@ export function ortModul(_A) {
     const w = o && o.w;
     const box = el('div', 'titel-schwelle ort-ansicht');
     const kopf = el('div', 'ort-kopf');
-    if (w) kopf.append(WEG.ortBild(w.ort, 'gross' + (ortMeister(o) ? ' meister' : ''), w.voegel));
+    if (w) { const b = WEG.ortBild(w.ort, 'gross' + (ortMeister(o) ? ' meister' : ''), w.voegel); b.addEventListener('click', () => spieleOrt(b, w.ort, 'gross', { ruhig: ruhig() })); kopf.append(b); }
     const g = el('div', 'gross' + (teil.art === 'prolog' ? ' prolog' : '') + (teil.art === 'ziel' ? ' ziel-titel' : ''));
     g.append(teil.art === 'ziel' ? satz('Der Leucht-turm') : faerbe(w && w.teil ? w.zeichen.join('') : teil.zeichen));
     g.dataset.ort = w ? w.id : teil.id; g.dataset.haupt = '';

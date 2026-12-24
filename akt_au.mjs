@@ -115,7 +115,7 @@ const teil = {
         wahl: [
           { s: 'sz-au-boss-s4-1', wer: 'zauberer', tut: 'sucht', was: 'zauberhut', bild: 'Auf der Wiese am Bauernhof kniet ein freundlicher Zauberer mit langem Bart, aber ohne Hut, und schaut suchend unter einen Busch; über ihm schwebt ein Gedankenbild: ein schwarzer Zylinderhut mit goldenen Sternen.' },
           { s: 'sz-au-boss-s4-2', wer: 'maus', tut: 'sucht', was: 'zauberhut', satz: 'Die Maus sucht den Zau-ber-hut.', bild: 'Auf derselben Wiese kniet die kleine graue Maus und schaut suchend unter denselben Busch; über ihr schwebt ein Gedankenbild: ein schwarzer Zylinderhut mit goldenen Sternen.' },
-          { s: 'sz-au-boss-s4-3', wer: 'zauberer', tut: 'sucht', was: 'zauberstab', satz: 'Der Zau-be-rer sucht sei-nen Zau-ber-stab.', bild: 'Auf derselben Wiese kniet der Zauberer mit langem Bart ohne Hut und schaut suchend unter denselben Busch; über ihm schwebt ein Gedankenbild: ein Zauberstab mit Sternchen an der Spitze.' }
+          { s: 'sz-au-boss-s4-3', wer: 'zauberer', tut: 'sucht', was: 'zauberstab', satz: 'Der Zau-be-rer sucht, a-ber nicht den Hut.', bild: 'Auf derselben Wiese kniet der Zauberer mit langem Bart ohne Hut und schaut suchend unter denselben Busch; über ihm schwebt ein Gedankenbild: ein Zauberstab mit Sternchen an der Spitze.' }
         ]
       },
       {

@@ -5,6 +5,7 @@ import LB_AUSGABE from './lb_ausgabe.mjs';
 import LB_BILDDATEN from './lb_bilder_daten.mjs';
 import LAUTBUCH_FOLGE from './lb_folge.mjs';
 import { ruhig } from './lb_bewegung.mjs';
+import { weich } from './lb_regung.mjs';
 import { knopf } from './lb_knopf.mjs';
 import { licht, speichern } from './lb_speicher.mjs';
 import WEG from './lb_weg.mjs';
@@ -127,8 +128,8 @@ export function schatzModul(_A) {
     if (opt.galerie) galerieKopf('Schatz'); else oben.append(ortChip(ortZu(teil, 'boss'), null));
     const box = el('div', 'schatz');
     box.dataset.ort = 'schatz'; box.dataset.haupt = '';
-    const offen = !!LB_BILDDATEN['ding-truhe-offen'];
-    const truhe = el('div', 'schatz-truhe'); truhe.append(WEG.dingBild(offen ? 'truhe-offen' : 'truhe', 84));
+    const truhe = el('div', 'schatz-truhe'); const tb = WEG.dingBild(ruhig() ? 'truhe-offen' : 'truhe', 84); truhe.append(tb);
+    if (!ruhig()) { let t0 = 0; const auf = (t) => { t0 ||= t + 350; const u = Math.min(1, Math.max(0, (t - t0) / 1100)); tb.auf(weich(u)); if (u < 1 && (tb.isConnected || t < t0)) requestAnimationFrame(auf); }; requestAnimationFrame(auf); }
     const buehne = el('div', 'schatz-buehne'), blatt = el('div', 'schatzblatt');
     blatt.append(blattZier());
     buehne.append(blatt);

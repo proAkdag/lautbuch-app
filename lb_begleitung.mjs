@@ -6,12 +6,13 @@ import LB_AUSGABE from './lb_ausgabe.mjs';
 import LAUTBUCH_FOLGE from './lb_folge.mjs';
 import { ruhig, kommt, geht } from './lb_bewegung.mjs';
 import { knopf, mitSymbol } from './lb_knopf.mjs';
+import { GAST_KEY } from './lb_gast.mjs';
 import { PROFIL, PK, lies, schreib, licht, speichern, EINST_KEY, einst } from './lb_speicher.mjs';
 const { el, sym, bildSchluessel, bildPool } = LB;
 const TEILE =  (window).LAUTBUCH_TEILE;
 
 export function begleitung(A) {
-  const { vollbildDa, sVoll, imVollbild, vollbildUmschalten, gruppe, LESEZEICHEN_KEY, GALERIE_KEY, FIGUR_KEY, figurStand } = A;
+  const { vollbildDa, imVollbild, vollbildUmschalten, gruppe, LESEZEICHEN_KEY, GALERIE_KEY, FIGUR_KEY, figurStand } = A;
   const weg = (...x) => A.weg(...x), startZeigen = (...x) => A.startZeigen(...x);
 
   const HR_PDF_NAME = 'Mein_Lautbuch_Handreichung.pdf';
@@ -134,7 +135,7 @@ export function begleitung(A) {
 
   const LOESCH_UMFANG = [
     ['lichter', 'Lichter und Boss', false, true],
-    ['haken', 'Zeilen-Haken', false, true],
+    ['haken', 'Goldene Karten am Kartentisch und alte Haken', false, true],
     ['steine', 'Stolpersteine', false, true],
     ['gold', 'Gold der Bilder- und Abtipp-Aufgaben, Schatz', false, true],
     ['galerie', 'Galerie', false, false],
@@ -145,7 +146,7 @@ export function begleitung(A) {
     ['name', 'Name', true, false],
     ['einst', 'Einstellungen', true, false]
   ];
-  const LOESCH_KEYS = { bwGesehen: 'lautbuch.bewohner.gesehen.v1', bwPlatz: 'lautbuch.bewohner.platz.v1', zimmer: ['lautbuch.zimmer.v1', 'lautbuch.zimmer.karten.v1', 'lautbuch.zimmer.rad.v1'],
+  const LOESCH_KEYS = { tisch: 'lautbuch.tisch.v1', feuer: 'lautbuch.feuer.v1', bwGesehen: 'lautbuch.bewohner.gesehen.v1', bwPlatz: 'lautbuch.bewohner.platz.v1', zimmer: ['lautbuch.zimmer.v1', 'lautbuch.zimmer.karten.v1', 'lautbuch.zimmer.rad.v1'],
     buecher: 'lautbuch.buecher.v1', name: 'lautbuch.name.v1', einst: [EINST_KEY, 'lautbuch.schreibung.v1'] };
   const entferne = (k) => { try { localStorage.removeItem(PK(k)); } catch {} };
   const loeschTeile = () => (LAUTBUCH_FOLGE.FOLGE || []).map(f => TEILE[f.teil]).filter(Boolean);
@@ -168,6 +169,12 @@ export function begleitung(A) {
       }
       speichern(t.id);
     }
+    if (umfang.haken) {
+      const k = lies(LOESCH_KEYS.tisch, null);
+      if (!ab) entferne(LOESCH_KEYS.tisch);
+      else if (k && typeof k === 'object') { for (const f of Object.keys(k)) { const [t, l] = f.split('|'); if (!behalte(TEILE[t], l)) delete k[f]; } schreib(LOESCH_KEYS.tisch, k); }
+    }
+    if (umfang.lichter && !ab) { entferne(LOESCH_KEYS.feuer); entferne(GAST_KEY); }
     if (umfang.lichter || umfang.haken || umfang.steine || umfang.gold) {
       if (!ab) entferne(LESEZEICHEN_KEY);
       else { const t = F[start.ti], lv = t.level[start.li]; schreib(LESEZEICHEN_KEY, { teil: t.id, level: lv.id, blatt: (lv.blaetter || t.blaetter)[0][0] }); }
@@ -362,7 +369,7 @@ export function begleitung(A) {
       zr.append(el('span', null, 'Startbildschirm'), knopf('', mitSymbol('band', 'Regal'), () => zu().then(() => startZeigen(true)), 'zum Regal'));
       d.append(zr);
     }
-    if (vollbildDa && getComputedStyle(sVoll).display === 'none') {
+    if (vollbildDa) {
       const zv = el('div', 'schublade-zeile');
       zv.append(el('span', null, 'Bildschirm'), knopf('', mitSymbol('vollbild', imVollbild() ? 'Fenster' : 'Vollbild'), () => zu().then(vollbildUmschalten), 'Vollbild'));
       d.append(zv);

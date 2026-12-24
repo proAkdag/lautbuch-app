@@ -8,7 +8,7 @@ import WEG from './lb_weg.mjs';
 const { el, faerbe, wort, satz, mische, anlauf, sym, bild } = LB;
 
 export function bossModul(_A) {
-  const { hoere, leer, ortZu, raumHuelle, hinweisKarte, hinweisZu, stolper, herkunft, steinFlug, zeilenSteine, kopfLeiste, unten, waehleSinn, sinnVorladen, sammleSzene, sanft } = _A;
+  const { hoere, leer, setzeLesezeichen, ortZu, raumHuelle, hinweisKarte, hinweisZu, stolper, herkunft, steinFlug, zeilenSteine, kopfLeiste, unten, waehleSinn, sinnVorladen, sammleSzene, sanft } = _A;
   const titel = (...x) => _A.titel(...x);
   const level = (...x) => _A.level(...x);
   const weg = (...x) => _A.weg(...x);
@@ -64,7 +64,8 @@ export function bossModul(_A) {
     raum.append(punkte, seite);
     const zeilenEinpassen = () => {
       if (!seite.isConnected) return;
-      const breit = seite.clientWidth - 8; if (breit < 100) return;
+      seite.style.setProperty('--sb', seite.clientWidth + 'px'); seite.style.setProperty('--sh', seite.clientHeight + 'px');
+      const karte = zeilen[0] ? parseFloat(getComputedStyle(zeilen[0], '::before').width) : 0, breit = Math.min(seite.clientWidth, karte || 1e4) - 8; if (breit < 100) return;
       for (const z of zeilen) {
         z.style.fontSize = '';
         if (z.classList.contains('ist-satz')) continue;
@@ -75,7 +76,7 @@ export function bossModul(_A) {
         if (Math.abs(ziel - basis) > .5) z.style.fontSize = ziel.toFixed(1) + 'px';
       }
     };
-    if (window.ResizeObserver) { let b0 = 0; const ro = new ResizeObserver(() => { if (!seite.isConnected) { ro.disconnect(); return; } const b = seite.clientWidth; if (b !== b0) { b0 = b; zeilenEinpassen(); } }); ro.observe(seite); }
+    if (window.ResizeObserver) { let b0 = ''; const ro = new ResizeObserver(() => { if (!seite.isConnected) { ro.disconnect(); return; } const b = seite.clientWidth + '|' + seite.clientHeight; if (b !== b0) { b0 = b; zeilenEinpassen(); } }); ro.observe(seite); }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(zeilenEinpassen);
 
     let i = 0, ohneStocken = true, wechselt = false, nachLesen = null, inSchwelle = false;
@@ -86,6 +87,7 @@ export function bossModul(_A) {
       punktVon.forEach((p, z) => p.classList.toggle('jetzt', z === zeilen[i]));
       const b2 = zeilen[i].dataset.block === '2';
       weiter.textContent = b2 ? 'gelesen' : 'weiter';
+      weiter.classList.toggle('zaehlt', b2);
       vorgezeigt.classList.toggle('verborgen', !b2);
     };
     const steinOrt = (s) => stolper(teil, istBoss ? herkunft(teil, s) : lv);
@@ -127,7 +129,7 @@ export function bossModul(_A) {
         z.classList.remove('nachklang'); zeige(); kommt(zeilen[i], ruhig() ? 0 : 200, ruhig() ? 0 : 16, 340);
       }, ruhig() ? 120 : (z.dataset.block === '2' ? 340 : 100));
     };
-    const knoepfe = el('div', 'antwort'); knoepfe.append(vorgezeigt, weiter);
+    const knoepfe = el('div', 'antwort am-tisch'); knoepfe.append(vorgezeigt, weiter);
     unten.append(knoepfe);
     kommt(knoepfe, 120, 0);
     hoere(document, 'keydown', (e) => {
@@ -206,6 +208,7 @@ export function bossModul(_A) {
       if (ohneStocken) {
         const schonGold = !!licht[teil.id][id];
         const wirdMeister = !istBoss && !schonGold && o && !o.ids.includes('boss') && o.ids.every(x => x === id || licht[teil.id][x]);
+        if (!istBoss) setzeLesezeichen(teil, lv, (lv.blaetter || teil.blaetter)[0][0]);
         licht[teil.id][id] = true; speichern(teil.id);
         const stern = el('div', 'stern-gross'); const st = sym('stern'); stern.append(st);
         seite.classList.add('ruht'); raum.append(stern);

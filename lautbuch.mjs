@@ -9,17 +9,19 @@ import LAUTBUCH_KARTE from './lb_karte.mjs';
 import LAUTBUCH_WEG from './lb_weg.mjs';
 
 import { RUHIG, ruhig, anim, fertigVon, kommt, geht, geist, geistTakt, rahmenFlug } from './lb_bewegung.mjs';
+import { falteZu, falteAuf, blattVon } from './lb_falz.mjs';
+import { flach } from './lb_landstand.mjs';
 import { knopf } from './lb_knopf.mjs';
 import { PROFIL, lies, schreib, schluessel, licht, speichern, einst, einstSpeichern } from './lb_speicher.mjs';
 import { leiste } from './lb_leiste.mjs';
 import { begleitung } from './lb_begleitung.mjs';
 import { tafelModul } from './lb_tafel.mjs';
-import { karteikarteModul } from './lb_karteikarte.mjs';
+import { figurBild } from './lb_fig.mjs';
 import { hinweisModul } from './lb_hinweis.mjs';
 import { bilderSpielModul } from './lb_bilderspiel.mjs';
 import { bilderFeldModul } from './lb_bilderfeld.mjs';
 import { wiederholenModul } from './lb_wiederholen.mjs';
-import { uebenModul } from './lb_ueben.mjs';
+import { tischModul } from './lb_tisch.mjs';
 import { bossModul } from './lb_boss.mjs';
 import { schatzModul } from './lb_schatz.mjs';
 import { ortModul } from './lb_ort.mjs';
@@ -38,7 +40,7 @@ import { lauteModul } from './lb_laute.mjs';
   const oben = document.querySelector('.leiste');
   const unten = document.querySelector('.leiste-unten');
 
-  const VERSUCH = { zoom: true, zimmer: true };
+  const VERSUCH = { zoom: true, zimmer: true, land: !/[?&]land=alt\b/.test(location.search) };
   const ruhigSetzen = () => document.documentElement.classList.toggle('ruhig', RUHIG.matches);
   if (RUHIG.addEventListener) RUHIG.addEventListener('change', ruhigSetzen);
   ruhigSetzen();
@@ -70,9 +72,35 @@ import { lauteModul } from './lb_laute.mjs';
   document.addEventListener('pointerdown', (e) => { getippt = e.target.closest ? e.target.closest('[data-ort]') : null; }, true);
   document.addEventListener('keydown', () => { getippt = null; }, true);
   const stilVon = (e) => { const c = getComputedStyle(e); return { borderRadius: c.borderRadius, backgroundColor: c.backgroundColor, borderTopColor: c.borderTopColor, borderTopStyle: c.borderTopStyle }; };
-  const sanft = (fn, rahmenZuerst = false) => (...args) => {
+  let zuletztAm = null;
+  const ortDerAnsicht = (haupt) => {
+    const [t, l] = ((haupt && haupt.dataset.ort) || '').split('|'), w = WEG.teile.find(x => x.id === t);
+    if (w && !l) zuletztAm = w;
+    else if (l && TEILE[t]) { const o = ortZu(TEILE[t], l); if (o) zuletztAm = o.w; }
+    else if (t !== 'schatz') zuletztAm = null;
+    return zuletztAm;
+  };
+  const ortZeichen = (w) => { if (!w) return null; const z = el('div', 'fz-zeichen'); z.append(WEG.ortBild(w.ort, 'klein', w.voegel)); if (!w.ziel) z.append(el('b', '', faerbe(w.zeichen.join(' ')))); return z; };
+  const sanft = (fn, rahmenZuerst = false, zurKarte = false) => (...args) => {
     if (imWechsel || !main.childElementCount) return fn(...args);
     const haupt = main.querySelector('[data-haupt]');
+    const amWeg = !!main.querySelector('.lb-land'), regal = !!(window.LB_START && window.LB_START.offen());
+    if (!ruhig() && !regal && amWeg && !zurKarte) {
+      const q = blattVon.tipp; blattVon.tipp = null; getippt = null;
+      const w = q && q.ort ? wegTeil(q.ort) : null, e = q && q.e && q.e.isConnected ? q.e : main.querySelector('.ld-figur');
+      imWechsel = true; if (blattVon.karte) blattVon.karte.ruhe(true);
+      falteAuf([oben, main], e ? e.getBoundingClientRect() : null, ortZeichen(w), () => { main.replaceChildren(); try { fn(...args); } finally { imWechsel = false; } });
+      return;
+    }
+    const w = !ruhig() && !regal && !amWeg && zurKarte ? ortDerAnsicht(haupt) : null;
+    if (w) {
+      getippt = null; imWechsel = true; const F = falteZu([oben, main], ortZeichen(w)); blattVon.ort = w.id; main.style.visibility = oben.style.visibility = 'hidden';
+      requestAnimationFrame(() => setTimeout(() => { try { fn(...args); } catch (e) { F.weg(); throw e; } finally { imWechsel = false; blattVon.ort = null; main.style.visibility = oben.style.visibility = ''; }
+        for (const c of main.children) anim(c, [{ opacity: 0 }, { opacity: 1 }], { duration: 160 });
+        const k = blattVon.karte; if (k) flach(k, true);
+        F.ab(() => main.querySelector(`.ld-ort[data-ort="${w.id}"]`)).finally(() => { if (k && blattVon.karte === k) flach(k, false); }); }, 0));
+      return;
+    }
     const durchTipp = !!(getippt && getippt.isConnected && main.contains(getippt));
     const quelle = durchTipp ? getippt : haupt;
     getippt = null;
@@ -128,10 +156,11 @@ import { lauteModul } from './lb_laute.mjs';
   const ortMeister = (o, L = licht) => { const s = L[o.t.id] || {}; return o.ids.includes('boss') ? !!s.boss : o.ids.every(id => s[id]); };
   const zumOrt = (o) => o ? titel(o.t, { ort: o.w.id }) : weg();
   const zumWeg = () => knopf('ikon', sym('welt'), () => weg(), 'zum Weg');
-  const { schieneSetzen, weiterLesen, zimmerDa, vollbildDa, sVoll, imVollbild, vollbildUmschalten } = leiste({
-    weg: (...a) => weg(...a), level: (...a) => level(...a), sammlung: (...a) => sammlung(...a), galerie: (...a) => galerie(...a),
+  const { schieneSetzen, weiterLesen, zimmerDa, vollbildDa, imVollbild, vollbildUmschalten } = leiste({
+    weg: (...a) => { if (!weltHeim()) weg(...a); }, level: (...a) => level(...a), sammlung: (...a) => sammlung(...a), galerie: (...a) => galerie(...a),
     zimmerMitGang: (...a) => zimmerMitGang(...a), hinweisKarte: (...a) => hinweisKarte(...a), schublade: (...a) => schublade(...a),
-    zumOrt: (...a) => zumOrt(...a), ortVon: (...a) => ortVon(...a), wegStand: (...a) => wegStand(...a), lesezeichenKey: () => LESEZEICHEN_KEY, VERSUCH });
+    zumOrt: (...a) => zumOrt(...a), ortVon: (...a) => ortVon(...a), wegStand: (...a) => wegStand(...a), lesezeichenKey: () => LESEZEICHEN_KEY, VERSUCH,
+    wiederholen: (...a) => wiederholen(...a), feuerDa: () => wiederholenPool().size > 1 });
   const ortChip = (o, jetzt) => {
     if (!o) return knopf('ort-chip', sym('welt'), () => weg(), 'zum Weg');
     const perlen = el('span', 'perlen-kopf');
@@ -203,8 +232,10 @@ import { lauteModul } from './lb_laute.mjs';
 
   const LESEZEICHEN_KEY = 'lautbuch.lesezeichen.v1';
   const lesezeichen = () => lies(LESEZEICHEN_KEY, null);
+  const stelleVon = (tid, lid) => { const t = TEILE[tid]; return t ? LAUTBUCH_FOLGE.stelle(tid) * 100 + t.level.findIndex(l => l.id === lid) : -1; };
   const setzeLesezeichen = (teil, lv, art, reihe) => {
     const alt = lesezeichen();
+    if (alt && licht[teil.id][lv.id] === true && stelleVon(teil.id, lv.id) < stelleVon(alt.teil, alt.level)) return;
     const r = reihe !== undefined ? reihe : alt && alt.teil === teil.id && alt.level === lv.id && alt.blatt === art ? alt.reihe : undefined;
     schreib(LESEZEICHEN_KEY, Object.assign({ teil: teil.id, level: lv.id, blatt: art }, r === undefined ? {} : { reihe: r }));
   };
@@ -321,6 +352,7 @@ import { lauteModul } from './lb_laute.mjs';
     const z = teil.level.findIndex(l => l.id === id);
     const name = id === 'bilder' ? 'Bilder' : id === 'boss' ? 'Boss' : z >= 0 ? probeVon(teil, z).join(' ') : '';
     const kr = el('div', 'kruemel'); kr.append(ortChip(o, id), el('span', 'krume', '›'), el('span', 'lektion-titel', name));
+    if (lv && lv.hinweis) kr.append(knopf('kopf-hinweis', sym('hinweis'), () => hinweisKarte(lv, { immer: true }), 'Hinweis'));
     oben.append(kr);
     schieneSetzen(null, lv, teil);
   };
@@ -334,12 +366,14 @@ import { lauteModul } from './lb_laute.mjs';
     const st = {}; let rand = false;
     const meister = (w) => { const o = ortVon(w); return !!o && w.id !== ohne && ortMeister(o, L); };
     const bossGold = (tid) => { const b = WEG.teile.filter(w => (w.teil || w.id) === tid && w.boss !== false).pop(); return !!b && meister(b); };
+    const lz = L === licht ? lesezeichen() : null;
+    const begonnen = (o) => { const x = L[o.t.id] || {}, m = Object.keys(x.marken || {}); return o.ids.some(id => x[id] || ((x.stolper || {})[id] || []).length || m.some(k => k.startsWith(id + '|')) || (lz && lz.teil === o.t.id && lz.level === id)); };
     const roh = WEG.teile.map((w, i) => {
       const tid = w.teil || w.id;
       const vorig = WEG.teile.slice(0, i).reverse().find(v => (v.teil || v.id) !== tid);
       const o = ortVon(w);
-      return { m: meister(w), spur: !!o && o.ids.some(id => (L[o.t.id] || {})[id]),
-               offen: !!o && (!vorig || START_OFFEN.has(w.id) || bossGold(vorig.teil || vorig.id)) };
+      return { m: meister(w), spur: !!o && (START_OFFEN.has(w.id) || w.teil === 'p' ? o.ids.some(id => (L[o.t.id] || {})[id]) : begonnen(o)),
+               offen: !!o && (!vorig || START_OFFEN.has(w.id) || begonnen(o) || (bossGold(vorig.teil || vorig.id) && (!w.braucht || bossGold(w.braucht)))) };
     });
     const letzter = roh.map(r => r.m || r.spur).lastIndexOf(true);
     let hierI = roh.findIndex((r, i) => i >= letzter && r.offen && !r.m);
@@ -361,7 +395,7 @@ import { lauteModul } from './lb_laute.mjs';
   };
   const { sammlung } = lauteModul({ leer, schieneSetzen, titelZeile, el, faerbe, WELT, WEG, TEILE, main, oben, sanft, oeffne: (...x) => oeffne(...x) });
 
-  const { GALERIE_KEY, sammle, istGesammelt, galerieOrte, sinne, sinnDa, waehleSinn, sinnVorladen, bilderVorladen, sammleSzene, galerie, bewohnerJetzt, zimmerMitGang, zimmer, galerieKopf, oeffne, weg, FIGUR_KEY, figurStand, FIGUR_BILD, FIGUR_SEITE, druckRaum } = galerieModul({ hoere, leer, ortVon, ortZu, zumOrt, schieneSetzen, weiterLesen, zimmerDa, titelZeile, gruppe, lesezeichen, setzeLesezeichen, wiederholenPool, WEG_KEY, sv, pf, wegStand, WEG, TEILE, perlenVon, main, oben, unten, VERSUCH, sanft, titel: (...x) => titel(...x), level: (...x) => level(...x), ueben: (...x) => ueben(...x), bilderRaum: (...x) => bilderRaum(...x), tippenFrei: (...x) => tippenFrei(...x), ruhe: (...x) => ruhe(...x), wiederholen: (...x) => wiederholen(...x), schatz: (...x) => schatz(...x), schublade: (...x) => schublade(...x), get imWechsel() { return imWechsel; } });
+  const { GALERIE_KEY, sammle, istGesammelt, galerieOrte, sinne, sinnDa, waehleSinn, sinnVorladen, bilderVorladen, sammleSzene, galerie, bewohnerJetzt, zimmerMitGang, zimmer, galerieKopf, oeffne, weg, FIGUR_KEY, figurStand, FIGUR_BILD, FIGUR_SEITE, druckRaum, weltVerdeckt, weltHeim } = galerieModul({ beimGehen: (f) => abbau.push(f), hoere, leer, ortVon, ortZu, zumOrt, schieneSetzen, weiterLesen, zimmerDa, titelZeile, gruppe, lesezeichen, setzeLesezeichen, wiederholenPool, WEG_KEY, sv, pf, wegStand, WEG, TEILE, perlenVon, main, oben, unten, VERSUCH, sanft, titel: (...x) => titel(...x), level: (...x) => level(...x), sammlung: (...x) => sammlung(...x), ueben: (...x) => ueben(...x), bilderRaum: (...x) => bilderRaum(...x), tippenFrei: (...x) => tippenFrei(...x), ruhe: (...x) => ruhe(...x), wiederholen: (...x) => wiederholen(...x), schatz: (...x) => schatz(...x), schublade: (...x) => schublade(...x), get imWechsel() { return imWechsel; } });
 
   const { titel } = ortModul({ leer, wegTeil, ortVon, ortZu, ortMeister, probeVon, liegtHier, sv, main, VERSUCH, bilderVorladen, kameraHinein, sanft, bilderRaum: (...x) => bilderRaum(...x), bossRaum: (...x) => bossRaum(...x), schatz: (...x) => schatz(...x), level: (...x) => level(...x) });
 
@@ -371,24 +405,22 @@ import { lauteModul } from './lb_laute.mjs';
 
   const { hinweisKarte, hinweisZu } = hinweisModul({ main });
 
-  const { karteikarte } = karteikarteModul({ ziehung, mittigAlle: (...x) => mittigAlle(...x) });
-
-  const { ueben } = uebenModul({ hoere, leer, ortZu, einpassen, hinweisKarte, karteikarte, inForm, schreibSchalter, gruppe, lesezeichen, setzeLesezeichen, mischSchl, marken, markSchl, stolper, unten, tippenFrei: (...x) => tippenFrei(...x), ruhe: (...x) => ruhe(...x), zuordnen: (...x) => zuordnen(...x), abtippen: (...x) => abtippen(...x), weg: (...x) => weg(...x), get abbau() { return abbau; } });
+  const { tisch: ueben } = tischModul({ hoere, ortZu, einpassen, hinweisKarte, inForm, schreibSchalter, gruppe, setzeLesezeichen, stolper, ruhe: (...x) => ruhe(...x), mittigAlle: (...x) => mittigAlle(...x), level: (...x) => level(...x), get abbau() { return abbau; } });
 
   const { bilderRaum } = bilderFeldModul({ leer, ortZu, raumHuelle, gruppe, ziehung, kopfLeiste, sinne, sinnDa, bilderVorladen, galerieKopf, sanft, tippenFrei: (...x) => tippenFrei(...x), ruhe: (...x) => ruhe(...x), geschichte: (...x) => geschichte(...x), passeLauf: (...x) => passeLauf(...x), zuordnen: (...x) => zuordnen(...x), abtippen: (...x) => abtippen(...x), titel: (...x) => titel(...x), lauf: (...x) => lauf(...x), get abbau() { return abbau; } });
 
   const { tippenFrei, ruhe, geschichte, passeLauf, zuordnen, abtippen } = bilderSpielModul({ ziehung, unten, sammle, sammleSzene, mittigAlle: (...x) => mittigAlle(...x) });
 
-  const { wiederholen } = wiederholenModul({ hoere, leer, weiterLesen, titelZeile, raumHuelle, mischForm, karteikarte, wiederholenPool, gewichtetZiehen, oben, unten, sanft });
+  const { wiederholen } = wiederholenModul({ hoere, leer, weiterLesen, titelZeile, mischForm, wiederholenPool, gewichtetZiehen, oben, main, lesezeichen, ortZu, TEILE, schieneSetzen, sanft, ruhe: (...x) => ruhe(...x), mittigAlle: (...x) => mittigAlle(...x), get abbau() { return abbau; } });
 
-  const { bossRaum, lauf } = bossModul({ hoere, leer, ortZu, raumHuelle, hinweisKarte, hinweisZu, stolper, herkunft, steinFlug, zeilenSteine, kopfLeiste, unten, waehleSinn, sinnVorladen, sammleSzene, sanft, titel: (...x) => titel(...x), level: (...x) => level(...x), weg: (...x) => weg(...x), get abbau() { return abbau; }, set abbau(v) { abbau = v; } });
+  const { bossRaum, lauf } = bossModul({ hoere, leer, setzeLesezeichen, ortZu, raumHuelle, hinweisKarte, hinweisZu, stolper, herkunft, steinFlug, zeilenSteine, kopfLeiste, unten, waehleSinn, sinnVorladen, sammleSzene, sanft, titel: (...x) => titel(...x), level: (...x) => level(...x), weg: (...x) => weg(...x), get abbau() { return abbau; }, set abbau(v) { abbau = v; } });
 
   const { schatz } = schatzModul({ leer, ortZu, ortChip, main, oben, galerieKopf, sanft, get abbau() { return abbau; } });
 
-  const { schublade, handreichung } = begleitung({ vollbildDa, sVoll, imVollbild, vollbildUmschalten, gruppe, LESEZEICHEN_KEY, GALERIE_KEY, FIGUR_KEY, figurStand,
+  const { schublade, handreichung } = begleitung({ vollbildDa, imVollbild, vollbildUmschalten, gruppe, LESEZEICHEN_KEY, GALERIE_KEY, FIGUR_KEY, figurStand,
     weg: (...x) => weg(...x), startZeigen: (...x) => startZeigen(...x) });
 
-  const MITTIG = '.zelle, .wort-karte, .kachel, .karteikarte';
+  const MITTIG = '.zelle, .wort-karte, .kachel, .kt-karte';
   const rahmenVon = (b) => b.closest('.tipp-feld, .ablage') || b;
   const messStift = document.createElement('canvas').getContext('2d');
   const schriftbild = (box) => {
@@ -453,7 +485,7 @@ import { lauteModul } from './lb_laute.mjs';
     const st = wegStand(undefined, L), D = LB_BILDDATEN, k = (FIGUR_BILD[fs.wer] || [])[0], letzter = WEG.teile[WEG.teile.length - 1];
     const laute = [];
     for (const z of WELT.zonen) for (const l of z.laute) if (WELT.stand(l, L) !== 'nebel' && !laute.includes(l.k)) laute.push(l.k);
-    return { name: String(name || '').trim(), bild: k && D[k] ? (D[k].klein || D[k].farbe) : null,
+    return { name: String(name || '').trim(), wer: fs.wer, bild: figurBild(fs.wer) || (k && D[k] ? (D[k].klein || D[k].farbe) : null),
       orte: WEG.teile.filter(w => st[w.id] === 'meister').length, vokale: ['a', 'i', 'o', 'u', 'e'].map(id => !!(L[id] && L[id].boss)),
       bewohner: bewohnerJetzt(L, fs).map(([b]) => b.s), laute, fertig: st[letzter.id] === 'meister', hier: (WEG.teile.find(w => st[w.id] === 'hier') || {}).id || null };
   };
@@ -476,6 +508,7 @@ import { lauteModul } from './lb_laute.mjs';
       waehle: (i) => PROFIL ? PROFIL.waehle(i + 1) : Promise.resolve(i === 0),
       handreichung: () => { if (window.LAUTBUCH_HANDREICHUNG) handreichung(); },
       weg, ruhig, main, zurueck: zurueck === true });
+    weltVerdeckt();
   };
   window.LB_VORLADEN = { starten: vorladen, gehalten: () => HALT.size };
   if (window.LB_START) startZeigen();

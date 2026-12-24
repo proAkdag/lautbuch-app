@@ -19,7 +19,7 @@ const teil = {
                 ['Knie', 'tief', 'Kie-sel'], ['Ma-gie', 'lief', 'niest']],
       anlauf: ['IE', 'MIE', 'LIE', 'SIE', 'RIE', 'FIE', 'TIE', 'WIE', 'NIE', 'ZIE'],
       z4: ['Zie-ge', 'Brief'],
-      z5: ['Sie-ben', 'Rie-se'],
+      z5: ['sie-ben', 'Rie-se'],
       zMehr: ['Bie-ne', 'tief', 'Frie-den', 'fiel'],
       bilder: ['Zie-ge', 'Bie-ne', 'Wie-se', 'Brief', 'liest', 'niest'],
       z6: 'Die Tie-re tu-scheln. Wie-so?',
@@ -41,7 +41,7 @@ const teil = {
                 ['Kno-chen', 'kocht', 'acht'], ['Schach', 'echt', 'Tuch']],
       anlauf: ['ACH', 'ICH', 'OCH', 'UCH', 'ECH', 'CHA', 'CHE', 'CHO', 'CHI', 'CHU'],
       z4: ['Ku-chen', 'Buch'],
-      z5: ['Ki-chern', 'Buch-sta-be'],
+      z5: ['ki-chern', 'Nach-tisch'],
       zMehr: ['Elch', 'kocht', 'rech-nen', 'Wo-che'],
       bilder: ['Ku-chen', 'Buch', 'Elch', 'Dra-che', 'lacht'],
       z6: 'Pst! Das Schaf schnarcht.',
@@ -80,7 +80,7 @@ const teil = {
     },
     {
       id: 'l3',
-      hinweis: 'Am Ende wird das d müde und klingt wie t: Bil-der, Bild. Genauso klingt g am Ende wie k (Ta-ge, Tag) und b wie p (gel-be, gelb). Das R am Ende wird ganz weich: Tier klingt fast wie Ti-a, der wie de-a. Erst das lange Wort lesen, dann das kurze: Der Buchstabe bleibt, nur der Klang wird müde. Jetzt geht auch „und“.',
+      hinweis: 'Am Ende wird das d müde und klingt wie t: Bil-der, Bild. Genauso klingt g am Ende wie k (Ta-ge, Tag) und b wie p (gel-be, gelb). Das R am Ende wird ganz weich: Tier klingt fast wie Ti-a, der wie de-a. Erst das lange Wort lesen, dann das kurze: Der Buchstabe bleibt, nur der Klang wird müde. Bei -ig am Ende ist beides richtig: lus-tig klingt wie „lustich“ oder wie „lustik“. Jetzt geht auch „und“.',
       probe: ['ad', 'ag', 'er'],
       tafel: [['Ta-ge', 'Tag', 'Ber-ge', 'Berg'], ['Bil-der', 'Bild', 'gel-be', 'gelb'],
               ['Tie-re', 'Tier', 'We-ge', 'Weg'], ['Bund', 'bunt', 'Lie-der', 'Lied', 'Sieg']],
@@ -92,7 +92,7 @@ const teil = {
                 ['Mond', 'rund', 'Tor'], ['Fe-der', 'klug', 'Rad'], ['o-der', 'hier', 'un-ter'], ['Mon-tag', 'lus-tig', 'Win-ter']],
       anlauf: ['TAG', 'BERG', 'BILD', 'GELB', 'WEG', 'TIER', 'MAD', 'FUG', 'NOB', 'LEG', 'MOR', 'NIR'],
       z4: ['Hund', 'Kind'],
-      z5: ['Su-per', 'Gold'],
+      z5: ['su-per', 'Gold'],
       zMehr: ['Korb', 'rund', 'Kin-der', 'Schwes-ter'],
       bilder: ['Hund', 'Korb', 'Zug', 'Kind', 'Ti-ger'],
       z6: 'Das Kind und der Hund pla-nen das Fest.',
@@ -118,6 +118,42 @@ const teil = {
             { s: 'sz-r1-l3-s1-3', wer: 'kind + hund', tut: 'schlafen', was: 'fest', satz: 'Das Kind und der Hund schla-fen.', bild: 'Das Kind in Latzhose und der kleine braune Hund liegen im selben Gras und schlafen mit den Köpfen auf demselben großen Blatt mit Kuchen, Girlanden und Schaf.' }
           ]
         }
+      ]
+    },
+    {
+      id: 'l4',
+      hinweis: 'Zwei gleiche Buchstaben, ein Laut: Man hört nur einen, aber der Vokal davor wird kurz. Erst das lange Wort lesen, dann das kurze: be-ten, Bet-ten. Jetzt gehen auch „will“, „kann“ und „al-le“.',
+      probe: ['all', 'enn', 'omm'],
+      tafel: [['be-ten', 'Bet-ten', 'ra-ten', 'Rat-ten'], ['O-fen', 'of-fen', 'kam', 'Kamm'],
+              ['den', 'denn', 'wen', 'wenn'], ['Mi-te', 'Mit-te', 'Scha-le', 'Schal-le', 'Hal-le']],
+      ketten: [['MOL-LA', 'TIN-NO', 'RUS-SI', 'KEM-MA'],
+               ['NIT-TA', 'FAL-LU', 'SEP-PO', 'WOF-FE'],
+               ['LA-MOL-LE', 'SU-RIN-NA', 'KO-FAS-SI'],
+               ['MIL-LA-RO', 'PAT-TI-MU', 'NOM-ME-LA']],
+      woerter: [['Ball', 'klet-tert', 'Pup-pe'], ['Mut-ter', 'Klas-se', 'Som-mer'],
+                ['kommt', 'schnell', 'hal-lo'], ['bit-te', 'al-le', 'es-sen'], ['will', 'kann', 'dann']],
+      anlauf: ['ALL', 'ENN', 'OMM', 'ISS', 'UTT', 'EFF', 'MOLL', 'TINN', 'RAMM', 'LOSS'],
+      z4: ['Ball', 'Pup-pe'],
+      z5: ['Pom-mes', 'Him-mel'],
+      zMehr: ['kommt', 'Som-mer', 'Kof-fer', 'Don-ner'],
+      bilder: ['Ball', 'klet-tert', 'Pup-pe'],
+      z6: 'Al-le Tie-re wol-len hel-fen!',
+      szene: { saetze: ['Da kommt das Schaf!', 'Schnell! Al-le ren-nen weg.'],
+               heft: 'Wer will helfen? Wer kommt? Und was machen alle?' },
+      frage: 'Warum rennen alle weg, als das Schaf kommt?',
+      sinn: { satz: 'Da kommt das Schaf!', richtig: 'sz-r1-l4-1', wahl: [
+        { s: 'sz-r1-l4-1', wer: 'schaf', tut: 'kommt', was: '', bild: 'Das Schaf kommt neugierig um die Ecke der Scheune auf den Hof; vorn liegt ein großes bemaltes Blatt mit Kuchen und Girlanden im Gras.' },
+        { s: 'sz-r1-l4-2', wer: 'hund', tut: 'kommt', was: '', satz: 'Da kommt der Hund!', bild: 'Der kleine braune Hund mit Schlappohren kommt neugierig um dieselbe Ecke der Scheune; vorn liegt dasselbe bemalte Blatt.' },
+        { s: 'sz-r1-l4-3', wer: 'schaf', tut: 'klettert', was: '', satz: 'Da klet-tert das Schaf!', bild: 'Das Schaf klettert an derselben Ecke der Scheune eine Holzleiter hinauf; vorn liegt dasselbe bemalte Blatt.' } ] },
+      sinnMehr: [
+        { satz: 'Al-le Tie-re wol-len hel-fen!', richtig: 'sz-r1-l4-s1-1', wahl: [
+          { s: 'sz-r1-l4-s1-1', wer: 'tiere', tut: 'wollen helfen', was: '', bild: 'Auf dem Hof stehen Hund, Ziege, Zebra und Ente im Halbkreis um das Kind in Latzhose, recken eifrig Pfote, Huf und Flügel in die Höhe; das Kind hält das bemalte Blatt.' },
+          { s: 'sz-r1-l4-s1-2', wer: 'ziege', tut: 'wollen helfen', was: '', satz: 'Nur die Zie-ge will hel-fen!', bild: 'Derselbe Hof: Nur die Ziege reckt eifrig den Huf in die Höhe, Hund, Zebra und Ente liegen im Gras und schauen weg; das Kind hält das bemalte Blatt.' },
+          { s: 'sz-r1-l4-s1-3', wer: 'tiere', tut: 'essen', was: '', satz: 'Al-le Tie-re es-sen!', bild: 'Derselbe Hof: Hund, Ziege, Zebra und Ente sitzen im Halbkreis um das Kind und fressen jeder aus einem eigenen Napf; das Kind hält das bemalte Blatt.' } ] },
+        { satz: 'Schnell! Al-le ren-nen weg.', richtig: 'sz-r1-l4-s3-1', wahl: [
+          { s: 'sz-r1-l4-s3-1', wer: 'alle', tut: 'rennen weg', was: '', bild: 'Kind, Hund, Ziege, Zebra und Ente rennen vom Hof weg in alle Richtungen, das bemalte Blatt weht hinterher; hinten schaut das Schaf verdutzt um die Scheunenecke.' },
+          { s: 'sz-r1-l4-s3-2', wer: 'hund', tut: 'rennen weg', was: '', satz: 'Schnell! Nur der Hund rennt weg.', bild: 'Derselbe Hof: Nur der Hund rennt weg, Kind, Ziege, Zebra und Ente bleiben stehen; hinten schaut das Schaf verdutzt um die Scheunenecke.' },
+          { s: 'sz-r1-l4-s3-3', wer: 'alle', tut: 'schlafen', was: '', satz: 'Pst! Al-le schla-fen im Gras.', bild: 'Derselbe Hof: Kind, Hund, Ziege, Zebra und Ente liegen im Gras und schlafen; hinten schaut das Schaf verdutzt um die Scheunenecke.' } ] }
       ]
     }
   ],
@@ -168,7 +204,7 @@ const teil = {
     { s: 'bw-ziege', wer: 'Ziege', bild: 'Eine weiße Ziege mit kleinem Kinnbart steht neben einer Holzkiste und legt verschwörerisch einen Huf darauf.' }
   ],
   schatz: [
-    { art: 'sprichwort', text: 'Mor-gen-stund hat Gold im Mund.' },
+    { art: 'sprichwort', text: 'In der Ru-he liegt die Kraft.' },
     { art: 'sprichwort', text: 'Wer ras-tet, der ros-tet.' },
     { art: 'raetsel', text: 'Mal ist er rund, mal halb, mal ganz weg. Wer ist er?', loesung: 'Der Mond' },
     { art: 'raetsel', text: 'Was hat der Wald ganz am En-de?', loesung: 'Das D' },

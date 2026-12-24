@@ -109,13 +109,14 @@ const LB_BUECHER = (() => {
   const zierband = (b) => { const z = glieder(zierBild('buch-zierband-' + b.id, el('div', 'buch-zierband')), 12); z.setAttribute('aria-hidden', 'true'); return z; };
   const seitenzahl = (b, n) => { const z = zierBild('buch-plakette-' + b.id, el('span', 'buch-seitenzahl', String(n))); z.setAttribute('aria-hidden', 'true'); return z; };
   const vignette = (b) => { const v = glieder(zierBild('buch-vignette-' + b.id, el('div', 'buch-vignette')), 3); v.setAttribute('aria-hidden', 'true'); return v; };
-  const zierVon = (b) => 'zier-' + (['b1', 'b2', 'b3'].includes(b.id) ? b.id : 'reise');
+  const klein = (id) => /^b0/.test(id);
+  const zierVon = (b) => 'zier-' + (klein(b.id) ? 'klein' : ['b1', 'b2', 'b3'].includes(b.id) ? b.id : 'reise');
   const textSeite = (b, i, form) => {
     const p = b.seiten[i], s = el('div', 'buch-seite buch-zier ' + zierVon(b)), bf = el('div', 'buch-bildfeld'), t = el('div', 'buch-text'), innen = el('div', 'buch-text-innen');
     bf.append(seitenBild(p, 'buch-bild'));
-    innen.append(zierband(b));
+    if (!klein(b.id)) innen.append(zierband(b));
     for (const z of p.satz) innen.append(el('p', 'buch-satz', L().satz(form(z))));
-    if (i === b.seiten.length - 1) innen.append(vignette(b));
+    if (i === b.seiten.length - 1 && !klein(b.id)) innen.append(vignette(b));
     t.append(innen); s.append(bf, t, seitenzahl(b, i + 1));
     return s;
   };
@@ -177,11 +178,30 @@ const LB_BUECHER = (() => {
     let x0 = null;
     blatt.addEventListener('pointerdown', (e) => { if (!e.target.closest('input, button')) x0 = e.clientX; });
     blatt.addEventListener('pointerup', (e) => { if (x0 == null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 50) gehe(dx < 0 ? 1 : -1); });
+    huelle.addEventListener('click', (e) => { if (e.target === huelle) schliesse(); });
     document.body.append(huelle);
     schriftFinden();
     zeige();
     addEventListener('resize', neuMessen);
     zu.focus({ preventScroll: true });
+  }
+
+  function regalAuf(form = (x) => x) {
+    document.querySelectorAll('.lb-regal').forEach(x => x.remove());
+    const h = el('div', 'lb-regal'), bretter = el('div', 'regal-bretter');
+    h.setAttribute('role', 'dialog'); h.setAttribute('aria-modal', 'true'); h.setAttribute('aria-label', 'Meine Bücher');
+    for (const id of ids().filter(id => stand().gefunden[id])) {
+      const b = buch(id), k = knopf('regal-buch', null, () => oeffne(id, { form, zu: () => k.focus({ preventScroll: true }) }), b.titel.replace(/-/g, ''));
+      const deckel = el('span', 'regal-deckel'); deckel.append(umschlag(b, 'regal-bild')); k.append(deckel, el('span', 'regal-titel', L().satz(form(b.titel)))); bretter.append(k);
+    }
+    const schliesse = () => { h.remove(); document.body.classList.remove('am-regal'); document.removeEventListener('keydown', taste); document.removeEventListener('click', leiste, true); removeEventListener('resize', lage); };
+    const leiste = (e) => { if (e.target.closest && e.target.closest('.schienen-knopf')) schliesse(); };
+    const lage = () => { const s = document.querySelector('.schiene'), r = s && s.getBoundingClientRect(), hoch = r && r.height > r.width; h.style.left = r && r.width && hoch ? r.right + 'px' : '0px'; h.style.bottom = r && r.width && !hoch ? innerHeight - r.top + 'px' : '0px'; };
+    document.addEventListener('click', leiste, true); addEventListener('resize', lage); lage();
+    const taste = (e) => { if (e.key === 'Escape' && !document.querySelector('.lb-buch')) schliesse(); };
+    document.addEventListener('keydown', taste);
+    const zu = knopf('ikon schliessen buch-zu', '×', schliesse, 'Regal schließen');
+    h.append(bretter, zu); document.body.append(h); document.body.classList.add('am-regal'); zu.focus({ preventScroll: true });
   }
 
   function drucken(b, form, art) {
@@ -190,13 +210,13 @@ const LB_BUECHER = (() => {
     titel.append(umschlag(b, 'buch-pdf-bild'), el('div', 'buch-pdf-titelzeile', L().satz(form(b.titel))));
     if (name()) titel.append(el('div', 'buch-pdf-fuer', L().satz(form('Für ' + L().silbiere(name())))));
     const seiten = [seite(titel)];
-    const klein = b.seiten.some(p => p.satz.join(' ').length > 140);
+    const kleiner = b.seiten.some(p => p.satz.join(' ').length > 140);
     b.seiten.forEach((p, k) => {
       const s = el('div', 'buch-pdf-inhalt');
-      s.append(seitenBild(p, 'buch-pdf-bild', art), zierband(b));
+      s.append(seitenBild(p, 'buch-pdf-bild', art)); if (!klein(b.id)) s.append(zierband(b));
       for (const z of p.satz) s.append(el('p', 'buch-pdf-satz', L().satz(form(z))));
-      if (k === b.seiten.length - 1) s.append(vignette(b));
-      const pdf = seite(s); pdf.classList.add('buch-zier', zierVon(b)); if (klein) pdf.classList.add('klein');
+      if (k === b.seiten.length - 1 && !klein(b.id)) s.append(vignette(b));
+      const pdf = seite(s); pdf.classList.add('buch-zier', zierVon(b)); if (kleiner) pdf.classList.add('klein');
       pdf.append(seitenzahl(b, k + 1));
       seiten.push(pdf);
     });
@@ -208,7 +228,7 @@ const LB_BUECHER = (() => {
     amOrt: (teil) => ids().filter(id => { const b = buch(id); return b && b.nach === teil && geschafft(teil) && !stand().gefunden[id]; }),
     aufheben: (id) => merke(s => { s.gefunden[id] = true; }),
     gefunden: () => ids().filter(id => stand().gefunden[id]),
-    oeffne,
+    oeffne, regalAuf,
     regal: (id) => { const b = buch(id); return b ? umschlag(b, 'buch-regal-bild') : null; },
     titel: (id) => (buch(id) || {}).titel
   };

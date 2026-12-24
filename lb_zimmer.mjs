@@ -1,3 +1,4 @@
+import { figur as lebend, figurBild, macke } from './lb_fig.mjs';
 import LB_BILDDATEN from './lb_bilder_daten.mjs';
 
 (() => {
@@ -28,6 +29,7 @@ import LB_BILDDATEN from './lb_bilder_daten.mjs';
   const fertig = (a, ms) => Promise.race([a && a.finished ? a.finished.catch(() => {}) : Promise.resolve(), warte((ms || 600) + 250)]);
   const LB = () => window.LB;
   const gemalt = (k) => !!(LB_BILDDATEN[k] || {}).farbe;
+  const tierBild = (s, cls) => { const u = figurBild(s); if (!u) return null; const e = new Image(); e.className = 'bild ' + (cls || ''); e.alt = ''; e.draggable = false; e.src = u; return e; };
   const ding = (k, cls) => gemalt(k) ? LB().bild(k, cls) : null;
   const lies = (k, e) => A.lies(k, e), schreib = (k, v) => A.schreib(k, v);
 
@@ -134,6 +136,7 @@ import LB_BILDDATEN from './lb_bilder_daten.mjs';
     const ebene = el('div', 'z-ebene'); ebene.setAttribute('aria-hidden', 'true');
     land.append(szene, nah, ebene);
     wurzel.append(land);
+    if (gemalt('zimmer-tapete')) { szene.classList.add('neu'); for (const k of ['tapete', 'dielen', 'kork', 'pinnwand', 'nadel', 'zettel', 'kalender']) land.style.setProperty('--zb-' + k, 'url("' + LB_BILDDATEN['zimmer-' + k].farbe + '")'); }
     szene.append(el('div', 'z-wand'), el('div', 'z-boden'));
 
     let quelle = null, nahZug = 0;
@@ -219,7 +222,8 @@ import LB_BILDDATEN from './lb_bilder_daten.mjs';
       return ws.reduce((n, w, k) => (Math.abs(w.offsetLeft - x) < Math.abs(ws[n].offsetLeft - x) ? k : n), 0);
     };
     const zurueckK = blaettern(-1), vorK = blaettern(1);
-    const mitte = el('div', 'z-kopf-mitte'); mitte.setAttribute('aria-live', 'polite');
+    const mitte = el('div', 'z-kopf-mitte'); mitte.setAttribute('role', 'button'); mitte.setAttribute('aria-label', 'Galerie');
+    tipp(mitte, () => A.galerie());
     const kopf = el('div', 'z-flurkopf', orte.length > 1 ? [zurueckK, mitte, vorK] : [mitte]);
     if (orte.length) szene.append(kopf);
     let kopfNr = -1;
@@ -227,7 +231,7 @@ import LB_BILDDATEN from './lb_bilder_daten.mjs';
       if (i === kopfNr || !koepfe[i]) return;
       const erst = kopfNr < 0; kopfNr = i;
       const { w, t } = koepfe[i], z = el('span', 'z-zeichen'); z.append(LB().faerbe(w.teil ? w.zeichen.join('') : t.zeichen));
-      mitte.replaceChildren(A.WEG.ortBild(w.ort, 'klein', w.voegel), z);
+      mitte.replaceChildren(A.WEG.ortBild(w.ort, 'klein', w.voegel), z, LB().sym('lupe', 'z-lupe'));
       if (!erst && !ruhig()) mitte.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
     };
     const rand = () => {
@@ -311,7 +315,8 @@ import LB_BILDDATEN from './lb_bilder_daten.mjs';
         }
       }
     };
-    tipp(regal, () => zeige(regal, [el('div', 'z-laute-nah', WELT().zonen.map(z => el('div', 'z-zone-nah', [el('h3', null, z.name), el('div', 'z-zone ' + z.id, z.laute.map(l => klotz(l, true)))])))], 'laute'));
+    regal.setAttribute('role', 'button'); regal.setAttribute('aria-label', 'Meine Laute');
+    tipp(regal, () => A.laute());
     szene.append(regal);
     stapeln();
     if (window.ResizeObserver) new ResizeObserver(() => stapeln()).observe(regal);
@@ -328,7 +333,7 @@ import LB_BILDDATEN from './lb_bilder_daten.mjs';
     });
     szene.append(truhe);
 
-    const tuer = el('div', 'z-ding z-tuer', [ding('ding-tuer', 'z-tuer-bild'), el('span', 'z-tuer-schild', [LB().sym('welt'), el('span', null, 'Weg')])]);
+    const tuer = el('div', 'z-ding z-tuer', [ding('ding-tuer', 'z-tuer-bild blatt'), ding('zimmer-tuer-rahmen', 'z-tuer-bild rahmen'), el('span', 'z-tuer-schild', [LB().sym('welt'), el('span', null, 'Weg')])]);
     tuer.setAttribute('role', 'button'); tuer.setAttribute('aria-label', 'zum Weg');
     tipp(tuer, () => A.weg());
     szene.append(tuer);
@@ -339,7 +344,7 @@ import LB_BILDDATEN from './lb_bilder_daten.mjs';
       const figur = el('div', 'z-ding z-figur', figurBild(FIG.wer()));
       figur.setAttribute('role', 'button'); figur.setAttribute('aria-label', 'wer wandert');
       tipp(figur, () => {
-        const reihe = el('div', 'z-figur-wahl', FIG.wahl().map(f => knopf('z-figur-knopf' + (f.s === FIG.wer() ? ' jetzt' : ''), LB().bild(f.bild, 'z-figur-gross'), () => {
+        const reihe = el('div', 'z-figur-wahl', FIG.wahl().map(f => knopf('z-figur-knopf' + (f.s === FIG.wer() ? ' jetzt' : ''), tierBild(f.s, 'z-figur-gross') || LB().bild(f.bild, 'z-figur-gross'), () => {
           FIG.setze(f.s);
           figur.replaceChildren(figurBild(f.s));
           ebeneZu();
@@ -354,15 +359,13 @@ import LB_BILDDATEN from './lb_bilder_daten.mjs';
     const uhrBild = (gross) => {
       const s = (n, a, k = []) => { const e = document.createElementNS(NS, n); for (const x in a) e.setAttribute(x, a[x]); e.append(...k); return e; };
       const svg = s('svg', { viewBox: '0 0 100 100', class: 'z-uhr-bild', 'aria-hidden': 'true' });
-      svg.append(s('circle', { cx: 50, cy: 50, r: 48, fill: '#9c6b3c' }), s('circle', { cx: 50, cy: 50, r: 42, fill: '#fffaf0' }));
+      const b = (k, c) => s('image', { href: LB_BILDDATEN['zimmer-' + k][gross ? 'farbe' : 'klein'], width: 100, height: 100, ...(c ? { class: c } : {}) });
+      svg.append(b('uhr'));
       for (let k = 0; k < 12; k++) {
-        const w = k * Math.PI / 6, voll = k % 3 === 0, r1 = voll ? 33 : 36;
-        svg.append(s('line', { x1: 50 + Math.sin(w) * r1, y1: 50 - Math.cos(w) * r1, x2: 50 + Math.sin(w) * 39, y2: 50 - Math.cos(w) * 39, stroke: '#5a3d24', 'stroke-width': voll ? 3 : 1.6, 'stroke-linecap': 'round' }));
+        const w = k * Math.PI / 6;
         if (gross) { const t = s('text', { x: 50 + Math.sin(w) * 24.5, y: 50 - Math.cos(w) * 24.5 + 3.4, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700, fill: '#2a2520' }); t.textContent = String(k || 12); svg.append(t); }
       }
-      const std = s('line', { x1: 50, y1: 54, x2: 50, y2: 29, stroke: '#2a2520', 'stroke-width': 4.5, 'stroke-linecap': 'round', class: 'z-uhr-std' });
-      const min = s('line', { x1: 50, y1: 56, x2: 50, y2: 16, stroke: '#2a2520', 'stroke-width': 2.6, 'stroke-linecap': 'round', class: 'z-uhr-min' });
-      svg.append(std, min, s('circle', { cx: 50, cy: 50, r: 3.4, fill: '#9c6b3c' }));
+      svg.append(b('uhr-std', 'z-uhr-std'), b('uhr-min', 'z-uhr-min'));
       return svg;
     };
     const uhrStellen = (svg) => {
@@ -382,7 +385,7 @@ import LB_BILDDATEN from './lb_bilder_daten.mjs';
     const kalenderBlatt = (gross) => {
       const d = new Date(), [wort, teil, lv] = WOCHE[d.getDay()];
       const kann = erreicht(teil, lv);
-      const b = el('div', 'z-kalender-blatt' + (gross ? ' gross' : ''), [el('div', 'z-kalender-kopf'), el('div', 'z-kalender-tag', String(d.getDate()))]);
+      const b = el('div', 'z-kalender-blatt neu' + (gross ? ' gross' : ''), [el('div', 'z-kalender-kopf'), el('div', 'z-kalender-tag', String(d.getDate()))]);
       if (kann) b.append(el('div', 'z-kalender-wort', LB().wort(wort)));
       const we = WOCHENENDE.ab, weKann = we && erreicht(we[0], we[1]);
       if (gross && weKann && (d.getDay() === 0 || d.getDay() === 6)) b.append(el('div', 'z-kalender-satz', LB().satz(WOCHENENDE.satz)));
@@ -410,7 +413,7 @@ import LB_BILDDATEN from './lb_bilder_daten.mjs';
       if (art === 'steht') { const d = el('div', 'z-buch-deckel'); const bild = BU.bild(id); if (bild) d.append(bild); e.append(d, el('div', 'z-buch-ruecken')); }
       else e.append(el('div', 'z-liegt-seiten'), el('div', 'z-liegt-schleife'));
       e.setAttribute('role', 'button'); e.setAttribute('aria-label', String(BU.titel(id) || 'Buch').replace(/-/g, ''));
-      tipp(e, (ev) => { ev.stopPropagation(); BU.oeffne(id, () => {}); });
+      tipp(e, (ev) => { ev.stopPropagation(); if (e.className.includes('tief-')) BU.alle(); else BU.oeffne(id, () => {}); });
       buchEls.set(id, e);
       return e;
     };
@@ -418,7 +421,12 @@ import LB_BILDDATEN from './lb_bilder_daten.mjs';
       const bord = el('div', 'z-ding z-bord');
       const bb = ding('buch-regal', 'z-bord-bild'); if (bb) bord.append(bb); bord.classList.add(bb ? 'gemalt' : 'gezeichnet');
       const faecher = el('div', 'z-bord-faecher', [0, 1, 2].map(() => el('div', 'z-fach')));
-      buchIds.filter(id => id !== 'reise').slice(0, 3).forEach((id, k) => faecher.children[k].append(buchKlein(id, 'steht')));
+      const stehen = buchIds.filter(id => id !== 'reise'), viele = stehen.length > 3;
+      stehen.forEach((id, k) => { const n = viele ? Math.floor(k * 3 / stehen.length) : k, e = buchKlein(id, 'steht'); faecher.children[n].append(e); });
+      if (viele) {
+        bord.classList.add('viele'); for (const f of faecher.children) [...f.children].reverse().forEach((e, t) => { e.classList.add('tief-' + t); e.removeAttribute('role'); e.removeAttribute('aria-label'); });
+        bord.setAttribute('role', 'button'); bord.setAttribute('aria-label', 'Meine Bücher'); tipp(bord, () => BU.alle());
+      }
       bord.append(faecher);
       if (bb) { const vorn = ding('buch-regal', 'z-bord-vorn'); vorn.setAttribute('aria-hidden', 'true'); bord.append(vorn); }
       if (buchIds.includes('reise')) bord.append(buchKlein('reise', 'liegt'));
@@ -441,7 +449,7 @@ import LB_BILDDATEN from './lb_bilder_daten.mjs';
     szene.append(fenster);
     const gaeste = new Map();
     BEW.filter(b => !imHaus.includes(b.s)).slice(0, 4).forEach((b, i) => {
-      const e = LB().bild(b.s, 'z-gast-draussen platz-' + i);
+      const e = tierBild(b.s, 'z-gast-draussen platz-' + i) || LB().bild(b.s, 'z-gast-draussen platz-' + i);
       e.dataset.s = b.s; e.setAttribute('aria-hidden', 'true');
       draussen.append(e);
       if (!ruhig()) {
@@ -471,13 +479,14 @@ import LB_BILDDATEN from './lb_bilder_daten.mjs';
     }
     let mackeUhr = 0, mackeGast = null;
     const gastSetzen = (b, platz) => {
-      const e = el('div', 'z-ding z-gast platz-' + platz, LB().bild(b.s)); e.dataset.s = b.s;
-      const gross = () => zeige(e, [LB().bild(b.s, 'z-gross'), el('div', 'z-name', LB().wort(silbenName(b)))]);
+      const e = el('div', 'z-ding z-gast platz-' + platz, el('div', 'z-lebt')); e.dataset.s = b.s;
+      const lebt = lebend(e.firstElementChild, b.s, { saat: 11 + platz * 7 });
+      const gross = () => zeige(e, [tierBild(b.s, 'z-gross') || LB().bild(b.s, 'z-gross'), el('div', 'z-name', LB().wort(silbenName(b)))]);
       tipp(e, () => {
         if (e.dataset.geht || (e.__gezogen && performance.now() - e.__gezogen < 450)) return;
         if (mackeGast === e) return;
         if (mackeGast) { clearTimeout(mackeUhr); delete mackeGast.dataset.macke; mackeGast = null; }
-        const ms = mackeSpielen(b.s, e.firstElementChild, e);
+        const ms = macke(lebt, (t) => !!(A.licht && A.licht[t] && A.licht[t].boss));
         if (!ms) return gross();
         mackeGast = e; e.dataset.macke = '1';
         mackeUhr = setTimeout(() => { delete e.dataset.macke; mackeGast = null; if (e.isConnected && !nah.classList.contains('offen')) gross(); }, ms);
@@ -546,10 +555,10 @@ import LB_BILDDATEN from './lb_bilder_daten.mjs';
 
     const radDaten = radBaender();
     if (radDaten.baender.length && radDaten.vokale.length) {
-      const dreh = sv('g', {}, [sv('circle', { r: 47, class: 'r-aussen' }), sv('circle', { r: 29, class: 'r-innen' }),
+      const dreh = sv('g', {}, [sv('image', { href: LB_BILDDATEN['zimmer-rad'].farbe, x: -50, y: -50, width: 100, height: 100 }),
         ...radDaten.baender[0].laute.map((l, i, a) => { const w = (i * 360 / a.length + 180) * Math.PI / 180, t = sv('text', { x: (38 * Math.cos(w)).toFixed(1), y: (38 * Math.sin(w)).toFixed(1), class: 'r-kon' }); t.textContent = l; return t; }),
         ...radDaten.vokale.map((l, i, a) => { const w = (i * 360 / a.length + 180) * Math.PI / 180, t = sv('text', { x: (19 * Math.cos(w)).toFixed(1), y: (19 * Math.sin(w)).toFixed(1), class: 'r-vok' }); t.textContent = l; return t; })]);
-      const rad = el('div', 'z-ding z-rad', sv('svg', { viewBox: '-50 -50 100 100', 'aria-hidden': 'true' }, [dreh, sv('rect', { x: -49, y: -9, width: 40, height: 18, rx: 4, class: 'r-fenster' }), sv('circle', { r: 6, class: 'r-knauf' })]));
+      const rad = el('div', 'z-ding z-rad', sv('svg', { viewBox: '-50 -50 100 100', 'aria-hidden': 'true' }, [dreh, sv('image', { href: LB_BILDDATEN['zimmer-rad-vorn'].farbe, x: -50, y: -50, width: 100, height: 100 })]));
       rad.setAttribute('role', 'button'); rad.setAttribute('aria-label', 'Laut-Rad');
       tipp(rad, async () => { await fertig(dreh.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(-103deg)' }], { duration: ruhig() ? 1 : 520, easing: KURVE }), 520); lautRad(); });
       szene.append(rad);

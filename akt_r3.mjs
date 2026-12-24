@@ -29,7 +29,7 @@ const teil = {
     },
     {
       id: 'l2',
-      hinweis: 'Hier halten zwei Buchstaben zusammen wie Freunde: qu klingt kw (quak), x klingt ks (Ta-xi), pf pustet p und f zugleich (Ap-fel). ng und nk summen hinten in der Nase (Ring, Bank); auch in Schlan-ge und Zan-ge ist kein g zu hören, obwohl der Bogen trennt. Ring und Rind einmal nacheinander sprechen, damit das Kind den Unterschied hört.',
+      hinweis: 'Hier halten zwei Buchstaben zusammen wie Freunde: qu klingt kw (quak), x klingt ks (Ta-xi). Das pf kennt das Kind schon aus Zopf und Pferd, hier kommt es öfter vor (Ap-fel). ng und nk summen hinten in der Nase (Ring, Bank); auch in Schlan-ge und Zan-ge ist kein g zu hören, obwohl der Bogen trennt. Ring und Rind einmal nacheinander sprechen, damit das Kind den Unterschied hört.',
       probe: ['qua', 'ang', 'pfo'],
       tafel: [['Ring', 'Rind', 'Bank', 'Band'], ['Keks', 'Box', 'Topf', 'Kopf'],
               ['quak', 'Quark', 'Zan-ge', 'Wan-ge'], ['Hang', 'Hand', 'Pfad', 'Quiz', 'Max']],

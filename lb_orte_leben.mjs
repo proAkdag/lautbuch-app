@@ -1,0 +1,11 @@
+import { lebt, REGEL } from './lb_orte.mjs';
+const spielt = new Map(); let bild = 0, alt = 0;
+const lauf = (jetzt) => { const ms = Math.min(50, jetzt - alt); alt = jetzt; for (const [w, q] of spielt) if (!w.isConnected) haltOrt(w); else { let an = false; for (const L of q.L) an = L.weiter(ms) || an; if (!an) haltOrt(w); } bild = spielt.size ? requestAnimationFrame(lauf) : 0; };
+export function haltOrt(w) { const q = spielt.get(w); if (!q) return; spielt.delete(w); for (const L of q.L) { L.halt(); L.g.remove(); } for (const b of q.bilder) b.style.visibility = ''; q.svg.style.overflow = q.rand; q.fertig(true); }
+export function spieleOrt(w, art, wie = 'gross', { ruhig = false } = {}) {
+  const bilder = [...w.querySelectorAll('image.ort-farbe')]; if (ruhig || !bilder.length || document.hidden) return Promise.resolve(false); if (spielt.has(w)) { if (wie === 'leise') return Promise.resolve(false); haltOrt(w); }
+  const svg = bilder[0].ownerSVGElement, q = { svg, bilder, rand: svg.style.overflow, L: [] };
+  bilder.forEach((b, i) => { const L = lebt(i ? 'voegel' : art, { fein: true }), zahl = (n) => +b.getAttribute(n); L.g.setAttribute('transform', `translate(${zahl('x')} ${zahl('y')}) scale(${zahl('width') / 512} ${zahl('height') / 512})`); L.g.style.pointerEvents = 'none'; b.after(L.g); b.style.visibility = 'hidden'; q.L.push(L); });
+  svg.style.overflow = 'visible'; spielt.set(w, q); const p = new Promise((ok) => { q.fertig = ok; }); for (const L of q.L) L[wie](); if (!bild) { alt = performance.now(); bild = requestAnimationFrame(lauf); } return p;
+}
+export function leiseRegie(orte, { ruhig = () => false, darf = () => true } = {}) { let uhr = 0, zuletzt = null; const zwischen = ([a, b]) => a + Math.random() * (b - a), naechster = (spanne) => { uhr = setTimeout(async () => { if (!ruhig() && !document.hidden && darf() && !spielt.size) { const da = orte().filter(([w]) => { const r = w.getBoundingClientRect(); return r.width && r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight; }), wahl = da.length > 1 ? da.filter(([w]) => w !== zuletzt) : da; if (wahl.length) { const [w, art] = wahl[Math.floor(Math.random() * wahl.length)]; zuletzt = w; await spieleOrt(w, art, 'leise'); } } if (uhr) naechster(REGEL.pause); }, zwischen(spanne)); }; naechster(REGEL.ersteLeise); return () => { clearTimeout(uhr); uhr = 0; }; }

@@ -5,7 +5,7 @@
   const VOKALE = ['A', 'I', 'O', 'U', 'E'];
   const FARBEN = [{ farbe: '#c99a4b', dunkel: '#9c7130', leinen: 'st-ocker' }, { farbe: '#9aa98f', dunkel: '#6c7a63', leinen: 'st-salbei' },
     { farbe: '#a7a0ad', dunkel: '#756e7c', leinen: 'st-taube' }];
-  const LEER = { farbe: '#e9dfcf', dunkel: '#cfc2ad' };
+  const LEER = [{ farbe: '#e0c795', dunkel: '#bfa77f' }, { farbe: '#c3ccb3', dunkel: '#98a387' }, { farbe: '#cbc2d3', dunkel: '#9f95aa' }];
   const PERSP = 1800;
   const PLAETZE = 3;
 
@@ -52,7 +52,7 @@
     laeuft = false;
     raum = el('div', 'st-raum'); raum.setAttribute('role', 'dialog'); raum.setAttribute('aria-label', 'Mein Lautbuch: Regal');
     const brett = el('div', 'st-brett-oben'), kante = el('div', 'st-brett-kante'), konsolen = [el('div', 'st-konsole'), el('div', 'st-konsole')];
-    szene = el('div', 'st-szene'); nah = el('div', 'st-szene st-nah'); raum.append(szene, nah);
+    szene = el('div', 'st-szene'); nah = el('div', 'st-szene st-nah'); raum.append(el('div', 'st-taefel'), szene, nah);
     szene.append(...konsolen, brett, kante);
     document.body.append(raum);
     const ruhig = () => (api.ruhig ? api.ruhig() : matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -79,7 +79,7 @@
     };
     const zImRegal = () => -(m.W * m.s / 2) - 14;
     const platz = (i) => {
-      const { W, H, s, boden } = m, hoch = [1, .94, .97][i] * s;
+      const { W, H, s, boden } = m, hoch = (daten[i] ? [1, .94, .97] : [.72, .66, .7])[i] * s;
       return { x: xImRegal(i) - W / 2, y: boden - H * hoch / 2 - H / 2, z: zImRegal(), s: hoch, ry: 90 };
     };
     const imRegal = (i) => tf(platz(i));
@@ -92,6 +92,7 @@
       if (begleit) { begleit.knopf.remove(); begleit = null; }
       m = messen();
       const r = raum.style; r.setProperty('--st-w', m.W + 'px'); r.setProperty('--st-h', m.H + 'px'); r.setProperty('--st-d', m.D + 'px');
+      r.setProperty('--st-hinten', proj(0, m.boden, -m.tiefe).y + 'px');
       szene.style.perspectiveOrigin = nah.style.perspectiveOrigin = `50% ${m.fy}px`;
       Object.assign(brett.style, { left: m.brettX + 'px', width: m.brettB + 'px', top: m.boden - m.tiefe + 'px', height: m.tiefe + 'px' });
       const kh = m.VH * .022, kb = Math.min(m.tiefe * .8, m.brettB * .22);
@@ -100,7 +101,7 @@
         width: kb + 'px', height: kb + 'px', transform: `translateZ(${-m.tiefe}px)` + (j ? ' scaleX(-1)' : '') }));
       brett.replaceChildren();
       daten.forEach((b, i) => {
-        const p = b ? FARBEN[i] : LEER;
+        const p = b ? FARBEN[i] : LEER[i];
         const buch = el('button', 'st-buch' + (b ? ' ' + p.leinen : ' st-leer'));
         buch.type = 'button'; buch.setAttribute('aria-label', b ? 'Mein Lautbuch' + (b.name ? ' von ' + b.name : '') : 'freier Platz');
         buch.style.setProperty('--st-farbe', p.farbe); buch.style.setProperty('--st-dunkel', p.dunkel);
@@ -177,11 +178,14 @@
         transformOrigin: '0 0', transform: `scale(${sc}) translate(${-A.ix}px, ${-A.iy}px)` });
       box.append(k); b.innenseite.append(box);
       const orig = [...api.main.querySelectorAll('*')], kopie = [...k.querySelectorAll('*')], nr = new Map(orig.map((e, j) => [e, j]));
+      orig.forEach((e, j) => { if ((e.scrollLeft || e.scrollTop) && kopie[j].firstElementChild) { kopie[j].style.overflow = 'hidden'; kopie[j].firstElementChild.style.margin = `${-e.scrollTop}px 0 0 ${-e.scrollLeft}px`; } });
+      orig.forEach((e, j) => { if (e.tagName !== 'CANVAS' || !e.width) return; const z = kopie[j], r = getComputedStyle(e); z.style.width = r.width; z.style.height = r.height; z.width = e.width >> 1; z.height = e.height >> 1; z.getContext('2d').drawImage(e, 0, 0, z.width, z.height); });
       api.main.getAnimations({ subtree: true }).forEach(a => {
         const ef = a.effect, j = ef && ef.target ? nr.get(ef.target) : undefined;
         if (j == null || ef.pseudoElement || !kopie[j]) return;
         try { const s = kopie[j].animate(ef.getKeyframes(), ef.getTiming()); s.pause(); s.currentTime = a.currentTime; b.spiegel.push([a, s]); } catch (e) {  }
       });
+      k.querySelectorAll('.ld-flach :is(.ld-klappt, .ld-ort, .ld-ding, .ld-bewohner, .ld-figur, .ld-lebendig)').forEach(e => e.remove());
       b.abbildFuer = mr.width + 'x' + mr.height;
     };
     let angehalten = [];

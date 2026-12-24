@@ -20,6 +20,7 @@ import LB from './lb_schrift.mjs';
     mehr: '<circle cx="6" cy="12" r="1.6" class="kern"/><circle cx="12" cy="12" r="1.6" class="kern"/><circle cx="18" cy="12" r="1.6" class="kern"/>',
     laute: '<rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="2"/><rect x="13" y="13" width="7.5" height="7.5" rx="2"/><path class="kern" fill="currentColor" d="M5.8 5.8h2.9v2.9H5.8z"/>',
     stapel: '<path d="M8 3.5h12v13"/><path d="M4 7.5h12.5v13H4z"/><path d="M7.5 12h5.5M7.5 15.5h4"/>',
+    lupe: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4 21 21M10.5 7.8v5.4M7.8 10.5h5.4"/>',
     drehen: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.8 3.5v3.7h-3.7"/>',
     vollbild: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
     zurueck: '<path d="M20 12H5"/><path d="M11 6l-6 6 6 6"/>',
