@@ -7,6 +7,7 @@ import LAUTBUCH_FOLGE from './lb_folge.mjs';
 import { ruhig } from './lb_bewegung.mjs';
 import { weich } from './lb_regung.mjs';
 import { knopf } from './lb_knopf.mjs';
+import { klang } from './lb_klang.mjs';
 import { licht, speichern } from './lb_speicher.mjs';
 import WEG from './lb_weg.mjs';
 import './lb_lernweg_daten.mjs';
@@ -129,7 +130,8 @@ export function schatzModul(_A) {
     const box = el('div', 'schatz');
     box.dataset.ort = 'schatz'; box.dataset.haupt = '';
     const truhe = el('div', 'schatz-truhe'); const tb = WEG.dingBild(ruhig() ? 'truhe-offen' : 'truhe', 84); truhe.append(tb);
-    if (!ruhig()) { let t0 = 0; const auf = (t) => { t0 ||= t + 350; const u = Math.min(1, Math.max(0, (t - t0) / 1100)); tb.auf(weich(u)); if (u < 1 && (tb.isConnected || t < t0)) requestAnimationFrame(auf); }; requestAnimationFrame(auf); }
+    if (!ruhig()) { klang('truhe_auf', 426);
+      let t0 = 0; const auf = (t) => { t0 ||= t + 350; const u = Math.min(1, Math.max(0, (t - t0) / 1100)); tb.auf(weich(u)); if (u < 1 && (tb.isConnected || t < t0)) requestAnimationFrame(auf); }; requestAnimationFrame(auf); }
     const buehne = el('div', 'schatz-buehne'), blatt = el('div', 'schatzblatt');
     blatt.append(blattZier());
     buehne.append(blatt);

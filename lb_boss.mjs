@@ -5,6 +5,7 @@ import { ruhig, kommt, tausche } from './lb_bewegung.mjs';
 import { knopf, mitSymbol } from './lb_knopf.mjs';
 import { licht, speichern } from './lb_speicher.mjs';
 import WEG from './lb_weg.mjs';
+import { klang } from './lb_klang.mjs';
 const { el, faerbe, wort, satz, mische, anlauf, sym, bild } = LB;
 
 export function bossModul(_A) {
@@ -212,7 +213,7 @@ export function bossModul(_A) {
         licht[teil.id][id] = true; speichern(teil.id);
         const stern = el('div', 'stern-gross'); const st = sym('stern'); stern.append(st);
         seite.classList.add('ruht'); raum.append(stern);
-        kommt(stern, 0, 30, 700);
+        kommt(stern, 0, 30, 700); klang('stern', 700);
         requestAnimationFrame(() => requestAnimationFrame(() => st.classList.add('an')));
         const zumWegNun = istBoss || wirdMeister;
         const ziel = zumWegNun ? () => weg() : () => titel(teil, schonGold ? { ort: w && w.id } : { ort: w && w.id, neu: id });

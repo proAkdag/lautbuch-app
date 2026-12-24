@@ -7,7 +7,8 @@ import LAUTBUCH_FOLGE from './lb_folge.mjs';
 import { ruhig, kommt, geht } from './lb_bewegung.mjs';
 import { knopf, mitSymbol } from './lb_knopf.mjs';
 import { GAST_KEY } from './lb_gast.mjs';
-import { PROFIL, PK, lies, schreib, licht, speichern, EINST_KEY, einst } from './lb_speicher.mjs';
+import { tonAn, tonSchalten } from './lb_ton.mjs';
+import { PROFIL, PK, lies, schreib, licht, speichern, EINST_KEY, einst, boegenZeigen } from './lb_speicher.mjs';
 const { el, sym, bildSchluessel, bildPool } = LB;
 const TEILE =  (window).LAUTBUCH_TEILE;
 
@@ -146,7 +147,7 @@ export function begleitung(A) {
     ['name', 'Name', true, false],
     ['einst', 'Einstellungen', true, false]
   ];
-  const LOESCH_KEYS = { tisch: 'lautbuch.tisch.v1', feuer: 'lautbuch.feuer.v1', bwGesehen: 'lautbuch.bewohner.gesehen.v1', bwPlatz: 'lautbuch.bewohner.platz.v1', zimmer: ['lautbuch.zimmer.v1', 'lautbuch.zimmer.karten.v1', 'lautbuch.zimmer.rad.v1'],
+  const LOESCH_KEYS = { radio: 'lautbuch.radio.v1', tisch: 'lautbuch.tisch.v1', feuer: 'lautbuch.feuer.v1', bwGesehen: 'lautbuch.bewohner.gesehen.v1', bwPlatz: 'lautbuch.bewohner.platz.v1', zimmer: ['lautbuch.zimmer.v1', 'lautbuch.zimmer.karten.v1', 'lautbuch.zimmer.rad.v1'],
     buecher: 'lautbuch.buecher.v1', name: 'lautbuch.name.v1', einst: [EINST_KEY, 'lautbuch.schreibung.v1'] };
   const entferne = (k) => { try { localStorage.removeItem(PK(k)); } catch {} };
   const loeschTeile = () => (LAUTBUCH_FOLGE.FOLGE || []).map(f => TEILE[f.teil]).filter(Boolean);
@@ -168,6 +169,10 @@ export function begleitung(A) {
         if (!Object.keys(o[feld]).length) delete o[feld];
       }
       speichern(t.id);
+    }
+    if (umfang.gold) {
+      const r = lies(LOESCH_KEYS.radio, null);
+      if (!ab) entferne(LOESCH_KEYS.radio); else if (r && typeof r === 'object') { for (const t of F) if (teilWeg(t)) delete r[t.id]; schreib(LOESCH_KEYS.radio, r); }
     }
     if (umfang.haken) {
       const k = lies(LOESCH_KEYS.tisch, null);
@@ -228,7 +233,7 @@ export function begleitung(A) {
       }
       if (umfang.name) entferne(LOESCH_KEYS.name);
     }
-    if (umfang.einst) { LOESCH_KEYS.einst.forEach(entferne); for (const k of Object.keys(einst)) delete einst[k]; einst.schreibung = 'gross'; }
+    if (umfang.einst) { LOESCH_KEYS.einst.forEach(entferne); for (const k of Object.keys(einst)) delete einst[k]; einst.schreibung = 'gross'; boegenZeigen(); }
   };
 
   const loeschTeilName = (t) => t.art === 'prolog' ? 'Prolog' : t.art === 'ziel' ? 'Leuchtturm' : t.art === 'regel' ? 'Tor ' + t.id.slice(1) : t.zeichen;
@@ -374,6 +379,9 @@ export function begleitung(A) {
       zv.append(el('span', null, 'Bildschirm'), knopf('', mitSymbol('vollbild', imVollbild() ? 'Fenster' : 'Vollbild'), () => zu().then(vollbildUmschalten), 'Vollbild'));
       d.append(zv);
     }
+    const zt = el('div', 'schublade-zeile'), tw = el('span', null), tk = knopf('', tw, () => { tonSchalten(); tonZeigen(); }, 'Ton');
+    const tonZeigen = () => { tw.textContent = tonAn() ? 'ist an' : 'ist aus'; tk.setAttribute('aria-pressed', String(tonAn())); }; tonZeigen();
+    zt.append(el('span', null, 'Ton'), tk); d.append(zt);
 
     const eintraege = () => {
       const o = {};

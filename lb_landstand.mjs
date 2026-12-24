@@ -1,6 +1,7 @@
 import { land } from './lb_land.mjs';
 import { blattVon } from './lb_falz.mjs';
 import { schreib, licht } from './lb_speicher.mjs';
+import { klang } from './lb_klang.mjs';
 
 export function weltDaten(a, stand, { neuAm = null, ausgezogen = [], gabe = false } = {}) {
   const { WEG, ortVon, perlenVon, bildPool, figurStand, figurVon, figurWahlen, figurBewohner, mbHat, mbId, wiederholenPool, zimmerDa } = a;
@@ -27,10 +28,11 @@ export function weltDaten(a, stand, { neuAm = null, ausgezogen = [], gabe = fals
 
 const HOCH = '.ld-klappt, .ld-ort, .ld-ding, .ld-bewohner, .ld-figur, .ld-lebendig';
 export function flach(k, an) {
-  const w = k.el; k.ruhe(an); w.classList.toggle('ld-flach', an);
+  const w = k.el, war = w.classList.contains('ld-flach'); k.ruhe(an); w.classList.toggle('ld-flach', an);
   if (an) { w.querySelectorAll('.ld-steht').forEach((e) => e.classList.remove('ld-steht')); return; }
   const f = w.querySelector('.ld-figur'), r = f ? f.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2 };
   const l = [...w.querySelectorAll('.ld-klappt, .ld-ort')].map((e) => { const q = e.getBoundingClientRect(); return [e, Math.hypot(q.left - r.left, q.top - r.top), q.right > 0 && q.left < innerWidth && q.bottom > 0 && q.top < innerHeight]; });
+  if (war && l.some(([, , da]) => da)) klang('land_klappt', 350);
   l.forEach(([e, weit, da]) => { if (!da) return; setTimeout(() => { if (w.isConnected) e.classList.add('ld-steht'); }, Math.min(520, weit * .7)); });
 }
 

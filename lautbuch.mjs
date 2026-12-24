@@ -12,7 +12,7 @@ import { RUHIG, ruhig, anim, fertigVon, kommt, geht, geist, geistTakt, rahmenFlu
 import { falteZu, falteAuf, blattVon } from './lb_falz.mjs';
 import { flach } from './lb_landstand.mjs';
 import { knopf } from './lb_knopf.mjs';
-import { PROFIL, lies, schreib, schluessel, licht, speichern, einst, einstSpeichern } from './lb_speicher.mjs';
+import { PROFIL, lies, schreib, schluessel, licht, speichern, einst, einstSpeichern, boegenZeigen } from './lb_speicher.mjs';
 import { leiste } from './lb_leiste.mjs';
 import { begleitung } from './lb_begleitung.mjs';
 import { tafelModul } from './lb_tafel.mjs';
@@ -24,6 +24,7 @@ import { wiederholenModul } from './lb_wiederholen.mjs';
 import { tischModul } from './lb_tisch.mjs';
 import { bossModul } from './lb_boss.mjs';
 import { schatzModul } from './lb_schatz.mjs';
+import { radioModul } from './lb_radio.mjs';
 import { ortModul } from './lb_ort.mjs';
 import { raumModul } from './lb_raum.mjs';
 import { galerieModul } from './lb_galerie.mjs';
@@ -187,6 +188,7 @@ import { lauteModul } from './lb_laute.mjs';
     const r = Math.random();
     return r < 1 / 3 ? LB.gross(text) : r < 2 / 3 ? k : anfangGross(text);
   };
+  boegenZeigen();
   const inForm = (text, art, loch) => {
     if (einst.schreibung === 'gross') return LB.gross(text);
     if (art === 'woerter' && text !== LB.gross(text)) return text;
@@ -403,7 +405,7 @@ import { lauteModul } from './lb_laute.mjs';
 
   const { GALERIE_KEY, sammle, istGesammelt, galerieOrte, sinne, sinnDa, waehleSinn, sinnVorladen, bilderVorladen, sammleSzene, galerie, bewohnerJetzt, zimmerMitGang, zimmer, galerieKopf, oeffne, weg, FIGUR_KEY, figurStand, FIGUR_BILD, FIGUR_SEITE, druckRaum, weltVerdeckt, weltHeim } = galerieModul({ beimGehen: (f) => abbau.push(f), hoere, leer, ortVon, ortZu, zumOrt, schieneSetzen, weiterLesen, zimmerDa, titelZeile, gruppe, lesezeichen, setzeLesezeichen, wiederholenPool, WEG_KEY, sv, pf, wegStand, WEG, TEILE, perlenVon, main, oben, unten, VERSUCH, sanft, titel: (...x) => titel(...x), level: (...x) => level(...x), sammlung: (...x) => sammlung(...x), ueben: (...x) => ueben(...x), bilderRaum: (...x) => bilderRaum(...x), tippenFrei: (...x) => tippenFrei(...x), ruhe: (...x) => ruhe(...x), wiederholen: (...x) => wiederholen(...x), schatz: (...x) => schatz(...x), schublade: (...x) => schublade(...x), get imWechsel() { return imWechsel; } });
 
-  const { titel } = ortModul({ leer, wegTeil, ortVon, ortZu, ortMeister, probeVon, liegtHier, sv, main, VERSUCH, bilderVorladen, kameraHinein, sanft, bilderRaum: (...x) => bilderRaum(...x), bossRaum: (...x) => bossRaum(...x), schatz: (...x) => schatz(...x), level: (...x) => level(...x) });
+  const { titel } = ortModul({ leer, wegTeil, ortVon, ortZu, ortMeister, probeVon, liegtHier, sv, main, VERSUCH, bilderVorladen, kameraHinein, sanft, bilderRaum: (...x) => bilderRaum(...x), bossRaum: (...x) => bossRaum(...x), schatz: (...x) => schatz(...x), radio: (...x) => radio(...x), level: (...x) => level(...x) });
 
   const { raumHuelle, level } = raumModul({ leer, stolper, kopfLeiste, main, sinnVorladen, sanft, ueben: (...x) => ueben(...x), lauf: (...x) => lauf(...x) });
 
@@ -420,6 +422,8 @@ import { lauteModul } from './lb_laute.mjs';
   const { wiederholen } = wiederholenModul({ hoere, leer, weiterLesen, titelZeile, mischForm, wiederholenPool, gewichtetZiehen, oben, main, lesezeichen, ortZu, TEILE, schieneSetzen, sanft, ruhe: (...x) => ruhe(...x), mittigAlle: (...x) => mittigAlle(...x), get abbau() { return abbau; } });
 
   const { bossRaum, lauf } = bossModul({ hoere, leer, setzeLesezeichen, ortZu, raumHuelle, hinweisKarte, hinweisZu, stolper, herkunft, steinFlug, zeilenSteine, kopfLeiste, unten, waehleSinn, sinnVorladen, sammleSzene, sanft, titel: (...x) => titel(...x), level: (...x) => level(...x), weg: (...x) => weg(...x), get abbau() { return abbau; }, set abbau(v) { abbau = v; } });
+
+  const { radio } = radioModul({ leer, ortZu, ortChip, main, oben, sanft, get abbau() { return abbau; } });
 
   const { schatz } = schatzModul({ leer, ortZu, ortChip, main, oben, galerieKopf, sanft, get abbau() { return abbau; } });
 

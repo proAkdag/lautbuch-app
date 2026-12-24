@@ -4,6 +4,7 @@ import './lb_bilder.mjs';
 import { ruhig, anim, kommt } from './lb_bewegung.mjs';
 import { knopf, mitSymbol } from './lb_knopf.mjs';
 import { schreib } from './lb_speicher.mjs';
+import { schleife } from './lb_ton.mjs';
 import WEG from './lb_weg.mjs';
 import { karteForm, randMessen, textPassen, gesten, silbenLicht } from './lb_tisch.mjs';
 const { el, faerbe, wort } = LB;
@@ -33,7 +34,7 @@ export function wiederholenModul(_A) {
     main.append(szene);
 
     let i = 0, k = null, gesperrt = false, lebt = true;
-    _A.abbau.push(() => { lebt = false; });
+    const feuerAus = schleife('feuer'); _A.abbau.push(() => { lebt = false; feuerAus(); });
     const formen = karten.map(schl => {
       const e = pool.get(schl), a = e.prolog ? 'buchstaben' : e.art;
       const f = e.form === 'fest' || (a === 'woerter' && e.form !== 'gross' && e.text !== LB.gross(e.text)) ? e.text : e.form === 'gross' ? LB.gross(e.text) : e.form === 'klein' ? e.text.toLowerCase() : mischForm(e.text, a);

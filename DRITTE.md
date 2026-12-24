@@ -11,3 +11,5 @@ Das Lautbuch selbst steht unter PolyForm Noncommercial 1.0.0 (siehe `LICENSE`). 
 | jsPDF 4.2.1 | `jspdf.umd.min.js` | MIT (Hinweis im Dateikopf) | James Hall, yWorks GmbH und Beitragende |
 
 Die Bilder hat Codex (OpenAI, image_gen) für dieses Werk erzeugt. Sie gehören zum Lautbuch.
+
+Die Klänge und die gesprochenen Wörter wurden mit ElevenLabs für dieses Werk erzeugt (Stimmen „Leo liest“ und „Mia VanWeert“), einzelne Klänge mit eigener Synthese ergänzt. Es sind keine Aufnahmen von Kindern.

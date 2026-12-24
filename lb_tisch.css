@@ -194,3 +194,7 @@
 .silbe { transition: background-color .22s, box-shadow .22s; }
 .silbe.licht { background: rgb(138 171 204 / .3); box-shadow: 0 0 .22em .1em rgb(138 171 204 / .3); border-radius: .2em; }
 .silbe.licht::after { border-color: var(--ueben-dunkel); border-width: .07em; }
+
+.silbe::after, .halt::after { transition: opacity .3s, border-color .2s; }
+html.ohne-boegen .silbe:not(.licht)::after, html.ohne-boegen .halt::after { opacity: 0; }
+html.ohne-boegen :is(.hinweis-karte, .radio-raum) :is(.silbe, .halt)::after { opacity: 1; }

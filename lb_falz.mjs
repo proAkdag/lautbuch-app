@@ -1,4 +1,5 @@
 import { anim, fertigVon, geist, geistTakt } from './lb_bewegung.mjs';
+import { klang } from './lb_klang.mjs';
 
 const el = (cls, ...k) => { const e = document.createElement('div'); e.className = cls; e.append(...k); return e; };
 const setze = (e, o) => { Object.assign(e.style, o); return e; };
@@ -27,6 +28,7 @@ export function falteZu(teile, bild) {
   const heben = anim(B.bogen, [{ transform: 'none' }, { transform: 'translate(0px, -4px) scale(.965)' }], { duration: 200, easing: 'ease-out', fill: 'forwards' });
   return { async ab(ziel) {
     await fertigVon(heben, 200);
+    klang('falz', 340);
     await fertigVon(anim(B.klappe, [{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(180deg)' }], { duration: 340, easing: WEICH, fill: 'forwards' }), 340);
     setze(B.viertel, { visibility: 'visible' }); setze(B.gross, { visibility: 'hidden' });
     await fertigVon(anim(B.klappe2, [{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(-180deg)' }], { duration: 280, easing: WEICH, fill: 'forwards' }), 280);
@@ -45,6 +47,7 @@ export async function falteAuf(teile, von, bild, baue) {
   document.body.append(B.h);
   try {
     await fertigVon(anim(B.bogen, [{ transform: viertelAuf(F, B, x, y, k * .8, 0), opacity: 0 }, { transform: viertelAuf(F, B, x, y - 12, k, -4), opacity: 1, offset: .22 }, { transform: viertelAuf(F, B, F.l + B.q / 2, F.t + B.m / 2, 1, 0), opacity: 1 }], { duration: 400, easing: LANDEN, fill: 'forwards' }), 400);
+    klang('falz', 230);
     await fertigVon(anim(B.klappe2, [{ transform: 'rotateY(-180deg)' }, { transform: 'rotateY(0deg)' }], { duration: 230, easing: WEICH, fill: 'forwards' }), 230);
     setze(B.gross, { visibility: 'visible' }); setze(B.viertel, { visibility: 'hidden' });
     await fertigVon(anim(B.klappe, [{ transform: 'rotateX(180deg)' }, { transform: 'rotateX(0deg)' }], { duration: 270, easing: WEICH, fill: 'forwards' }), 270);

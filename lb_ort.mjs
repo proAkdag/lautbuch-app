@@ -7,6 +7,8 @@ import { licht } from './lb_speicher.mjs';
 import WEG from './lb_weg.mjs';
 import ORT_DINGE from './lb_dinge_ort.mjs';
 import { spieleOrt } from './lb_orte_leben.mjs';
+import { radioDa, radioLicht, radioDing } from './lb_radio.mjs';
+import { ortKlang } from './lb_klang.mjs';
 const { el, faerbe, satz, sym, bild, bildSchluessel, bildPool } = LB;
 
 export function ortModul(_A) {
@@ -14,6 +16,7 @@ export function ortModul(_A) {
   const bilderRaum = (...x) => _A.bilderRaum(...x);
   const bossRaum = (...x) => _A.bossRaum(...x);
   const schatz = (...x) => _A.schatz(...x);
+  const radio = (...x) => _A.radio(...x);
   const level = (...x) => _A.level(...x);
   const bossTor = (teil, w) => {
     const hinter = sv('g', { class: 'tor-hinter' });
@@ -67,7 +70,7 @@ export function ortModul(_A) {
     const w = o && o.w;
     const box = el('div', 'titel-schwelle ort-ansicht');
     const kopf = el('div', 'ort-kopf');
-    if (w) { const b = WEG.ortBild(w.ort, 'gross' + (ortMeister(o) ? ' meister' : ''), w.voegel); b.addEventListener('click', () => spieleOrt(b, w.ort, 'gross', { ruhig: ruhig() })); kopf.append(b); }
+    if (w) { const b = WEG.ortBild(w.ort, 'gross' + (ortMeister(o) ? ' meister' : ''), w.voegel); b.addEventListener('click', () => { spieleOrt(b, w.ort, 'gross', { ruhig: ruhig() }); ortKlang(b, w.ort); }); kopf.append(b); }
     const g = el('div', 'gross' + (teil.art === 'prolog' ? ' prolog' : '') + (teil.art === 'ziel' ? ' ziel-titel' : ''));
     g.append(teil.art === 'ziel' ? satz('Der Leucht-turm') : faerbe(w && w.teil ? w.zeichen.join('') : teil.zeichen));
     g.dataset.ort = w ? w.id : teil.id; g.dataset.haupt = '';
@@ -96,6 +99,7 @@ export function ortModul(_A) {
     if (ids.includes('boss') && licht[teil.id].boss) {
       if (teil.schatz) { const tr = knopf('bonus-ding truhe-knopf ' + (licht[teil.id].schatz ? 'gold' : 'jetzt'), WEG.dingBild('truhe', 84), () => schatz(teil), 'Schatz'); tr.dataset.ort = 'schatz'; bonus.append(tr); }
       if (bildPool(teil).length) { const bk = knopf('bonus-ding bonus-bilder ' + (licht[teil.id].bilder ? 'gold' : licht[teil.id].bilderOffen ? '' : 'jetzt'), WEG.dingBild('staffelei', 84), () => bilderRaum(teil), 'Bilder'); bk.dataset.ort = teil.id + '|bilder'; bonus.append(bk); }
+      if (radioDa(teil)) { const rk = knopf('bonus-ding bonus-radio ' + radioLicht(teil), radioDing(84), () => radio(teil), 'Radio'); rk.dataset.ort = 'radio'; bonus.append(rk); }
     }
     if (bonus.childElementCount) { box.append(kopf, steine, bonus); main.append(box); return; }
     box.append(kopf, steine);

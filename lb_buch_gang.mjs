@@ -1,4 +1,6 @@
 import { ruhig, anim, fertigVon } from './lb_bewegung.mjs';
+import { ton } from './lb_ton.mjs';
+import { klang } from './lb_klang.mjs';
 
 const el = (cls, ...kinder) => { const e = document.createElement('div'); e.className = cls; e.setAttribute('aria-hidden', 'true'); e.append(...kinder); return e; };
 const doppelt = (blatt) => blatt.clientWidth > blatt.clientHeight * 1.2;
@@ -7,6 +9,7 @@ const WENDEN = 620, KLAPPEN = 640, FLUG = 460, WEICH = 'cubic-bezier(.45,.05,.35
 
 export function blaettere(blatt, alt, neu, richtung) {
   const wo = blatt.parentElement || blatt; wo.querySelectorAll('.bg-buehne').forEach(x => x.remove()); if (ruhig()) return;
+  ton('blatt_wendet');
   const vor = richtung > 0, buehne = el('bg-buehne');
   if (doppelt(blatt)) {
     const liegt = abzug(alt, vor ? 'links' : 'rechts'), wende = el('bg-wende', abzug(alt, vor ? 'rechts' : 'links', 'bg-vorn'), abzug(neu, vor ? 'links' : 'rechts', 'bg-hinten')), schatten = el('bg-schatten');
@@ -36,6 +39,7 @@ const nach = (L) => { if (!L.p) return L.fern; const { p, m, n, mx, my, r } = L,
 export function schlageAuf(o) {
   if (ruhig()) return Promise.resolve(); const k = bauKoerper(o); if (!k) return Promise.resolve();
   const { b, klappe, zwei } = k, L = lageAuf(b, zwei, o.platz); o.huelle.classList.add('bg-laeuft');
+  klang('buch_auf', FLUG + KLAPPEN);
   if (o.platz)  (o.platz).style.visibility = 'hidden';
   anim(o.huelle, [{ backgroundColor: 'rgb(42 37 32 / 0)' }, { backgroundColor: 'rgb(42 37 32 / .8)' }], { duration: FLUG + 200, easing: 'ease-out' });
   anim(b, [{ transform: nach(L) }, { transform: L.mitte, offset: FLUG / (FLUG + KLAPPEN), easing: WEICH }, { transform: 'none' }], { duration: FLUG + KLAPPEN, easing: 'cubic-bezier(.3,.1,.3,1)', fill: 'both' });
@@ -46,6 +50,7 @@ export function schlageAuf(o) {
 export function klappeZu(o) {
   o.koerper.querySelectorAll('.bg-buch, .bg-buehne').forEach(x => x.remove()); if (ruhig()) return Promise.resolve(); const k = bauKoerper(o); if (!k) return Promise.resolve();
   const { b, klappe, zwei } = k, L = lageAuf(b, zwei, o.platz), insBild = !!o.platz && !o.platz.closest('.schiene'); o.huelle.classList.add('bg-laeuft');
+  klang('buch_zu', KLAPPEN);
   if (insBild)  (o.platz).style.visibility = 'hidden';
   anim(klappe, zwei ? [{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(180deg)' }] : [{ transform: 'rotateY(-105deg)', opacity: 0 }, { transform: 'rotateY(-88deg)', opacity: 1, offset: .15 }, { transform: 'rotateY(0deg)', opacity: 1 }], { duration: KLAPPEN, easing: WEICH, fill: 'both' });
   anim(o.huelle, [{ backgroundColor: 'rgb(42 37 32 / .8)' }, { backgroundColor: 'rgb(42 37 32 / 0)' }], { duration: FLUG + 120, delay: KLAPPEN + 60, easing: 'ease-in', fill: 'both' });

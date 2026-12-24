@@ -2,10 +2,11 @@ import LB from './lb_schrift.mjs';
 import './lb_symbole.mjs';
 import { ruhig, anim, fertigVon, kommt, geht, tausche } from './lb_bewegung.mjs';
 import { knopf, mitSymbol } from './lb_knopf.mjs';
-import { licht, speichern, einst, lies, schreib } from './lb_speicher.mjs';
+import { licht, speichern, einst, einstSpeichern, boegenZeigen, lies, schreib } from './lb_speicher.mjs';
 import WEG from './lb_weg.mjs';
 import { ding, rege, halte } from './lb_dinge.mjs';
 import { wirdStein } from './lb_stein.mjs';
+import { klang } from './lb_klang.mjs';
 import { gastDran, zieheGast, gastFach, gastReihe, gastMerken } from './lb_gast.mjs';
 const { el, faerbe, wort, sym } = LB;
 const TEILE =  (window).LAUTBUCH_TEILE;
@@ -56,7 +57,7 @@ const SILBE_MS = 520, SILBE_LETZT = 700, laeufe = new WeakMap();
 export const silbenLicht = (wo) => {
   const l = [...wo.querySelectorAll('.silbe')]; (laeufe.get(wo) || []).forEach(clearTimeout);
   const nur = (b) => l.forEach(x => x.classList.toggle('licht', x === b)); nur(null);
-  laeufe.set(wo, l.map((b, i) => setTimeout(() => nur(b), 20 + i * SILBE_MS)).concat(l.length ? setTimeout(() => nur(null), (l.length - 1) * SILBE_MS + SILBE_LETZT) : []));
+  laeufe.set(wo, l.map((b, i) => setTimeout(() => { nur(b); klang('silbe_leuchtet'); }, 20 + i * SILBE_MS)).concat(l.length ? setTimeout(() => nur(null), (l.length - 1) * SILBE_MS + SILBE_LETZT) : []));
 };
 const TIPP_MS = 500, TIPP_WEIT = 12;
 export const gesten = (mitte, { links, rechts, tipp }) => {
@@ -188,6 +189,7 @@ export function tischModul(_A) {
     };
     const legtHin = (k, von) => {
       if (ruhig() || !von) return kommt(k, 0, 0, 160);
+      klang('karte_zieht', 460);
       const l = lage(von.querySelector('.kt-lagen') || von, k), rueck = k.querySelector('.kt-rueck');
       if (von === gold) rueck.replaceChildren(ding('rueckengold_fein'));
       anim(rueck, [{ opacity: 1 }, { opacity: 1, offset: .5 }, { opacity: 0, offset: .501 }, { opacity: 0 }], { duration: 460, easing: 'linear' });
@@ -216,7 +218,7 @@ export function tischModul(_A) {
       if (gesperrt || !jetzt || uebersicht) return;
       const { s, k, f, gast, seit } = jetzt, vor = gast || art === 'stolper' ? 0 : stufe(s), stein = gast ? gastListe(gast).includes(s) : istStein(s), d = durchgang;
       verlauf.push({ s, f, vor, stein, gast, seit, schale: gastSteine.has(gast + '|' + s) }); gearbeitet();
-      let warte = 0;
+      let warte = 0; const wirdGold = !gast && (art === 'stolper' || vor + 1 === GANZ);
       if (gast) { gastStein(gast, s, false); gastSteine.delete(gast + '|' + s); k.classList.remove('stein'); }
       else if (art === 'stolper') { heil.add(s); steinRaus(s); k.classList.add('ganz'); }
       else {
@@ -227,6 +229,7 @@ export function tischModul(_A) {
       sperre(warte + 620);
       setTimeout(() => {
         if (!lebt(d)) return;
+        klang(wirdGold ? 'karte_gold' : 'karte_weg', 306);
         jetzt = null; fliegt(k, ziel.querySelector('.kt-lagen')).then(() => { if (lebt(d)) mengenZeigen(); });
         setTimeout(() => { if (lebt(d)) naechste(); }, ruhig() ? 0 : 170);
       }, ruhig() ? 0 : warte);
@@ -237,6 +240,7 @@ export function tischModul(_A) {
       verlauf.push({ s, f, vor: gast || art === 'stolper' ? 0 : stufe(s), stein: gast ? gastListe(gast).includes(s) : istStein(s), gast, seit, schale: gastSteine.has(gast + '|' + s) }); gearbeitet();
       if (gast) { gastStein(gast, s, true); gastSteine.add(gast + '|' + s); } else if (art !== 'stolper') steinRein(s);
       sperre(860); jetzt = null; const n = Math.min(7, steinZahl() + 1), flug = { ...wirdStein({ platte, karte: k, schale: schaleB, n }) }; fluege.add(flug);
+      klang('stein_faellt', 780 + 300);
       flug.da.then(() => { fluege.delete(flug); if (!lebt(d)) return flug.weg(); if (!steinZahl()) return flug.weg(); rege(schaleB, steinZahl()); setTimeout(() => flug.weg(), ruhig() ? 0 : 60); });
       setTimeout(() => { if (lebt(d)) naechste(); }, ruhig() ? 0 : 420);
     }
@@ -296,6 +300,7 @@ export function tischModul(_A) {
       if (offen) { geht(offen, -6, 160).then(() => offen.remove()); return; }
       const w = el('div', 'kt-werkzeug');
       w.append(schreibSchalter(() => blatt(), () => true));
+      w.append(gruppe('Silbenbögen', [['an', 'mit Bögen'], ['aus', 'ohne Bögen']], einst.boegen === false ? 'aus' : 'an', (x) => { einst.boegen = x === 'an'; einstSpeichern(); boegenZeigen(); }));
       if (art === 'stolper' && alleSteine().length) w.append(gruppe('Stolpersteine', [['lektion', 'diese Lektion'], ['alle', 'alle Lektionen']], umfang, (x) => { umfang = x; blatt(); }));
       raum.append(w); kommt(w, 0, -8, 220);
     };
