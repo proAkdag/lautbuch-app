@@ -101,6 +101,12 @@ import { lauteModul } from './lb_laute.mjs';
         F.ab(() => main.querySelector(`.ld-ort[data-ort="${w.id}"]`)).finally(() => { if (k && blattVon.karte === k) flach(k, false); }); }, 0));
       return;
     }
+    const ausHaus = zurKarte && !amWeg && !!haupt && haupt.dataset.ort === 'zimmer';
+    const los = () => {
+      if (!ausHaus) return fn(...args);
+      blattVon.ort = 'haus'; try { fn(...args); } finally { blattVon.ort = null; }
+      const k = blattVon.karte; if (k && !regal) { k.ruhe(true); setTimeout(() => { if (blattVon.karte === k) k.ruhe(false); }, ruhig() ? 0 : 420); }
+    };
     const durchTipp = !!(getippt && getippt.isConnected && main.contains(getippt));
     const quelle = durchTipp ? getippt : haupt;
     getippt = null;
@@ -119,10 +125,10 @@ import { lauteModul } from './lb_laute.mjs';
     };
     if (frueh) {
       for (const [b, k] of geister) { b.after(k); geistTakt(k); geht(k, b === main ? -10 : 0).then(() => k.remove()); b.replaceChildren(); }
-      requestAnimationFrame(() => setTimeout(() => { try { fn(...args); } finally { imWechsel = false; } danach(); }, 0));
+      requestAnimationFrame(() => setTimeout(() => { try { los(); } finally { imWechsel = false; } danach(); }, 0));
       return;
     }
-    try { fn(...args); } finally { imWechsel = false; }
+    try { los(); } finally { imWechsel = false; }
     danach();
   };
 

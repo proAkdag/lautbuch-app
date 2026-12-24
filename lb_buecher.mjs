@@ -2,6 +2,7 @@ import LB from './lb_schrift.mjs';
 import LB_BILDDATEN from './lb_bilder_daten.mjs';
 import LB_AUSGABE from './lb_ausgabe.mjs';
 import folge from './lb_folge.mjs';
+import { blaettere, schlageAuf, klappeZu } from './lb_buch_gang.mjs';
 
 const LB_BUECHER = (() => {
   'use strict';
@@ -85,7 +86,7 @@ const LB_BUECHER = (() => {
   };
 
   const titelSeite = (b, form, neu) => {
-    const s = el('div', 'buch-seite buch-titel'), bf = el('div', 'buch-bildfeld'), t = el('div', 'buch-text'), innen = el('div', 'buch-text-innen');
+    const s = rahmen(el('div', 'buch-seite buch-titel ' + zierVon(b))), bf = el('div', 'buch-bildfeld'), t = el('div', 'buch-text'), innen = el('div', 'buch-text-innen');
     const zeile = el('div', 'buch-titelzeile', L().satz(form(b.titel)));
     if (daten('buch-umschlag-' + b.id)) { const r = el('div', 'buch-umschlag-rahmen'), schild = el('div', 'buch-schild'); schild.append(zeile); r.append(umschlag(b, 'buch-bild'), schild); bf.append(r); }
     else { bf.append(umschlag(b, 'buch-bild')); innen.append(zeile); }
@@ -110,15 +111,24 @@ const LB_BUECHER = (() => {
   const seitenzahl = (b, n) => { const z = zierBild('buch-plakette-' + b.id, el('span', 'buch-seitenzahl', String(n))); z.setAttribute('aria-hidden', 'true'); return z; };
   const vignette = (b) => { const v = glieder(zierBild('buch-vignette-' + b.id, el('div', 'buch-vignette')), 3); v.setAttribute('aria-hidden', 'true'); return v; };
   const klein = (id) => /^b0/.test(id);
-  const zierVon = (b) => 'zier-' + (klein(b.id) ? 'klein' : ['b1', 'b2', 'b3'].includes(b.id) ? b.id : 'reise');
+  const zierVon = (b) => 'zier-' + (klein(b.id) ? 'klein' : ['b1', 'b2', 'b3'].includes(b.id) ? b.id : 'reise') + ' bz-' + b.id;
+  const rahmen = (s) => { for (const w of ['links', 'rechts']) { const r = el('div', 'buch-rahmen ' + w); r.setAttribute('aria-hidden', 'true'); s.append(r); } return s; };
+  const kleinBand = () => { const z = el('div', 'buch-zierband bz-band'); z.setAttribute('aria-hidden', 'true'); return z; };
+  const mitE = (b) => folge.FOLGE.findIndex(f => f.teil === b.nach) >= folge.FOLGE.findIndex(f => f.teil === 'e');
+  const endSeite = (b, form, fertig) => {
+    const s = el('div', 'buch-seite buch-ende ' + zierVon(b)), t = el('div', 'buch-text'), kranz = el('div', 'buch-kranz'), bf = el('div', 'buch-bildfeld');
+    if (mitE(b)) kranz.append(el('div', 'buch-ende-wort', L().satz(form('En-de')))); else kranz.append(el('div', 'buch-ende-bild', umschlag(b, 'buch-ende-umschlag')));
+    const k = knopf('buch-weglegen', null, fertig, 'Buch zumachen und weglegen'), d = el('span', 'buch-klein'); d.append(umschlag(b, 'buch-klein-bild')); k.append(d, el('span', 'buch-weglegen-wort', 'zumachen'));
+    t.append(kranz); bf.append(k); s.append(bf, t); return rahmen(s);
+  };
   const textSeite = (b, i, form) => {
     const p = b.seiten[i], s = el('div', 'buch-seite buch-zier ' + zierVon(b)), bf = el('div', 'buch-bildfeld'), t = el('div', 'buch-text'), innen = el('div', 'buch-text-innen');
     bf.append(seitenBild(p, 'buch-bild'));
-    if (!klein(b.id)) innen.append(zierband(b));
+    innen.append(klein(b.id) ? kleinBand() : zierband(b));
     for (const z of p.satz) innen.append(el('p', 'buch-satz', L().satz(form(z))));
     if (i === b.seiten.length - 1 && !klein(b.id)) innen.append(vignette(b));
     t.append(innen); s.append(bf, t, seitenzahl(b, i + 1));
-    return s;
+    return rahmen(s);
   };
 
   const pfeil = (zurueck) => {
@@ -129,9 +139,10 @@ const LB_BUECHER = (() => {
     const b = buch(id); if (!b) return;
     const form = opt.form || (x => x);
     document.querySelectorAll('.lb-buch').forEach(x => x.remove());
-    const huelle = el('div', 'lb-buch'), blatt = el('div', 'buch-blatt'), leiste = el('div', 'buch-leiste');
+    const huelle = el('div', 'lb-buch'), koerper = el('div', 'buch-koerper bz-' + id), blatt = el('div', 'buch-blatt'), leiste = el('div', 'buch-leiste');
+    koerper.append(el('div', 'buch-einband'), blatt); const ENDE = b.seiten.length + 1; let zuGeht = false;
     huelle.setAttribute('role', 'dialog'); huelle.setAttribute('aria-modal', 'true'); huelle.setAttribute('aria-label', b.titel.replace(/-/g, ''));
-    let i = Math.min(stand().seite[id] || 0, b.seiten.length);
+    let i = opt.vorn ? 0 : Math.min(stand().seite[id] || 0, b.seiten.length);
     const vor = knopf('buch-vor', pfeil(false), () => gehe(1), 'Weiter blättern');
     const zur = knopf('buch-zurueck', pfeil(true), () => gehe(-1), 'Zurück blättern');
     const zu = knopf('ikon schliessen buch-zu', '×', () => schliesse(), 'Buch schließen');
@@ -141,7 +152,7 @@ const LB_BUECHER = (() => {
     const druck = knopf('buch-druck', 'Drucken', () => { wahl.hidden = !wahl.hidden; }, 'Buch als PDF');
     const mitte = el('div', 'buch-mitte'); mitte.append(druck, wahl);
     leiste.append(zur, mitte, vor);
-    huelle.append(blatt, leiste, zu);
+    huelle.append(koerper, leiste, zu);
     const passt = (s) => { const t = s && s.querySelector('.buch-text'); return !t || t.scrollHeight <= t.clientHeight + 1; };
     const schriftFinden = () => {
       const unten = blatt.clientHeight < 480 ? 16 : blatt.clientWidth < 500 ? 18 : 20, oben = 40;
@@ -161,18 +172,29 @@ const LB_BUECHER = (() => {
       const pruefe = () => { const ende = t.scrollTop + t.clientHeight >= t.scrollHeight - 2; t.classList.toggle('am-ende', ende); mehr.hidden = ende; };
       t.addEventListener('scroll', pruefe, { passive: true }); pruefe();
     };
-    const zeige = (richtung = 0) => {
-      const s = i === 0 ? titelSeite(b, form, () => zeige()) : textSeite(b, i - 1, form);
-      if (richtung) s.classList.add(richtung > 0 ? 'kommt-rechts' : 'kommt-links');
-      blatt.replaceChildren(s);
-      rollHinweis(s);
-      zur.setAttribute('aria-disabled', String(i === 0)); vor.setAttribute('aria-disabled', String(i >= b.seiten.length));
-      merke(x => { x.seite[id] = i; if (i >= b.seiten.length) (x.gelesen = x.gelesen || {})[id] = true; });
+    const fussZeigen = (s) => {
+      const t = s.classList.contains('buch-zier') && s.querySelector('.buch-text'), innen = t && t.querySelector('.buch-text-innen'); if (!innen) return;
+      const frei = t.clientHeight - parseFloat(getComputedStyle(t).paddingTop) - parseFloat(getComputedStyle(t).paddingBottom) - innen.offsetHeight; if (frei < 124 || t.querySelector('.buch-vignette')) return;
+      innen.style.marginBottom = '0'; const f = el('div', 'buch-fuss'); f.setAttribute('aria-hidden', 'true'); t.append(f);
     };
-    const gehe = (d) => { const n = i + d; if (n < 0 || n > b.seiten.length) return; i = n; zeige(d); };
+    const zeige = (richtung = 0) => {
+      const s = i === 0 ? titelSeite(b, form, () => zeige()) : i === ENDE ? endSeite(b, form, () => schliesse()) : textSeite(b, i - 1, form), alt = blatt.querySelector('.buch-seite');
+      blatt.replaceChildren(s);
+      fussZeigen(s);
+      rollHinweis(s);
+      if (richtung && alt) blaettere(blatt, alt, s, richtung);
+      zur.setAttribute('aria-disabled', String(i === 0));
+      merke(x => { x.seite[id] = i === ENDE ? 0 : i; if (i >= b.seiten.length) (x.gelesen = x.gelesen || {})[id] = true; });
+    };
+    const gehe = (d) => { if (zuGeht) return; const n = i + d; if (n < 0) return; if (n > ENDE) { schliesse(); return; } i = n; zeige(d); };
     let uhr = 0;
     const neuMessen = () => { clearTimeout(uhr); uhr = setTimeout(() => { if (!huelle.isConnected) return; schriftFinden(); zeige(); }, 160); };
-    function schliesse() { huelle.remove(); document.removeEventListener('keydown', taste); removeEventListener('resize', neuMessen); clearTimeout(uhr); if (opt.zu) opt.zu(); }
+    const aussen = () => { const a = el('div', 'buch-aussen'), schild = el('div', 'buch-schild'); schild.append(el('div', 'buch-titelzeile', L().satz(form(b.titel)))); a.append(umschlag(b, 'buch-deckel-bild'), schild); return a; };
+    const platz = () => (opt.von && opt.von.isConnected ? opt.von : document.querySelector('.schienen-knopf[data-ziel="zimmer"] .schienen-bild, .schienen-knopf[data-ziel="zimmer"]'));
+    function schliesse() {
+      if (zuGeht) return; zuGeht = true; document.removeEventListener('keydown', taste); removeEventListener('resize', neuMessen); clearTimeout(uhr);
+      klappeZu({ huelle, koerper, blatt, deckel: aussen(), platz: platz() }).then(() => { huelle.remove(); if (opt.zu) opt.zu(); });
+    }
     const taste = (e) => { if (e.key === 'ArrowRight') gehe(1); else if (e.key === 'ArrowLeft') gehe(-1); else if (e.key === 'Escape') schliesse(); };
     document.addEventListener('keydown', taste);
     let x0 = null;
@@ -184,6 +206,7 @@ const LB_BUECHER = (() => {
     zeige();
     addEventListener('resize', neuMessen);
     zu.focus({ preventScroll: true });
+    schlageAuf({ huelle, koerper, blatt, deckel: aussen(), platz: opt.von && opt.von.isConnected ? opt.von : null });
   }
 
   function regalAuf(form = (x) => x) {
@@ -191,7 +214,7 @@ const LB_BUECHER = (() => {
     const h = el('div', 'lb-regal'), bretter = el('div', 'regal-bretter');
     h.setAttribute('role', 'dialog'); h.setAttribute('aria-modal', 'true'); h.setAttribute('aria-label', 'Meine Bücher');
     for (const id of ids().filter(id => stand().gefunden[id])) {
-      const b = buch(id), k = knopf('regal-buch', null, () => oeffne(id, { form, zu: () => k.focus({ preventScroll: true }) }), b.titel.replace(/-/g, ''));
+      const b = buch(id), k = knopf('regal-buch', null, () => oeffne(id, { form, von: k.querySelector('.regal-deckel > *'), zu: () => k.focus({ preventScroll: true }) }), b.titel.replace(/-/g, ''));
       const deckel = el('span', 'regal-deckel'); deckel.append(umschlag(b, 'regal-bild')); k.append(deckel, el('span', 'regal-titel', L().satz(form(b.titel)))); bretter.append(k);
     }
     const schliesse = () => { h.remove(); document.body.classList.remove('am-regal'); document.removeEventListener('keydown', taste); document.removeEventListener('click', leiste, true); removeEventListener('resize', lage); };
@@ -216,7 +239,7 @@ const LB_BUECHER = (() => {
       s.append(seitenBild(p, 'buch-pdf-bild', art)); if (!klein(b.id)) s.append(zierband(b));
       for (const z of p.satz) s.append(el('p', 'buch-pdf-satz', L().satz(form(z))));
       if (k === b.seiten.length - 1 && !klein(b.id)) s.append(vignette(b));
-      const pdf = seite(s); pdf.classList.add('buch-zier', zierVon(b)); if (kleiner) pdf.classList.add('klein');
+      const pdf = seite(s); pdf.classList.add('buch-zier', ...zierVon(b).split(' ')); if (kleiner) pdf.classList.add('klein');
       pdf.append(seitenzahl(b, k + 1));
       seiten.push(pdf);
     });

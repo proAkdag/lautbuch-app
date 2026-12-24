@@ -20,5 +20,6 @@ export function rege(s, ...mehr) {
 export const halte = (s, ...mehr) => { if (s.laeuft) s.danach = mehr; else s.fig.setze(R[s.name]({}, 99999, ...mehr)); };
 export function brenne(s, darf) {
   const t0 = performance.now(); s.fig.setze(R.feuer({}, 0));
-  setInterval(() => { if (!ruhig() && !document.hidden && s.isConnected && darf()) s.fig.setze(R.feuer({}, performance.now() - t0)); }, 90);
+  let da = false; const uhr = setInterval(() => { if (da && !s.isConnected) { clearInterval(uhr); return; } da = s.isConnected;
+    if (!ruhig() && !document.hidden && s.isConnected && darf()) s.fig.setze(R.feuer({}, performance.now() - t0)); }, 90);
 }

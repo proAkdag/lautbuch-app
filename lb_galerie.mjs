@@ -237,7 +237,7 @@ export function galerieModul(_A) {
     schieneSetzen('zimmer');
     window.LB_ZIMMER.bauen(main, zimmerApi());
   }
-  const buchAuf = (id, zu) => window.LB_BUECHER && window.LB_BUECHER.oeffne(id, { zu });
+  const buchAuf = (id, zu, von) => window.LB_BUECHER && window.LB_BUECHER.oeffne(id, { zu, von });
   const zimmerApi = () => ({ licht, TEILE, WEG, wegStand, bewohner: bewohnerJetzt(), lies, schreib, ruhig,
     weg: () => weg(), galerieOrte, istGesammelt, schatz: (t) => schatz(t),
     laute: () => sammlung(), galerie: () => galerie(),
@@ -246,7 +246,7 @@ export function galerieModul(_A) {
       setze: (s) => { if (figurVon(s)) schreib(FIGUR_KEY, Object.assign(figurStand(), { wer: s })); },
       svg: (s) => figurSvg(s) },
     buecher: window.LB_BUECHER ? { gefunden: () => window.LB_BUECHER.gefunden(), bild: (id) => window.LB_BUECHER.regal(id),
-      titel: (id) => window.LB_BUECHER.titel(id), oeffne: (id, zu) => buchAuf(id, zu), alle: () => window.LB_BUECHER.regalAuf() } : null });
+      titel: (id) => window.LB_BUECHER.titel(id), oeffne: (id, zu, von) => buchAuf(id, zu, von), alle: () => window.LB_BUECHER.regalAuf() } : null });
   const galerieKopf = (titel = 'Üben') => {
     const kr = el('div', 'kruemel');
     kr.append(knopf('ort-chip', [sym('bild'), el('span', 'chip-zeichen', 'Galerie')], () => galerie(), 'zur Galerie'), el('span', 'krume', '›'), el('span', 'lektion-titel', titel));

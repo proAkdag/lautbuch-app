@@ -413,7 +413,7 @@ import LB_BILDDATEN from './lb_bilder_daten.mjs';
       if (art === 'steht') { const d = el('div', 'z-buch-deckel'); const bild = BU.bild(id); if (bild) d.append(bild); e.append(d, el('div', 'z-buch-ruecken')); }
       else e.append(el('div', 'z-liegt-seiten'), el('div', 'z-liegt-schleife'));
       e.setAttribute('role', 'button'); e.setAttribute('aria-label', String(BU.titel(id) || 'Buch').replace(/-/g, ''));
-      tipp(e, (ev) => { ev.stopPropagation(); if (e.className.includes('tief-')) BU.alle(); else BU.oeffne(id, () => {}); });
+      tipp(e, (ev) => { ev.stopPropagation(); if (e.className.includes('tief-')) BU.alle(); else BU.oeffne(id, () => {}, e); });
       buchEls.set(id, e);
       return e;
     };

@@ -1,3 +1,4 @@
+import { ding, brenne } from './lb_dinge.mjs';
 import WEG from './lb_weg.mjs';
 import LB_BILDDATEN from './lb_bilder_daten.mjs';
 import { ruhig, KURVE } from './lb_bewegung.mjs';
@@ -26,10 +27,7 @@ const schnitt = (d) => el('span', 'ld-schnitt', d ? [dunkel(d) ? img(dunkel(d), 
 export const ausgeschnitten = (k) => schnitt((LB_BILDDATEN[k] || {}).farbe);
 const dinge = new Map();
 export const dingVom = (art) => { if (!dinge.has(art)) { const q = WEG.dingBild(art, 256); q.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); dinge.set(art, 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(q))); } return schnitt(dinge.get(art)); };
-export const feuerSvg = () => s('svg', { viewBox: '-8 -4 42 40', width: 60, height: 57, 'aria-hidden': 'true' }, [
-  s('ellipse', { cx: 13, cy: 28, rx: 18, ry: 5, class: 'ld-feuer-schein' }),
-  s('g', { class: 'ld-flamme' }, [WEG.pfad('M13 1 C19 8 23 13 21 19 C19.5 23.5 6.5 23.5 5 19 C3.5 14 8 11 10 6 C11 10 13.5 11 13 1 Z', 'ld-flamme-aussen'), WEG.pfad('M13.5 10 C17 14 17.5 18.5 14.5 20.5 C12 21.5 9.5 19.5 11 16 C11.8 14.5 13 13 13.5 10 Z', 'ld-flamme-innen')]),
-  WEG.pfad('M3 27 L23 22', 'ld-scheit'), WEG.pfad('M3 22 L23 27', 'ld-scheit')]);
+export const feuerSvg = () => { const f = ding('feuer', 'ld-feuerbild'); f.setAttribute('aria-hidden', 'true'); f.removeAttribute('role'); brenne(f, () => { const b = f.closest('.ld-feuer-ding'); return !!b && b.classList.contains('ld-sichtbar') && !f.closest('.ld-ruht, .ld-windstill'); }); return f; };
 export const kieselSvg = (n = 3) => s('svg', { viewBox: '-18 -10 40 24', width: 44, height: 26, 'aria-hidden': 'true' }, [[0, 0, 7, 5], [10, 3, 5.5, 4], [-8, 4, 5, 3.6]].slice(0, Math.max(1, Math.min(3, n))).flatMap(([cx, cy, rx, ry]) => [s('ellipse', { cx, cy, rx, ry, class: 'ld-kiesel' }), s('ellipse', { cx: cx - rx * .3, cy: cy - ry * .35, rx: rx * .35, ry: ry * .25, class: 'ld-kiesel-glanz' })]));
 
 export const ortSvg = (id, gross = 1.62, perlen = []) => {
