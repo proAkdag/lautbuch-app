@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const APP_VERSION = '1.2.1';
+  const APP_VERSION = '1.2.2';
   const VOR = 'lautbuch.';
   const PROFIL = window.LB_PROFIL || null, NR = PROFIL ? PROFIL.aktiv() : 1;
   const appKey = (basis, nr) => nr === 1 ? basis : basis.replace(/\.v1$/, '.p' + nr + '.v1');
@@ -38,7 +38,7 @@
     .filter(([n, v]) => /^lautbuch\.akt\.[^.]+\.v1$/.test(n) && (() => { try { return JSON.parse(v).boss === true; } catch { return false; } })())
     .map(([n]) => n.split('.')[2]).sort();
 
-  let registrierung = null, neueFassung = false, offlineBereit = false, laedt = false;
+  let registrierung = null, neueFassung = false, offlineBereit = false, laedt = false, meldetAn = false;
   const hoerer = new Set();
   const melde = () => { document.documentElement.classList.toggle('lb-app-neu', neueFassung); hoerer.forEach((f) => f()); };
   const frageSW = (typ, ms = 3000) => {
@@ -54,8 +54,9 @@
   const pruefe = async () => {
     const s = await frageSW('status');
     const neu = !!(s && s.frei && s.neu && s.frei !== s.neu);
-    const bereit = !!(s && s.frei && navigator.serviceWorker.controller);
-    const l = !!(s && s.laedt);
+    const reg = registrierung, da = !!(reg && reg.active && reg.active.state === 'activated');
+    const bereit = !!(s && s.frei && (navigator.serviceWorker.controller || da));
+    const l = meldetAn || !!(s && s.laedt) || !!(reg && (reg.installing || (!bereit && (reg.waiting || (reg.active && !da)))));
     if (neu !== neueFassung || bereit !== offlineBereit || l !== laedt) { neueFassung = neu; offlineBereit = bereit; laedt = l; melde(); }
   };
   const aktualisieren = async () => {
@@ -64,9 +65,10 @@
     return r && r.spaeter ? 'spaeter' : 'fehler';
   };
   if ('serviceWorker' in navigator) {
+    meldetAn = laedt = true;
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./service-worker.js', { updateViaCache: 'none' }).then((reg) => {
-        registrierung = reg;
+        registrierung = reg; meldetAn = false;
         const beobachte = (nw) => nw && nw.addEventListener('statechange', () => pruefe());
         beobachte(reg.installing);
         reg.addEventListener('updatefound', () => { laedt = true; melde(); beobachte(reg.installing); });
@@ -74,7 +76,7 @@
         pruefe();
         reg.update().catch(() => {});
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().then(pruefe, () => {}); });
-      }).catch(() => {});
+      }).catch(() => { meldetAn = laedt = false; melde(); });
     });
   }
 

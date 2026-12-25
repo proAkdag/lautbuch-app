@@ -170,11 +170,11 @@
   .z-kalender-wort { font-size: .62em; padding: 0 .2em; }
   .z-kalender .z-kalender-wort { display: none; }
   .z-zeit-gross { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 28px; }
-  .z-zeit-gross .z-uhr-bild { width: min(44vh, 70vw); height: auto; }
-  .z-kalender-blatt.gross { width: min(30vh, 52vw); font-size: min(6vh, 9vw); padding: 0 .4em .5em; }
+  .z-zeit-gross .z-uhr-bild { width: min(calc(44 * var(--vh)), 70vw); height: auto; }
+  .z-kalender-blatt.gross { width: min(calc(30 * var(--vh)), 52vw); font-size: min(calc(6 * var(--vh)), 9vw); padding: 0 .4em .5em; }
   .z-kalender-blatt.gross .z-kalender-wort { font-size: .9em; }
   .z-kalender-satz { font-size: .5em; text-align: center; padding: .3em .2em 0; }
-  .z-figur-wahl { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 18px; min-height: 60vh; }
+  .z-figur-wahl { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 18px; min-height: calc(60 * var(--vh)); }
   .knopf.z-figur-knopf { width: min(28vw, 170px); aspect-ratio: 1; padding: 10px; border-radius: 50%; background: #fffaf0; border: 0; box-shadow: 0 0 0 2px rgb(42 37 32 / .12); }
   .knopf.z-figur-knopf.jetzt { box-shadow: 0 0 0 4px var(--tinte-60, rgb(42 37 32 / .6)); }
   .z-figur-gross { width: 100%; height: 100%; object-fit: contain; }
@@ -245,8 +245,8 @@
 
   .z-nah { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: rgb(42 37 32 / 0); pointer-events: none; transition: background .4s var(--kurve, ease); }
   .z-nah.offen { background: rgb(42 37 32 / .35); pointer-events: auto; }
-  .z-karte { background: #fffaf0; color: #2a2520; border-radius: 26px; padding: 24px 32px; box-shadow: 0 20px 60px rgb(0 0 0 / .25); display: flex; flex-direction: column; align-items: center; gap: 14px; max-width: min(92vw, 820px); max-height: 88vh; overflow: auto; }
-  .z-karte .z-gross { width: min(46vh, 64vw); height: auto; }
+  .z-karte { background: #fffaf0; color: #2a2520; border-radius: 26px; padding: 24px 32px; box-shadow: 0 20px 60px rgb(0 0 0 / .25); display: flex; flex-direction: column; align-items: center; gap: 14px; max-width: min(92vw, 820px); max-height: calc(88 * var(--vh)); overflow: auto; }
+  .z-karte .z-gross { width: min(calc(46 * var(--vh)), 64vw); height: auto; }
   .z-karte .z-name { font-size: clamp(32px, 6vmin, 64px); }
   .z-karte .knopf { font-size: 17px; }
   .z-laute-nah { display: grid; gap: 14px; }
@@ -278,9 +278,9 @@
     .z-rad-tisch { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: minmax(0, 1fr) auto; }
     .z-rad-anzeige { grid-row: 1; grid-column: 1; } .z-rad-platz { grid-row: 1; grid-column: 2; } .z-rad-baender { grid-row: 2; grid-column: 1 / -1; }
   }
-  .z-rad-anzeige { min-height: 1.6em; font-size: clamp(80px, min(16vw, 20vh), 220px); display: grid; place-items: center; }
+  .z-rad-anzeige { min-height: 1.6em; font-size: clamp(80px, min(16vw, calc(20 * var(--vh))), 220px); display: grid; place-items: center; }
   .z-rad-platz { width: 100%; height: 100%; min-height: 0; display: grid; place-items: center; }
-  .z-rad-gross { width: min(100%, 92vh, 640px); height: auto; max-height: 100%; aspect-ratio: 1; touch-action: none; overflow: visible; }
+  .z-rad-gross { width: min(100%, calc(92 * var(--vh)), 640px); height: auto; max-height: 100%; aspect-ratio: 1; touch-action: none; overflow: visible; }
   .z-rad-gross .ring-aussen { fill: #efe3c8; stroke: #6f6250; stroke-width: .9; }
   .z-rad-gross .ring-innen { fill: #fbf4e4; stroke: #6f6250; stroke-width: .9; }
   .z-rad-gross .speiche { stroke: #6f6250; stroke-width: .5; opacity: .45; }
@@ -300,11 +300,11 @@
   .z-karten-tisch { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 22px; }
   @media (orientation: portrait) { .z-karten-tisch { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; } }
   .z-kuehlschrank { border-radius: 26px; background: linear-gradient(160deg, #f4f1ea, #dfe3e3); box-shadow: inset 0 0 0 3px #c9cbc6, 0 8px 22px rgb(0 0 0 / .1); padding: 18px; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 12px; overflow: auto; }
-  .knopf.z-magnet { font-size: clamp(22px, min(3.2vw, 4vh), 38px); padding: 4px 14px 8px; min-height: 0; border-radius: 10px; background: #fffaf0; color: #2a2520; box-shadow: 0 3px 0 rgb(0 0 0 / .14), 0 6px 10px rgb(0 0 0 / .08); }
+  .knopf.z-magnet { font-size: clamp(22px, min(3.2vw, calc(4 * var(--vh))), 38px); padding: 4px 14px 8px; min-height: 0; border-radius: 10px; background: #fffaf0; color: #2a2520; box-shadow: 0 3px 0 rgb(0 0 0 / .14), 0 6px 10px rgb(0 0 0 / .08); }
   .knopf.z-magnet:nth-child(3n) { rotate: -2deg; } .knopf.z-magnet:nth-child(4n) { rotate: 1.5deg; }
   .knopf.z-magnet.zeichen { min-width: 2.2em; }
   .z-kartenplatz { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; min-height: 0; }
-  .z-postkarte { position: relative; width: min(100%, 88vh * 1.42); aspect-ratio: 1.42; border-radius: 10px; background: #fffaf0; color: #2a2520; padding: 5% 30% 6% 5%; box-shadow: 0 14px 34px rgb(0 0 0 / .18); container-type: inline-size; }
+  .z-postkarte { position: relative; width: min(100%, calc(88 * var(--vh)) * 1.42); aspect-ratio: 1.42; border-radius: 10px; background: #fffaf0; color: #2a2520; padding: 5% 30% 6% 5%; box-shadow: 0 14px 34px rgb(0 0 0 / .18); container-type: inline-size; }
   .z-postkarte::after { content: ''; position: absolute; right: 26%; top: 10%; bottom: 10%; width: 2px; background: rgb(42 37 32 / .12); }
   .z-zeilen { height: 100%; display: flex; flex-wrap: wrap; align-content: flex-start; gap: .2em .35em; font-size: clamp(18px, 9cqi, 64px); line-height: 1.4; }
   .z-gelegt { cursor: pointer; animation: z-legen .35s var(--kurve, ease); }
@@ -330,7 +330,7 @@
   .z-werkzeug .knopf .sym { width: 1.1em; height: 1.1em; }
   .z-ebene.zeigt .z-kuehlschrank { opacity: 0; pointer-events: none; }
   .z-ebene.zeigt .nur-legen { display: none; }
-  .z-ebene.zeigt .z-postkarte { position: fixed; z-index: 10; left: 50%; top: 50%; width: min(96vw, 94vh * 1.42); translate: -50% -50%; }
+  .z-ebene.zeigt .z-postkarte { position: fixed; z-index: 10; left: 50%; top: 50%; width: min(96vw, calc(94 * var(--vh)) * 1.42); translate: -50% -50%; }
   .z-ebene.zeigt .z-werkzeug { position: fixed; z-index: 11; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; }
   .z-karte .z-karte-gross { width: min(70vw, 560px); box-shadow: 0 .4em 1em rgb(0 0 0 / .15); }
   .z-karte .z-karte-gross .z-zeilen { font-size: clamp(20px, 8cqi, 44px); }
@@ -339,19 +339,19 @@
   @media (orientation: landscape) and (max-height: 520px) {
     .z-ebene.rad, .z-ebene.karte { padding-top: max(12px, env(safe-area-inset-top)); }
     .z-ebene.rad .z-rad-tisch { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) auto; column-gap: 20px; }
-    .z-ebene.rad .z-rad-anzeige { grid-row: 1; grid-column: 1; margin-top: 56px; font-size: clamp(56px, 22vh, 120px); }
+    .z-ebene.rad .z-rad-anzeige { grid-row: 1; grid-column: 1; margin-top: 56px; font-size: clamp(56px, calc(22 * var(--vh)), 120px); }
     .z-ebene.rad .z-rad-platz { grid-row: 1 / span 2; grid-column: 2; }
-    .z-ebene.rad .z-rad-gross { width: min(calc(100dvh - 28px), 56vw); }
+    .z-ebene.rad .z-rad-gross { width: min(calc(calc(100 * var(--vh)) - 28px), 56vw); }
     .z-ebene.rad .z-rad-baender { grid-row: 2; grid-column: 1; gap: 8px; }
     .z-ebene.rad .knopf.z-band { min-height: 48px; font-size: 16px; padding: 4px 12px 4px 6px; }
     .z-ebene.rad .knopf.z-band .ort-bild.klein { width: 38px; height: 32px; }
     .z-ebene.karte .z-wortplatz { margin-top: 56px; }
     .z-ebene.karte .z-kuehlschrank { padding: 12px; gap: 8px; }
     .z-ebene.karte .z-kartenplatz { gap: 10px; }
-    .z-ebene.karte .z-postkarte { width: min(100%, calc((100dvh - 132px) * 1.42)); }
+    .z-ebene.karte .z-postkarte { width: min(100%, calc((calc(100 * var(--vh)) - 132px) * 1.42)); }
     .z-ebene.karte .z-werkzeug { gap: 8px; }
     .z-ebene.karte .z-werkzeug .knopf { min-height: 44px; font-size: 15px; padding: 0 12px; }
-    .z-karte { padding: 14px 24px; max-height: 92dvh; }
+    .z-karte { padding: 14px 24px; max-height: calc(92 * var(--vh)); }
     .z-karte .z-klotz { font-size: 16px; }
     .z-laute-nah { gap: 6px; }
     .z-zone-nah { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); align-items: center; }
@@ -417,7 +417,7 @@
   .z-szene.neu .z-kalender { filter: drop-shadow(0 .2em .25em rgb(0 0 0 / .16)); }
   .z-szene.neu .z-kalender .z-kalender-blatt { aspect-ratio: 118 / 112; padding: 0; }
 
-  .z-kalender-blatt.gross.neu { width: min(37vh, 60vw); padding: 0; background: none; border-radius: 0; box-shadow: none; overflow: visible; border: solid transparent; border-width: 1.7em .4em .85em; border-image: var(--zb-kalender) 32 8 16 8 fill / 1.7em .4em .85em / 0 stretch; }
+  .z-kalender-blatt.gross.neu { width: min(calc(37 * var(--vh)), 60vw); padding: 0; background: none; border-radius: 0; box-shadow: none; overflow: visible; border: solid transparent; border-width: 1.7em .4em .85em; border-image: var(--zb-kalender) 32 8 16 8 fill / 1.7em .4em .85em / 0 stretch; }
   .z-kalender-blatt.gross.neu .z-kalender-kopf { display: none; }
   .z-szene.neu .z-uhr { filter: drop-shadow(0 .3em .3em rgb(0 0 0 / .2)); }
   .z-szene.neu .z-rad::before { background: #6b625c; box-shadow: 0 0 0 .1em #2c1810; }

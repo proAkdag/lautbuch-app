@@ -48,7 +48,7 @@ export function radioModul(_A) {
 
     let weg = false, sucht = null, stufe = Math.min(3, Math.max(1, opt.stufe || 1)), beutel = [], wortJetzt = null, fehlerHier = false, stimme = 0, punkte = 0, gesichert = false, tonFehlt = false;
     const uhren = new Set();
-    const nach = (fn, ms) => { const u = window.setTimeout(() => { uhren.delete(u); if (!weg) fn(); }, ruhig() ? Math.min(ms, 200) : ms); uhren.add(u); return u; };
+    const nach = (fn, ms, lesezeit = false) => { const u = window.setTimeout(() => { uhren.delete(u); if (!weg) fn(); }, ruhig() && !lesezeit ? Math.min(ms, 200) : ms); uhren.add(u); return u; };
     const sag = async (w) => { if (weg) return 0; const d = await sprich(ort, w[0], stimme % 2 ? 'mia' : 'leo'); if (weg || stufe === 1) { schweig(); return 0; } if (!d) { tonFehlt = true; ohneTon(true); } else if (!ruhig()) mitSchwingen(w, d); return d; };
     _A.abbau.push(() => { weg = true; uhren.forEach(clearTimeout); uhren.clear(); if (sucht) sucht(); schweig(); hoerModus(false); });
 
@@ -122,7 +122,7 @@ export function radioModul(_A) {
     }
     function vorlesen() {
       if (!wortJetzt || stufe === 1 || !tonFehlt) return;
-      const k = el('div', 'r-vorlesen'); k.append(el('span', null, wortJetzt[1].replace(/-/g, ''))); box.append(k); nach(() => k.remove(), 2600);
+      const k = el('div', 'r-vorlesen'); k.append(el('span', null, wortJetzt[1].replace(/-/g, ''))); box.append(k); nach(() => k.remove(), 2600, true);
     }
 
     function ziehe() {

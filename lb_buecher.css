@@ -60,7 +60,7 @@
   font-weight: 700; font-size: 17px; line-height: 1; color: #fffdf7; background: var(--zier); }
 .buch-seitenzahl.gemalt { background-size: contain; background-repeat: no-repeat; color: #2a2520; }
 @media print { .zier-b1, .zier-b2, .zier-b3, .zier-reise { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
-.buch-platzhalter { display: grid; place-items: center; border-radius: 12px; background: #f4ead6; height: min(calc(100dvh - 330px), 52vw); }
+.buch-platzhalter { display: grid; place-items: center; border-radius: 12px; background: #f4ead6; height: min(calc(calc(100 * var(--vh)) - 330px), 52vw); }
 .buch-bildfeld > .buch-platzhalter, .buch-bildfeld > .szene-platzhalter { height: auto; }
 .buch-platzhalter-zeichen { font-size: 64px; color: #c9b38a; }
 
@@ -140,9 +140,9 @@
 .zier-klein { --zier: #7f9468; }
 @media print { .zier-klein { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
 
-.lb-regal { position: fixed; inset: 0; z-index: 44; overflow: auto; overscroll-behavior: contain; padding: max(64px, 7vh) max(20px, 4vw) max(30px, 4vh); display: grid; align-content: safe center;
+.lb-regal { position: fixed; inset: 0; z-index: 44; overflow: auto; overscroll-behavior: contain; padding: max(64px, calc(7 * var(--vh))) max(20px, 4vw) max(30px, calc(4 * var(--vh))); display: grid; align-content: safe center;
   background: radial-gradient(70% 60% at 50% 45%, rgb(255 232 178 / .7), rgb(255 232 178 / 0)), url(start/n-tapete.svg) 50% 0 / 170px, linear-gradient(#f8ead2, #efd3a6); }
-.regal-bretter { --breit: clamp(140px, min(16.4vw, 38vh), 240px); width: min(100%, calc(var(--breit) * 5 + 2px)); margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, var(--breit)); justify-content: center; row-gap: clamp(18px, 4vh, 40px); }
+.regal-bretter { --breit: clamp(140px, min(16.4vw, calc(38 * var(--vh))), 240px); width: min(100%, calc(var(--breit) * 5 + 2px)); margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, var(--breit)); justify-content: center; row-gap: clamp(18px, calc(4 * var(--vh)), 40px); }
 .lb-regal .knopf.regal-buch { width: var(--breit); height: auto; min-height: 0; padding: 0 0 6px; border: 0; border-radius: 0; background: none; box-shadow: none; display: grid; grid-template-rows: auto auto; justify-items: center; align-content: start; }
 
 .am-regal > :is(main, .oben, .unten, nav.leiste, footer) { visibility: hidden; }

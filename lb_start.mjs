@@ -149,6 +149,11 @@
       szene.append(knopf);
       begleit = { knopf, fleck, g };
     };
+    szene.addEventListener('click', (e) => {
+      if (laeuft || (e.target !== szene && !brett.contains(e.target))) return;
+      const i = lage().buecher.findIndex(r => e.clientX >= r.links && e.clientX <= r.rechts && e.clientY >= r.oben && e.clientY <= r.unten);
+      if (i >= 0) oeffnen(buecher[i].i);
+    });
     const lage = () => {
       const zr = -14, buch = buecher.map(({ i }) => { const s = platz(i).s, a = proj(xImRegal(i) - m.D * s / 2, m.boden - m.H * s, zr), b = proj(xImRegal(i) + m.D * s / 2, m.boden, zr);
         return { links: a.x, rechts: b.x, oben: a.y, unten: b.y }; });

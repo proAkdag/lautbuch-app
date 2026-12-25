@@ -46,12 +46,12 @@
 .sg-lama img { object-fit: contain; object-position: 50% 100%; }
 .sg-lama { overflow: hidden; }
 .sg-lama img { width: 100%; height: 100%; }
-.sg-buchstabe { z-index: 3; font: 700 clamp(18px, 4.2vh, 34px) / 1 Andika, sans-serif; color: #7a4e1c; text-shadow: 0 1px 0 rgb(255 240 210 / .6), 0 2px 3px rgb(70 35 10 / .3); }
+.sg-buchstabe { z-index: 3; font: 700 clamp(18px, calc(4.2 * var(--vh)), 34px) / 1 Andika, sans-serif; color: #7a4e1c; text-shadow: 0 1px 0 rgb(255 240 210 / .6), 0 2px 3px rgb(70 35 10 / .3); }
 .sg-staub, .sg-wolke { width: 12px; height: 12px; border-radius: 50%; background: rgb(236 222 196 / .9); }
 .sg-wolke { z-index: 3; }
 .sg-wort { z-index: 3; display: flex; gap: .04em; font-family: Andika, sans-serif; font-weight: 700; line-height: 1; color: #7a4e1c; text-shadow: 0 1px 0 rgb(255 240 210 / .6), 0 2px 3px rgb(70 35 10 / .3); }
 .sg-wort span { position: relative; display: inline-block; }
-.sg-zz { z-index: 3; font: 700 clamp(15px, 2.8vh, 24px) Andika, sans-serif; color: #7a5a24; }
+.sg-zz { z-index: 3; font: 700 clamp(15px, calc(2.8 * var(--vh)), 24px) Andika, sans-serif; color: #7a5a24; }
 .sg-zz b { position: absolute; left: 0; top: 0; opacity: 0; }
 
 .sg-turm { position: relative; width: 62%; height: auto; flex: none; filter: drop-shadow(0 0 4px rgb(255 226 150 / .8)); }

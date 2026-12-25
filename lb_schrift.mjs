@@ -18,7 +18,7 @@ const LB = (() => {
       }
       const zwei = text.slice(i, i + 2), z2 = zwei.toLowerCase();
       if (['äu', 'ei', 'ai', 'au', 'eu', 'ie'].includes(z2)) { f.append(el('span', 'klang', zwei)); i += 2; continue; }
-      if (['ng', 'qu'].includes(z2) || (i === 0 && !vor && /^s[pt]$/.test(z2))) { f.append(el('span', 'verb', zwei)); i += 2; continue; }
+      if (['ng', 'qu'].includes(z2) || (i === 0 && /^s[pt]$/.test(z2))) { f.append(el('span', 'verb', zwei)); i += 2; continue; }
       const c = text[i];
       if ('äöüÄÖÜ'.includes(c)) f.append(el('span', 'klang', c));
       else if ('xXqQ'.includes(c)) f.append(el('span', 'verb', c));

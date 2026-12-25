@@ -24,9 +24,9 @@
     ['v', 'y', 'c'], ['sp', 'st', 'qu', 'ng', 'x'], ['ß']];
   const zerlege = (w) => {
     const g = [];
-    w.split('-').forEach((s, si) => {
+    w.split('-').forEach((s) => {
       for (let i = 0; i < s.length;) {
-        if (si === 0 && i === 0 && /^s[pt]/i.test(s)) { g.push(s.slice(0, 2)); i += 2; continue; }
+        if (i === 0 && /^s[pt]/i.test(s)) { g.push(s.slice(0, 2)); i += 2; continue; }
         const t = GRAPHEME.find(x => s.slice(i, i + x.length).toLowerCase() === x);
         if (t) { g.push(s.slice(i, i + t.length)); i += t.length; continue; }
         g.push(s[i]); i++;
