@@ -301,7 +301,8 @@ const svgVon = (vb, inner, cls) => { const s = document.createElementNS(NS, 'svg
 const LAUTSPRECHER = '<path d="M8 25h11l15-12v38L19 39H8z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M42 23q7 9 0 18M50 16q13 16 0 32" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>';
 const BOGEN = '<path d="M4 6Q50 46 96 6" fill="none" stroke-width="7" stroke-linecap="round" pathLength="100"/>';
 function bogenSvg(cls) { const s = svgVon('0 0 100 34', BOGEN, cls); s.setAttribute('preserveAspectRatio', 'none'); return s; }
-function stueck(name) { const i = document.createElement('img'); i.src = 'start/radio-' + name + '.svg'; i.alt = ''; i.className = 'r-stueck ' + name; i.draggable = false; return i; }
+const STUECKE = { rahmen: ['start/radio-rahmen.svg', 120, 100], vase: ['start/radio-vase.svg', 80, 140], deckchen: ['start/radio-deckchen.svg', 220, 40], kommode: ['start/radio-kommode.svg', 320, 150] };
+function stueck(name) { const [src, b, h] = STUECKE[name], i = document.createElement('img'); i.width = b; i.height = h; i.style.aspectRatio = b + ' / ' + h; i.src = src; i.alt = ''; i.className = 'r-stueck ' + name; i.draggable = false; return i; }
 function melodie() {
   const m = document.createElement('div'); m.className = 'r-melodie'; m.setAttribute('aria-hidden', 'true');
   for (let i = 0; i < 7; i++) { const n = svgVon('0 0 24 30', i % 3 === 2 ? '<path d="M8 22V6l12-3v16" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="5.5" cy="22" r="4" fill="currentColor"/><circle cx="17.5" cy="19" r="4" fill="currentColor"/>' : '<path d="M12 22V4c3 2 7 3 8 8" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="8.5" cy="22" r="4.2" fill="currentColor"/>', 'r-note n' + i); m.append(n); }

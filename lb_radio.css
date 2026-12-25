@@ -12,7 +12,7 @@ body.auf-radio { --r-boden: 24%; --r-kante: 76%; background: linear-gradient(rgb
 .radio-raum .r-buehne { display: grid; grid-template-columns: minmax(200px, 33%) 1fr; align-items: stretch; min-height: 0; gap: clamp(12px, 3vw, 40px); }
 .radio-raum .r-ecke { position: relative; display: flex; flex-direction: column; align-items: center; justify-self: center; align-self: end; width: 100%; }
 .radio-raum .r-oben { position: relative; display: flex; align-items: flex-end; justify-content: center; width: 100%; z-index: 2; }
-.radio-raum .r-stueck { display: block; pointer-events: none; -webkit-user-select: none; user-select: none; }
+.radio-raum .r-stueck { display: block; height: auto; pointer-events: none; -webkit-user-select: none; user-select: none; }
 .radio-raum .r-stueck.vase { position: absolute; right: 0; bottom: 0; width: 15%; }
 .radio-raum .r-stueck.rahmen { position: absolute; left: -2%; top: -16%; width: 26%; z-index: 0; }
 .radio-raum .r-stueck.deckchen { width: 76%; margin-top: -4.5%; z-index: 1; }
