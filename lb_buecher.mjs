@@ -149,6 +149,7 @@ const LB_BUECHER = (() => {
     const wahl = el('div', 'buch-druck-wahl'); wahl.hidden = true;
     wahl.append(knopf('buch-druck-art', 'farbig', () => { wahl.hidden = true; drucken(b, form, 'farbe'); }),
       knopf('buch-druck-art', 'zum Ausmalen', () => { wahl.hidden = true; drucken(b, form, 'linie'); }));
+    if (id !== 'reise') wahl.append(knopf('buch-druck-art', 'als Faltheft', () => { wahl.hidden = true; drucken(b, form, 'farbe', true); }));
     const druck = knopf('buch-druck', 'Drucken', () => { wahl.hidden = !wahl.hidden; }, 'Buch als PDF');
     const mitte = el('div', 'buch-mitte'); mitte.append(druck, wahl);
     leiste.append(zur, mitte, vor);
@@ -177,8 +178,14 @@ const LB_BUECHER = (() => {
       const frei = t.clientHeight - parseFloat(getComputedStyle(t).paddingTop) - parseFloat(getComputedStyle(t).paddingBottom) - innen.offsetHeight; if (frei < 124 || t.querySelector('.buch-vignette')) return;
       innen.style.marginBottom = '0'; const f = el('div', 'buch-fuss'); f.setAttribute('aria-hidden', 'true'); t.append(f);
     };
+    const nochmal = (s) => {
+      if (document.documentElement.classList.contains('ohne-boegen') || !(i === ENDE || (i === 0 && (stand().gelesen || {})[id]))) return;
+      const k = knopf('buch-nochmal', 'noch einmal ohne Bögen', () => { huelle.classList.add('zweites-lesen'); i = 1; zeige(-1); });
+      (s.querySelector('.buch-text') || s).append(k);
+    };
     const zeige = (richtung = 0) => {
       const s = i === 0 ? titelSeite(b, form, () => zeige()) : i === ENDE ? endSeite(b, form, () => schliesse()) : textSeite(b, i - 1, form), alt = blatt.querySelector('.buch-seite');
+      nochmal(s);
       blatt.replaceChildren(s);
       fussZeigen(s);
       rollHinweis(s);
@@ -227,7 +234,7 @@ const LB_BUECHER = (() => {
     h.append(bretter, zu); document.body.append(h); document.body.classList.add('am-regal'); zu.focus({ preventScroll: true });
   }
 
-  function drucken(b, form, art) {
+  function drucken(b, form, art, falt = false) {
     const seite = (inhalt) => { const s = el('div', 'buch-pdf'); s.append(inhalt); return s; };
     const titel = el('div', 'buch-pdf-titel');
     titel.append(umschlag(b, 'buch-pdf-bild'), el('div', 'buch-pdf-titelzeile', L().satz(form(b.titel))));
@@ -243,7 +250,7 @@ const LB_BUECHER = (() => {
       pdf.append(seitenzahl(b, k + 1));
       seiten.push(pdf);
     });
-    LB_AUSGABE.pdf(seiten, b.titel.replace(/-/g, '') + (art === 'linie' ? ' zum Ausmalen' : '') + '.pdf');
+    LB_AUSGABE.pdf(seiten, b.titel.replace(/-/g, '') + (art === 'linie' ? ' zum Ausmalen' : falt ? ' Faltheft' : '') + '.pdf', { falt });
   }
 
   return {

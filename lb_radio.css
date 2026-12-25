@@ -190,3 +190,13 @@ body.auf-radio { --r-boden: 24%; --r-kante: 76%; background: linear-gradient(rgb
   .radio-raum .r-note { animation: none; opacity: 1; bottom: 30%; }
   .radio-raum .r-hoerer, .radio-raum .knopf.r-luecke { animation: none; transition: none; }
 }
+
+.radio-raum .r-stimmen { position: absolute; z-index: 3; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); display: flex; gap: 8px; }
+.radio-raum .knopf.r-stimme { min-width: 72px; min-height: 48px; padding: 2px 12px; border-radius: 16px; font-size: 20px; font-weight: 700; color: var(--tinte-60); }
+.radio-raum .knopf.r-stimme.hier { color: var(--tinte); border-color: var(--tinte-60); box-shadow: 0 0 0 4px var(--tinte-licht); }
+.radio-raum:is([data-stufe="1"], :has(.r-hinweis p)) .r-stimmen { visibility: hidden; }
+@media (max-aspect-ratio: 1/1), (max-height: 500px) {
+  .radio-raum .r-stueck.vase { display: none; }
+  .radio-raum .r-stimmen { left: auto; right: 0; bottom: 4px; transform: none; flex-direction: column; } .radio-raum .knopf.r-stimme { min-width: 58px; min-height: 44px; padding: 2px 8px; font-size: 18px; }
+}
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) { .radio-raum .r-ecke { width: 100%; } .radio-raum .r-oben { padding-right: 62px; } .radio-raum .r-stueck.deckchen { width: 54%; margin-right: 62px; } .radio-raum .r-stimmen { right: 2px; } }

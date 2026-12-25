@@ -22,4 +22,6 @@ html { font-feature-settings: "cv39" 1, "liga" 0; font-variant-ligatures: none; 
 
 .ch-ich { color: #3D6B8E; }
 .ch-ach { color: #B85C3A; }
+
+:where(html.ohne-farben span:not(.z-laut, .welt *, .zimmer-land *)):is(.vok, .kon, .verb, .klang, .ch-ich, .ch-ach) { color: var(--tinte); }
 .satz { display: inline-flex; flex-wrap: wrap; gap: .1em .38em; justify-content: center; align-items: baseline; }

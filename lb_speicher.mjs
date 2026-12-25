@@ -12,4 +12,4 @@ export const EINST_KEY = 'lautbuch.einstellungen.v1';
 export const einst = Object.assign({ schreibung: lies('lautbuch.schreibung.v1', null) || 'gross' }, lies(EINST_KEY, {}));
 delete einst.ruhig;
 export const einstSpeichern = () => schreib(EINST_KEY, einst);
-export const boegenZeigen = () => document.documentElement.classList.toggle('ohne-boegen', einst.boegen === false);
+export const boegenZeigen = () => { const k = document.documentElement.classList; k.toggle('ohne-boegen', einst.boegen === false); k.toggle('ohne-farben', einst.farben === false); };

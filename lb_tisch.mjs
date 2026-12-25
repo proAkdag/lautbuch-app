@@ -301,6 +301,7 @@ export function tischModul(_A) {
       const w = el('div', 'kt-werkzeug');
       w.append(schreibSchalter(() => blatt(), () => true));
       w.append(gruppe('Silbenbögen', [['an', 'mit Bögen'], ['aus', 'ohne Bögen']], einst.boegen === false ? 'aus' : 'an', (x) => { einst.boegen = x === 'an'; einstSpeichern(); boegenZeigen(); }));
+      w.append(gruppe('Farben', [['an', 'mit Farben'], ['aus', 'ohne Farben']], einst.farben === false ? 'aus' : 'an', (x) => { einst.farben = x === 'an'; einstSpeichern(); boegenZeigen(); }));
       if (art === 'stolper' && alleSteine().length) w.append(gruppe('Stolpersteine', [['lektion', 'diese Lektion'], ['alle', 'alle Lektionen']], umfang, (x) => { umfang = x; blatt(); }));
       raum.append(w); kommt(w, 0, -8, 220);
     };

@@ -8,6 +8,7 @@
   .kt-werkzeug { position: absolute; z-index: 9; right: 10px; top: 58px; max-width: calc(100% - 20px); display: flex; flex-flow: row wrap; gap: 6px 10px; justify-content: flex-end; padding: 5px;
     border-radius: 18px; background: var(--karte); border: 2px solid var(--rand); box-shadow: 0 12px 30px rgb(42 37 32 / .18); }
 
+  @media (max-width: 500px) { .kt-werkzeug { gap: 3px; padding: 4px; } .kt-werkzeug .knopf { min-height: 38px; } }
   .kt-platte { flex: 1; width: 100%; min-height: 0; position: relative; display: grid; gap: 10px clamp(12px, 2.4vw, 30px); padding: clamp(12px, 2.2vw, 24px);
     grid-template: "stapel mitte gold" minmax(0, 1fr) "fuss fuss fuss" auto / clamp(92px, 13vw, 150px) minmax(0, 1fr) clamp(92px, 13vw, 150px);
     border-radius: 18px; overflow: hidden; border: 1px solid rgb(120 84 40 / .22);

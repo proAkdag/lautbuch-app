@@ -215,3 +215,11 @@
   .buch-rahmen { inset: 5px; border-width: 34px; border-image-width: 34px; } .buch-zier .buch-text { padding: 26px 24px 34px 30px; } .buch-bildfeld { padding: 20px 24px; } .buch-zier .buch-zierband.bz-band { width: 150px; }
   .buch-seite > .buch-seitenzahl { bottom: 4px; left: calc(25% - 15px); } .buch-titel .buch-text-innen:not(:empty) { padding: 12px 20px; } .buch-weglegen-wort { font-size: 17px; padding: 5px 16px; } .lb-buch .knopf.buch-weglegen { width: min(56%, 230px); gap: 10px; }
 }
+
+.lb-buch.zweites-lesen :is(.silbe, .halt)::after { opacity: 0; }
+.buch-ende .buch-text:has(.buch-nochmal) { align-content: center; gap: clamp(6px, 2cqh, 18px); } .buch-ende .buch-text:has(.buch-nochmal) .buch-kranz { width: min(78%, 340px); }
+.lb-buch .knopf.buch-nochmal { justify-self: center; align-self: center; flex: none; width: auto; height: auto; aspect-ratio: auto; min-height: 44px; box-shadow: none; padding: 6px 20px; white-space: nowrap; border-radius: 999px; font-size: 18px; background: var(--papier); color: #2a2520; border: 2px solid var(--zier); }
+@media (max-height: 700px) { .buch-ende .buch-text:has(.buch-nochmal) .buch-kranz { width: min(56%, 190px); } .buch-ende .buch-text:has(.buch-nochmal) .buch-ende-wort { font-size: 30px; } .lb-buch .knopf.buch-nochmal { font-size: 16px; padding: 4px 14px; } }
+
+@media (max-width: 500px) { .buch-mitte { position: relative; } .buch-druck-wahl:not([hidden]) { position: absolute; z-index: 5; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); flex-direction: column; padding: 8px; border-radius: 16px; background: var(--papier); box-shadow: 0 6px 20px rgb(42 37 32 / .35); } .buch-druck-wahl .knopf { white-space: nowrap; } }
+@media (max-height: 500px) and (orientation: landscape) { .buch-mitte { align-items: flex-start; } }

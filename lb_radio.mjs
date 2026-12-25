@@ -2,7 +2,7 @@ import LB from './lb_schrift.mjs';
 import LAUTBUCH_FOLGE, { serienZiel } from './lb_folge.mjs';
 import { ruhig } from './lb_bewegung.mjs';
 import { knopf, langDruck } from './lb_knopf.mjs';
-import { lies, schreib, einst } from './lb_speicher.mjs';
+import { lies, schreib, einst, einstSpeichern } from './lb_speicher.mjs';
 import { ton, schleife, sprich, schweig, hoerModus, worteLaden, vorladen, stimmPegel } from './lb_ton.mjs';
 
 import WOERTER from './lb_radio_daten.mjs';
@@ -45,10 +45,10 @@ export function radioModul(_A) {
     worteLaden(ort);
     vorladen('radio_an', 'radio_sucht', 'radio_da', 'radio_aus', 'bogen_setzt', 'kachel_tipp', 'kachel_weg');
 
-    let weg = false, sucht = null, stufe = Math.min(3, Math.max(1, opt.stufe || 1)), beutel = [], wortJetzt = null, fehlerHier = false, stimme = 0, punkte = 0, gesichert = false, tonFehlt = false;
+    let weg = false, sucht = null, stufe = Math.min(3, Math.max(1, opt.stufe || 1)), beutel = [], wortJetzt = null, fehlerHier = false, punkte = 0, gesichert = false, tonFehlt = false;
     const uhren = new Set();
     const nach = (fn, ms, lesezeit = false) => { const u = window.setTimeout(() => { uhren.delete(u); if (!weg) fn(); }, ruhig() && !lesezeit ? Math.min(ms, 200) : ms); uhren.add(u); return u; };
-    const sag = async (w) => { if (weg) return 0; const d = await sprich(ort, w[0], stimme % 2 ? 'mia' : 'leo'); if (weg || stufe === 1) { schweig(); return 0; } if (!d) { tonFehlt = true; ohneTon(true); } else if (!ruhig()) mitSchwingen(w, d); return d; };
+    const sag = async (w) => { if (weg) return 0; const d = await sprich(ort, w[0], einst.stimme === 'mia' ? 'mia' : 'leo'); if (weg || stufe === 1) { schweig(); return 0; } if (!d) { tonFehlt = true; ohneTon(true); } else if (!ruhig()) mitSchwingen(w, d); return d; };
     _A.abbau.push(() => { weg = true; uhren.forEach(clearTimeout); uhren.clear(); if (sucht) sucht(); schweig(); hoerModus(false); });
 
     const box = el('div', 'radio-raum'); box.dataset.ort = 'radio'; box.dataset.haupt = '';
@@ -59,6 +59,10 @@ export function radioModul(_A) {
     const radioBox = el('div', 'r-radio'), bild = radioGross(); radioBox.append(bild);
     const ecke = el('div', 'r-ecke'), oben2 = el('div', 'r-oben'); oben2.append(radioBox, stueck('vase'));
     ecke.append(stueck('rahmen'), oben2, stueck('deckchen'), stueck('kommode'));
+    const wer = el('div', 'r-stimmen'); wer.setAttribute('role', 'group'); wer.setAttribute('aria-label', 'Wer spricht?');
+    const stimmen = [['leo', 'Leo'], ['mia', 'Mia']].map(([id, name]) => { const k = knopf('r-stimme', form(name), () => { einst.stimme = id; einstSpeichern(); werZeigen(); nochmalHoeren(); }, name + ' spricht'); k.dataset.stimme = id; wer.append(k); return k; });
+    const werZeigen = () => stimmen.forEach(k => { const an = k.dataset.stimme === (einst.stimme === 'mia' ? 'mia' : 'leo'); k.classList.toggle('hier', an); k.setAttribute('aria-pressed', String(an)); });
+    werZeigen(); oben2.append(wer);
     let schwingt = 0;
     async function mitSchwingen(w, dauer) {
       const ich = ++schwingt, t0 = performance.now(); let welle = 0, g = 0, hoch = 0, vor = t0;
@@ -145,7 +149,7 @@ export function radioModul(_A) {
     }
     const leerBank = () => { blatt.hidden = true; wortZeile.replaceChildren(); boegen.replaceChildren(); kacheln.replaceChildren(); werkzeug.hidden = true; ruhe(true); pruefPlatz.hidden = true; };
     function weiter() {
-      const zaehlt = !fehlerHier && !gesichert; fehlerHier = false; stimme++;
+      const zaehlt = !fehlerHier && !gesichert; fehlerHier = false;
       if (zaehlt) { punkte++; punkteZeigen(); if (punkte >= ZIEL) { gold(); return; } serieMerken(); }
       wortJetzt = ziehe();
       if (stufe === 1) wortSehen(); else { leerBank(); radioZustand('bereit'); }

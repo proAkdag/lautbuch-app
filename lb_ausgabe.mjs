@@ -61,6 +61,19 @@ const LB_AUSGABE = (() => {
     }
   };
 
+  const falzfolge = (n) => {
+    const fehlt = (4 - n % 4) % 4, s = Array.from({ length: n }, (_, i) => i);
+    if (fehlt) s.splice(1, 0, null);
+    while (s.length % 4) s.push(null);
+    const N = s.length, aus = [];
+    for (let k = 0; k < N / 2; k++) aus.push(k % 2 ? [s[k], s[N - 1 - k]] : [s[N - 1 - k], s[k]]);
+    return aus;
+  };
+  const falten = (doc, bilder) => falzfolge(bilder.length).forEach((paar, k) => {
+    if (k) doc.addPage('a4', 'landscape');
+    paar.forEach((i, rechts) => { if (i !== null) doc.addImage(bilder[i], 'JPEG', rechts ? 148.5 : 0, 0, 148.5, 210); });
+  });
+
   let laeuft = false;
   function pdf(seiten, fn, opt = {}) {
     if (laeuft || !seiten.length) return;
@@ -80,8 +93,8 @@ const LB_AUSGABE = (() => {
       Promise.all(bilder.map(i => i.decode ? i.decode().catch(() => {}) : null)).then(async () => {
         einpassen(buehne);
         const JsPDF = window.jspdf.jsPDF;
-        const doc = new JsPDF({ unit: 'mm', format: 'a4', orientation: opt.quer ? 'landscape' : 'portrait' });
-        const [pw, ph] = opt.quer ? [297, 210] : [210, 297];
+        const doc = new JsPDF({ unit: 'mm', format: 'a4', orientation: opt.quer || opt.falt ? 'landscape' : 'portrait' });
+        const [pw, ph] = opt.quer ? [297, 210] : [210, 297], heft = [];
         const blaetter = [...buehne.children];
         const proGruppe = Math.max(1, Math.floor(12000000 / (bw * bh * SKALA * SKALA)));
         const seite = document.createElement('canvas'); seite.width = Math.round(bw * SKALA); seite.height = Math.round(bh * SKALA);
@@ -95,6 +108,7 @@ const LB_AUSGABE = (() => {
           for (let i = 0; i < teil.length; i++) {
             sg.fillStyle = '#fff'; sg.fillRect(0, 0, seite.width, seite.height);
             sg.drawImage(c, 0, i * sh, c.width, sh, 0, 0, seite.width, seite.height);
+            if (opt.falt) { heft.push(seite.toDataURL('image/jpeg', 0.85)); continue; }
             if (a + i) doc.addPage('a4', opt.quer ? 'landscape' : 'portrait');
             doc.addImage(seite.toDataURL('image/jpeg', 0.85), 'JPEG', 0, 0, pw, ph);
             for (const l of (opt.links && opt.links[a + i]) || []) doc.link(l.x * pw / bw, l.y * ph / bh, l.w * pw / bw, l.h * ph / bh, { pageNumber: l.seite });
@@ -102,6 +116,7 @@ const LB_AUSGABE = (() => {
           c.width = c.height = 0; gruppe.remove();
         }
         seite.width = seite.height = 0;
+        if (opt.falt) falten(doc, heft);
         try { window.__lbPdfSeiten = blaetter.length; window.__lbPdfPx = [Math.round(bw * SKALA), Math.round(bh * SKALA)]; } catch (e) {}
         try { doc.setProperties({ title: fn.replace(/\.pdf$/, ''), subject: 'Mein Lautbuch' }); } catch (e) {}
         const blob = doc.output('blob');
@@ -117,7 +132,7 @@ const LB_AUSGABE = (() => {
       }).catch(() => { mark('fehler'); ende(); });
     }));
   }
-  return { pdf, sichern, mitOk: true };
+  return { pdf, sichern, falzfolge, mitOk: true };
 })();
 
 window.LB_AUSGABE = LB_AUSGABE;
