@@ -3,7 +3,7 @@ import './lb_symbole.mjs';
 import './lb_bilder.mjs';
 import LAUTBUCH_FOLGE from './lb_folge.mjs';
 import { ruhig, anim, fertigVon, tausche } from './lb_bewegung.mjs';
-import { knopf } from './lb_knopf.mjs';
+import { knopf, ziehbar } from './lb_knopf.mjs';
 import { licht } from './lb_speicher.mjs';
 import WELT from './lb_welt.mjs';
 const { el, faerbe, wort, satz, mische, fall, bild, bildSchluessel } = LB;
@@ -52,26 +52,6 @@ export function bilderSpielModul(_A) {
     const f = platz / breit, hoch = fs[0].offsetHeight, schrift = parseFloat(getComputedStyle(fs[0]).fontSize) * f;
     zeile.style.setProperty('--feld', (hoch * f).toFixed(1) + 'px');
     fs.forEach(x => { x.style.fontSize = schrift.toFixed(1) + 'px'; });
-  };
-  const ziehbar = (c, tippen, abgelegt) => {
-    let start = null, bewegt = false;
-    c.addEventListener('pointerdown', (e) => { if (c.classList.contains('fest')) return; start = { x: e.clientX, y: e.clientY }; bewegt = false; try { c.setPointerCapture(e.pointerId); } catch {} });
-    c.addEventListener('pointermove', (e) => {
-      if (!start) return;
-      const dx = e.clientX - start.x, dy = e.clientY - start.y;
-      if (!bewegt && Math.hypot(dx, dy) < 8) return;
-      bewegt = true; c.classList.add('zieht'); c.style.transform = `translate(${dx}px, ${dy}px)`;
-    });
-    c.addEventListener('pointerup', (e) => {
-      if (!start) return;
-      start = null; c.classList.remove('zieht');
-      if (!bewegt) { c.style.transform = ''; tippen(c); return; }
-      c.style.visibility = 'hidden';
-      const unter = document.elementFromPoint(e.clientX, e.clientY);
-      c.style.visibility = '';
-      abgelegt(c, unter);
-    });
-    c.addEventListener('pointercancel', () => { start = null; c.classList.remove('zieht'); c.style.transform = ''; });
   };
   document.addEventListener('click', (e) => { const k = e.target.closest && e.target.closest('.licht-ruht'); if (k) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   const ruhe = (k, an) => { k.classList.toggle('licht-ruht', an); if (an) k.setAttribute('aria-disabled', 'true'); else k.removeAttribute('aria-disabled'); };

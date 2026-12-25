@@ -1,7 +1,7 @@
 import LB from './lb_schrift.mjs';
 import LAUTBUCH_FOLGE, { serienZiel } from './lb_folge.mjs';
 import { ruhig } from './lb_bewegung.mjs';
-import { knopf, langDruck } from './lb_knopf.mjs';
+import { knopf, langDruck, ziehbar } from './lb_knopf.mjs';
 import { lies, schreib, einst, einstSpeichern } from './lb_speicher.mjs';
 import { ton, schleife, sprich, schweig, hoerModus, worteLaden, vorladen, stimmPegel } from './lb_ton.mjs';
 
@@ -45,10 +45,10 @@ export function radioModul(_A) {
     worteLaden(ort);
     vorladen('radio_an', 'radio_sucht', 'radio_da', 'radio_aus', 'bogen_setzt', 'kachel_tipp', 'kachel_weg');
 
-    let weg = false, sucht = null, stufe = Math.min(3, Math.max(1, opt.stufe || 1)), beutel = [], wortJetzt = null, fehlerHier = false, punkte = 0, gesichert = false, tonFehlt = false;
+    let weg = false, sucht = null, stufe = Math.min(3, Math.max(1, opt.stufe || 1)), beutel = [], wortJetzt = null, fehlerHier = false, gehoert = false, geloest = null, punkte = 0, gesichert = false, tonFehlt = false;
     const uhren = new Set();
     const nach = (fn, ms, lesezeit = false) => { const u = window.setTimeout(() => { uhren.delete(u); if (!weg) fn(); }, ruhig() && !lesezeit ? Math.min(ms, 200) : ms); uhren.add(u); return u; };
-    const sag = async (w) => { if (weg) return 0; const d = await sprich(ort, w[0], einst.stimme === 'mia' ? 'mia' : 'leo'); if (weg || stufe === 1) { schweig(); return 0; } if (!d) { tonFehlt = true; ohneTon(true); } else if (!ruhig()) mitSchwingen(w, d); return d; };
+    const sag = async (w) => { if (weg) return 0; const s = stufe, d = await sprich(ort, w[0], einst.stimme === 'mia' ? 'mia' : 'leo'); if (weg || stufe !== s || (wortJetzt !== w && geloest !== w)) { schweig(); return 0; } if (!d) { tonFehlt = true; ohneTon(true); } else if (!ruhig()) mitSchwingen(w, d); return d; };
     _A.abbau.push(() => { weg = true; uhren.forEach(clearTimeout); uhren.clear(); if (sucht) sucht(); schweig(); hoerModus(false); });
 
     const box = el('div', 'radio-raum'); box.dataset.ort = 'radio'; box.dataset.haupt = '';
@@ -117,10 +117,10 @@ export function radioModul(_A) {
     const radioZustand = (phase) => {
       box.dataset.phase = phase;
       licht(hoerenK, phase === 'aus' || phase === 'bereit');
-      hoerText.textContent = phase === 'hoeren' ? 'noch einmal' : 'hören'; hoerenK.setAttribute('aria-label', phase === 'hoeren' ? 'noch einmal hören' : 'hören');
+      const wieder = phase === 'hoeren' || (phase === 'sehen' && gehoert); const naechst = phase === 'bereit' && geloest; hoerText.textContent = naechst ? 'weiter' : wieder ? 'noch einmal' : 'hören'; hoerenK.setAttribute('aria-label', naechst ? 'weiter zum nächsten Wort' : wieder ? 'noch einmal hören' : 'hören');
     };
     function ohneTon(an) {
-      hinweis.replaceChildren();
+      hinweis.replaceChildren(); box.classList.toggle('ohne-ton', !!an);
       if (!an || stufe === 1) return;
       hinweis.append(el('p', null, 'Hier fehlt der Ton. Die Begleitung drückt lange auf „hören“ und liest das Wort vor.'));
     }
@@ -141,33 +141,74 @@ export function radioModul(_A) {
     function beginne(n) {
       stufe = n; uhren.forEach(clearTimeout); uhren.clear(); if (sucht) { sucht(); sucht = null; } schweig();
       box.dataset.stufe = String(n); box.classList.remove('am-ziel'); stufenKnoepfe.forEach(k => { k.classList.toggle('hier', +k.dataset.stufe === n); k.classList.toggle('gold', !!(stand()[ort] || {})['s' + k.dataset.stufe]); });
-      gesichert = false; punkte = Math.min(ZIEL - 1, (stand()[ort] || {})['p' + n] | 0); punkteZeigen(); box.querySelectorAll('.r-ende').forEach(x => x.remove());
-      hoerModus(n > 1); bild.classList.remove('an');
-      tonFehlt = n > 1 && !tonGeht(); ohneTon(tonFehlt);
+      gesichert = false; punkte = Math.min(ZIEL - 1, (stand()[ort] || {})['p' + n] | 0); punkteZeigen(); goldenZeigen(); geloest = null; blatt.classList.remove('geloest'); box.querySelectorAll('.r-ende').forEach(x => x.remove());
+      hoerModus(true); bild.classList.remove('an');
+      tonFehlt = !tonGeht(); ohneTon(tonFehlt);
       wortJetzt = ziehe(); fehlerHier = false;
-      if (n === 1) { radioZustand('stumm'); wortSehen(); } else { radioZustand('aus'); leerBank(); }
+      if (n === 1) wortSehen(); else { radioZustand('aus'); leerBank(); }
     }
-    const leerBank = () => { blatt.hidden = true; wortZeile.replaceChildren(); boegen.replaceChildren(); kacheln.replaceChildren(); werkzeug.hidden = true; ruhe(true); pruefPlatz.hidden = true; };
+    const leerBank = () => { geloest = null; blatt.classList.remove('geloest'); blatt.hidden = true; wortZeile.replaceChildren(); boegen.replaceChildren(); kacheln.replaceChildren(); werkzeug.hidden = true; ruhe(true); pruefPlatz.hidden = true; };
     function weiter() {
       const zaehlt = !fehlerHier && !gesichert; fehlerHier = false;
-      if (zaehlt) { punkte++; punkteZeigen(); if (punkte >= ZIEL) { gold(); return; } serieMerken(); }
-      wortJetzt = ziehe();
-      if (stufe === 1) wortSehen(); else { leerBank(); radioZustand('bereit'); }
+      if (zaehlt) { punkte++; if (punkte >= ZIEL) { gold(); return; } serieMerken(); lichtFlug(); }
+      if (stufe === 1) { nach(() => { schweig(); radioZustand('suchen'); einziehen(() => { wortJetzt = ziehe(); wortSehen(); }); }, 500); return; }
+      const w = wortJetzt; wortJetzt = ziehe(); geloest = w; blatt.classList.add('geloest'); pruefPlatz.hidden = true; radioZustand('bereit');
     }
+
+    const teileJetzt = () => (stufe === 1 ? [...wortZeile.querySelectorAll('.silbe')] : gelegt);
+    async function jubel(w) {
+      const d = (await sag(w)) || 0, teile = teileJetzt(); if (weg || ruhig() || !teile.length) return;
+      const takt = Math.max(190, Math.min(420, (d || 340 * teile.length) / teile.length));
+      teile.forEach((e, i) => e.animate([{ translate: '0 0', scale: '1 1' }, { translate: '0 2px', scale: '1.05 .92', offset: .18 }, { translate: '0 -20px', scale: '.97 1.06', offset: .5 }, { translate: '0 0', scale: '1.05 .94', offset: .8 }, { translate: '0 0', scale: '1 1' }], { duration: 460, delay: i * takt, easing: 'ease-out' }));
+      radioBox.animate([{ rotate: '0deg' }, { rotate: '-3deg' }, { rotate: '3deg' }, { rotate: '-2deg' }, { rotate: '0deg' }], { duration: Math.max(700, takt * teile.length + 300), easing: 'ease-in-out' });
+      const lied = melodie(); lied.classList.add('kurz'); radioBox.append(lied); nach(() => lied.remove(), 2600);
+    }
+    function funken() {
+      if (ruhig()) return; const p = platz.getBoundingClientRect(), b = blatt.getBoundingClientRect(), n = 14;
+      for (let i = 0; i < n; i++) {
+        const f = el('i', 'r-funke' + (i % 3 === 0 ? ' gross' : '')), x = b.left - p.left + b.width * (.08 + .84 * (i + .5) / n), y = b.top - p.top + b.height * .45; f.style.left = x + 'px'; f.style.top = y + 'px'; platz.append(f);
+        const dx = (i + .5 - n / 2) * 9 + (Math.random() - .5) * 40, dy = -50 - Math.random() * 70;
+        f.animate([{ translate: '0 0', scale: .3, opacity: 0 }, { opacity: 1, scale: 1, offset: .2 }, { translate: `${dx}px ${dy}px`, scale: 1, opacity: 1, offset: .6 }, { translate: `${dx * 1.25}px ${dy + 46}px`, scale: .2, opacity: 0 }], { duration: 1000 + Math.random() * 400, delay: Math.random() * 160, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'both' }); nach(() => f.remove(), 1700);
+      }
+    }
+    function zusammenruecken() {
+      const a = blatt.getBoundingClientRect(); kacheln.replaceChildren(); passen(); const b = blatt.getBoundingClientRect(); if (ruhig() || !b.width) return;
+      blatt.animate([{ scale: `${a.width / b.width} ${a.height / b.height}` }, { scale: '1 1' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.3,1)' });
+    }
+    function lichtFlug() {
+      const p = punktEl[punkte - 1]; if (ruhig() || !p) { punkteZeigen(); return; }
+      const a = blatt.getBoundingClientRect(), z = p.getBoundingClientRect(), l = el('i', 'r-licht'); box.append(l);
+      const x0 = a.left + a.width / 2, y0 = a.top + a.height * .4, x1 = z.left + z.width / 2, y1 = z.top + z.height / 2;
+      l.animate([{ translate: `${x0}px ${y0}px`, scale: .4, opacity: 0 }, { translate: `${x0 + (x1 - x0) * .3 + 46}px ${y0 + (y1 - y0) * .5}px`, scale: 1.4, opacity: 1, offset: .5 }, { translate: `${x1}px ${y1}px`, scale: .7, opacity: 1 }], { duration: 560, easing: 'ease-in-out' });
+      nach(() => { l.remove(); punkteZeigen(); p.animate([{ scale: 1 }, { scale: 2.1 }, { scale: 1 }], { duration: 420, easing: 'cubic-bezier(.3,1.6,.5,1)' }); }, 540);
+    }
+    function einziehen(fn) {
+      if (ruhig() || blatt.hidden) { fn(); return; }
+      const r = bild.getBoundingClientRect(), b = blatt.getBoundingClientRect(); blatt.classList.remove('geloest', 'kommt'); ton('bogen_setzt', { laut: .5 });
+      blatt.animate([{ translate: '0 0', scale: 1, rotate: '0deg', opacity: 1 }, { opacity: 1, offset: .7 }, { translate: `${r.left + r.width / 2 - b.left - b.width / 2}px ${r.top + r.height * .4 - b.top - b.height / 2}px`, scale: .12, rotate: '-8deg', opacity: 0 }], { duration: 420, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' });
+      radioBox.animate([{ scale: '1 1' }, { scale: '1.06 .95' }, { scale: '.98 1.03' }, { scale: '1 1' }], { duration: 360, delay: 360, easing: 'ease-out' });
+      nach(() => { blatt.getAnimations().forEach(x => x.cancel()); fn(); }, 430);
+    }
+    const kommen = () => { if (ruhig()) return; blatt.classList.remove('kommt'); void blatt.offsetWidth; blatt.classList.add('kommt'); };
+    blatt.addEventListener('click', () => { if (geloest && /^(bereit|gold)$/.test(box.dataset.phase)) { schweig(); jubel(geloest); } });
+    const goldenZeigen = () => box.classList.toggle('golden', !!(stand()[ort] || {})['s' + stufe]);
     function gold() {
-      punkte = 0; merke(ort, { ['s' + stufe]: true, ['p' + stufe]: 0 }); gesichert = true; punkteZeigen(true);
-      stufenKnoepfe[stufe - 1].classList.add('gold');
-      leerBank(); box.classList.add('am-ziel'); radioZustand(stufe === 1 ? 'stumm' : 'gold');
+      const w = wortJetzt; punkte = 0; merke(ort, { ['s' + stufe]: true, ['p' + stufe]: 0 }); gesichert = true; punkteZeigen(true); goldenZeigen();
+      stufenKnoepfe[stufe - 1].classList.add('gold'); if (!ruhig()) punktEl.forEach((p, i) => p.animate([{ scale: 1 }, { scale: 1.9 }, { scale: 1 }], { duration: 420, delay: i * 90, easing: 'cubic-bezier(.3,1.6,.5,1)' }));
+      geloest = w; blatt.classList.add('geloest'); box.classList.add('am-ziel'); radioZustand('gold'); funken();
       ton('stern'); bild.classList.add('an', 'singt'); const lied = melodie(); radioBox.append(lied);
-      const szene = el('div', 'r-szene'), leute = [((lies('lautbuch.figur.v1', {}) || {}).wer), ...(teil.bewohner || []).map(b => b.s)].filter(Boolean).slice(0, 3).map((s, i) => { const pl = el('div', 'r-hoerer h' + i); szene.append(pl); return figur(pl, s, { fein: false, saat: i + 1 }); }).filter(Boolean);
+      const szene = el('div', 'r-szene'), leute = [((lies('lautbuch.figur.v1', {}) || {}).wer), ...(teil.bewohner || []).map(b => b.s)].filter(Boolean).slice(0, 2).map((s, i) => { const pl = el('div', 'r-hoerer h' + i); szene.append(pl); return figur(pl, s, { fein: false, saat: i + 1 }); }).filter(Boolean);
       const szeneWeg = () => { leute.forEach(f => f.zu()); szene.remove(); }; _A.abbau.push(szeneWeg);
-      const ende = el('div', 'r-ende'); ende.append(sternBild(), knopf('r-weiter', 'Weiter üben', () => { box.classList.remove('am-ziel'); szeneWeg(); ende.remove(); lied.remove(); bild.classList.remove('singt'); if (stufe === 1) bild.classList.remove('an'); punkteZeigen(); wortJetzt = ziehe(); if (stufe === 1) wortSehen(); else { radioZustand('bereit'); senderSuchen(); } }, 'Weiter üben'));
-      ende.append(szene);
+      const chip = oben.querySelector('.ort-chip'), ortBild = chip && chip.querySelector('svg, img');
+      const ende = el('div', 'r-ende'); ende.append(szene, knopf('r-weiter', 'Weiter üben', () => {
+        szeneWeg(); ende.remove(); lied.remove(); bild.classList.remove('singt'); box.classList.remove('am-ziel'); punkteZeigen(); schweig(); radioZustand('suchen');
+        einziehen(() => { wortJetzt = ziehe(); if (stufe === 1) { geloest = null; wortSehen(); } else { leerBank(); radioZustand('bereit'); senderSuchen(); } });
+      }, 'Weiter üben'), knopf('r-zum-ort', [...(ortBild ? [ortBild.cloneNode(true)] : []), el('span', null, 'zum Ort')], () => { if (chip) chip.click(); }, 'zum Ort'));
       bank.append(ende);
     }
 
     function wortSehen() {
-      const w = wortJetzt; const z = zeichenVon(w[1]);
+      const w = wortJetzt; const z = zeichenVon(w[1]); gehoert = false; radioZustand('sehen');
       boegen.replaceChildren(); kacheln.replaceChildren(); werkzeug.hidden = true; pruefPlatz.hidden = false; ruhe(false);
       const streifen = el('div', 'r-streifen'); streifen.dataset.wort = w[1];
       z.forEach((c, i) => {
@@ -178,7 +219,7 @@ export function radioModul(_A) {
           l.dataset.i = String(i); streifen.append(l);
         }
       });
-      wortZeile.replaceChildren(streifen); blatt.hidden = false; passen();
+      wortZeile.replaceChildren(streifen); blatt.hidden = false; passen(); kommen();
       urteil = () => {
         const gesetzt = [...streifen.querySelectorAll('.r-luecke.geschnitten')].map(l => +( (l).dataset.i));
         ruhe(true);
@@ -186,12 +227,15 @@ export function radioModul(_A) {
         const richtig = gleich(gesetzt, schnitteVon(w[1]));
         boegenUnter(streifen, teile, richtig ? 'gold' : 'asche');
         if (richtig) {
-          streifen.classList.add('fertig'); nach(() => { wortZeile.replaceChildren(fertigWort(w)); boegen.replaceChildren(); passen(); }, 1100); nach(weiter, 2300);
+          streifen.classList.add('fertig'); nach(() => { wortZeile.replaceChildren(fertigWort(w)); boegen.replaceChildren(); passen(); funken(); vorsagen(w, true); }, 1100); nach(weiter, 2700);
         } else {
           amFehler();
-          nach(() => { boegen.replaceChildren(); streifen.querySelectorAll('.geschnitten').forEach(l => l.classList.remove('geschnitten')); ruhe(false); }, 1300);
+          nach(() => { boegen.replaceChildren(); streifen.querySelectorAll('.geschnitten').forEach(l => l.classList.remove('geschnitten')); ruhe(false); vorsagen(w); }, 1300);
         }
       };
+    }
+    function vorsagen(w, froh = false) {
+      if (tonFehlt) { if (froh) jubel(w); return; } bild.classList.add('an'); gehoert = true; if (box.dataset.phase === 'sehen') radioZustand('sehen'); schweig(); if (froh) jubel(w); else sag(w);
     }
     function boegenUnter(streifen, teile, art) {
       boegen.replaceChildren(); const r0 = boegen.getBoundingClientRect(), zs = streifen.querySelectorAll('.r-zeichen');
@@ -206,7 +250,9 @@ export function radioModul(_A) {
     function hoeren() {
       const phase = box.dataset.phase;
       if (phase === 'hoeren') { nochmalHoeren(); return; }
+      if (phase === 'sehen') { const w = wortJetzt; if (bild.classList.contains('an') || ruhig()) vorsagen(w); else { ton('radio_an'); bild.classList.add('an'); nach(() => { if (wortJetzt === w && box.dataset.phase === 'sehen') vorsagen(w); }, 320); } return; }
       if (phase === 'aus') { ton('radio_an'); bild.classList.add('an'); hoerModus(true); radioZustand('geht_an'); nach(() => { radioZustand('bereit'); senderSuchen(); }, ruhig() ? 0 : 320); return; }
+      if (phase === 'bereit' && geloest) { schweig(); radioZustand('suchen'); einziehen(() => { leerBank(); radioZustand('bereit'); senderSuchen(); }); return; }
       if (phase === 'bereit') senderSuchen();
     }
     function senderSuchen() {
@@ -219,11 +265,11 @@ export function radioModul(_A) {
       } else bild.setzeNadel(bis);
       nach(() => { if (sucht) { sucht(); sucht = null; } ton('radio_da'); nach(() => { wortHoeren(); }, 260); }, dauer);
     }
-    function nochmalHoeren() { if (box.dataset.phase === 'hoeren' && wortJetzt) { schweig(); sag(wortJetzt); } }
+    function nochmalHoeren() { if (geloest && box.dataset.phase === 'bereit') { schweig(); jubel(geloest); } else if ((box.dataset.phase === 'hoeren' || (box.dataset.phase === 'sehen' && gehoert)) && wortJetzt) { schweig(); sag(wortJetzt); } }
     let gelegt = [];
     function wortHoeren() {
       const w = wortJetzt; radioZustand('hoeren'); sag(w);
-      if (!ruhig()) { blatt.classList.remove('kommt'); void blatt.offsetWidth; blatt.classList.add('kommt'); }
+      kommen(); kacheln.classList.remove('ruht');
       wortZeile.replaceChildren(); kacheln.replaceChildren(); boegen.replaceChildren(); gelegt = [];
       werkzeug.hidden = false; pruefPlatz.hidden = false; ruhe(true); blatt.hidden = false;
       const reihe = el('div', 'r-bogenreihe'); boegen.append(reihe);
@@ -231,7 +277,7 @@ export function radioModul(_A) {
         ruhe(true); const n = w[1].split('-').length;
         if (gelegt.length === n) {
           werkzeug.hidden = true;
-          if (stufe === 2) { gelegt.forEach((g, i) => { g.classList.add('gold'); g.querySelector('.r-bogen-text').append(faerbe(form(w[1].split('-')[i]), w[1].split('-').slice(0, i).join(''))); }); passen(); ausDemRadio(gelegt.map(g => g.querySelector('.r-bogen-text'))); sag(w); nach(weiter, 2200); }
+          if (stufe === 2) { gelegt.forEach((g, i) => { g.classList.add('gold'); g.querySelector('.r-bogen-text').append(faerbe(form(w[1].split('-')[i]), w[1].split('-').slice(0, i).join(''))); }); passen(); ausDemRadio(gelegt.map(g => g.querySelector('.r-bogen-text'))); nach(() => { funken(); jubel(w); }, 640); nach(weiter, 2500); }
           else { gelegt.forEach(g => g.classList.add('fest')); schreiben(w); }
         } else {
           amFehler(); gelegt.forEach(g => g.classList.add('asche'));
@@ -263,7 +309,7 @@ export function radioModul(_A) {
         const platz = el('span', 'kachel-platz g' + Math.min(3, g.length)), c = el('span', 'kachel'); c.dataset.g = g; c.dataset.k = k; c.dataset.b = b;
         c.setAttribute('role', 'button'); c.setAttribute('aria-label', (k === 'G' ? 'groß ' : 'klein ') + g);
         c.append(faerbe(k === 'G' ? g[0].toUpperCase() + g.slice(1) : g)); platz.append(c); heim.set(c, platz); alle.push(c);
-        c.addEventListener('click', () => tippe(c)); return platz;
+        ziehbar(c, tippe, abgelegt); return platz;
       };
       const anfang = el('div', 'kachel-bereich anfang'), rest = el('div', 'kachel-bereich rest');
       anfang.append(...mische([[g0, 'G'], [g0, 'k'], [aehn, 'G'], [aehn, 'k']]).map(([g, k]) => kachel(g, k, 'anfang')));
@@ -278,12 +324,21 @@ export function radioModul(_A) {
         if (!frei) { c.classList.remove('ruettel'); void c.offsetWidth; c.classList.add('ruettel'); return; }
         frei.append(c); ton('kachel_tipp'); voll();
       }
+      function abgelegt(c, unter) {
+        const f = unter && unter.closest('.r-feld'), von = c.parentElement, vor = c.getBoundingClientRect(); c.style.transform = '';
+        if (box.dataset.phase !== 'hoeren' || c.classList.contains('fest')) return;
+        if (f && f !== von && felder.includes(f) && (f === felder[0]) === (c.dataset.b === 'anfang')) {
+          const alt = f.firstElementChild; if (alt) (imFeld(c) ? von : heim.get(alt)).append(alt); f.append(c); ton('kachel_tipp');
+        } else if (f !== von && imFeld(c)) { heim.get(c).append(c); ton('kachel_weg'); }
+        voll(); const jetzt = c.getBoundingClientRect();
+        if (!ruhig()) c.animate([{ translate: `${vor.left + vor.width / 2 - jetzt.left - jetzt.width / 2}px ${vor.top + vor.height / 2 - jetzt.top - jetzt.height / 2}px` }, { translate: '0 0' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.3,1)' });
+      }
       voll();
       urteil = () => {
         ruhe(true);
         const erste = felder[0].firstElementChild;
         const ok = erste && erste.dataset.g === g0 && erste.dataset.k === (nomen ? 'G' : 'k') && felder.slice(1).map(f => f.firstElementChild.dataset.g).join('') === brauch.join('');
-        if (ok) { alle.forEach(c => c.classList.add('fest')); felder.forEach(f => f.classList.add('gold')); gelegt.forEach(g => g.classList.add('gold')); sag(w); nach(weiter, 2400); }
+        if (ok) { alle.forEach(c => c.classList.add('fest')); felder.forEach(f => f.classList.add('gold')); gelegt.forEach(g => g.classList.add('gold')); kacheln.classList.add('ruht'); nach(() => { zusammenruecken(); funken(); jubel(w); }, 320); nach(weiter, 2500); }
         else { amFehler(); felder.forEach(f => f.classList.add('erloschen')); nach(() => { felder.forEach(f => { f.classList.remove('erloschen'); if (f.firstElementChild) heim.get(f.firstElementChild).append(f.firstElementChild); }); ton('kachel_weg'); voll(); ruhe(true); sag(w); }, 900); }
       };
     }
@@ -308,7 +363,6 @@ function melodie() {
   for (let i = 0; i < 7; i++) { const n = svgVon('0 0 24 30', i % 3 === 2 ? '<path d="M8 22V6l12-3v16" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="5.5" cy="22" r="4" fill="currentColor"/><circle cx="17.5" cy="19" r="4" fill="currentColor"/>' : '<path d="M12 22V4c3 2 7 3 8 8" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="8.5" cy="22" r="4.2" fill="currentColor"/>', 'r-note n' + i); m.append(n); }
   return m;
 }
-function sternBild() { const s = LB.stern(); s.classList.add('r-stern'); return s; }
 function stufenZeichen(n) {
   const auge = '<path d="M6 30Q32 6 58 30Q32 54 6 30Z" fill="#fffaf0" stroke="#2c1810" stroke-width="4"/><circle cx="32" cy="30" r="8" fill="#4f7598" stroke="#2c1810" stroke-width="3"/>';
   const ohr = '<path d="M20 44C14 34 12 18 26 10C40 2 54 14 50 28C47 38 38 38 38 48C38 56 28 58 24 52" fill="#f0d0b0" stroke="#2c1810" stroke-width="4"/><path d="M28 24C30 16 42 16 42 26C42 32 34 32 34 38" fill="none" stroke="#2c1810" stroke-width="3"/>';

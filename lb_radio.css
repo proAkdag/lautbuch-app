@@ -48,7 +48,7 @@ body.auf-radio { --r-boden: 24%; --r-kante: 76%; background: linear-gradient(rgb
 .radio-raum .r-tasten { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; justify-items: center; gap: clamp(10px, 2.6vw, 34px); width: 100%; }
 .radio-raum .r-werkzeug { justify-self: end; } .radio-raum .r-pruef { justify-self: start; display: grid; justify-items: start; }
 .radio-raum .r-tasten > [hidden] { display: block; visibility: hidden; }
-.radio-raum[data-stufe="1"] .r-tasten { display: flex; justify-content: center; } .radio-raum[data-stufe="1"] .r-pruef { justify-items: center; } .radio-raum[data-stufe="1"] :is(.knopf.r-hoeren, .r-werkzeug, .knopf.r-radio-k) { display: none; }
+.radio-raum.ohne-ton[data-stufe="1"] .r-tasten { display: flex; justify-content: center; } .radio-raum.ohne-ton[data-stufe="1"] .r-pruef { justify-items: center; } .radio-raum.ohne-ton[data-stufe="1"] :is(.knopf.r-hoeren, .r-werkzeug, .knopf.r-radio-k) { display: none; }
 .radio-raum.am-ziel .r-tasten { display: none; }
 .radio-raum .knopf.r-hoeren { --k: clamp(58px, min(18vw, calc(12.4 * var(--vh))), 104px); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; width: calc(var(--k) + 26px); min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; }
 .radio-raum .r-hoeren-bild { box-sizing: border-box; width: var(--k); height: var(--k); padding: 18%; border-radius: 50%; color: #fffaf0; background: #4f7598; border: 3px solid #2c1810; box-shadow: 0 5px 0 #2c1810; transition: translate .12s ease, box-shadow .12s ease; }
@@ -115,22 +115,15 @@ body.auf-radio { --r-boden: 24%; --r-kante: 76%; background: linear-gradient(rgb
 .radio-raum .tipp-feld.r-feld.erloschen.voll { border-color: var(--asche); background: var(--asche-grund); border-style: dashed; }
 .radio-raum .r-kacheln { display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 100%; }
 .radio-raum .r-kacheln:empty { display: none; }
-.radio-raum .kachel { cursor: pointer; }
+.radio-raum .kachel { cursor: grab; } .radio-raum .kachel.zieht, .radio-raum .tipp-feld.r-feld > .kachel.zieht { background: var(--karte); border-radius: 10px; box-shadow: 0 12px 28px rgb(42 37 32 / .18); }
 .radio-raum .kachel.ruettel { animation: r-ruettel .22s ease; }
 @keyframes r-ruettel { 33% { translate: -4px 0; } 66% { translate: 4px 0; } }
 
-.radio-raum .r-ende { grid-row: 2 / -1; align-self: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.radio-raum.am-ziel .r-platz { display: none; }
-.radio-raum .r-stern { animation: r-stern .9s cubic-bezier(.2, .8, .3, 1.3) both; } @keyframes r-stern { from { scale: .3; opacity: 0; rotate: -30deg; } }
-.radio-raum .r-stern { width: clamp(96px, 12vw, 132px); height: clamp(96px, 12vw, 132px); fill: var(--gold); stroke: #2c1810; stroke-width: 1; filter: drop-shadow(0 0 14px rgb(246 211 107 / .9)); }
-
 .radio-raum { position: relative; }
-.radio-raum .r-szene { position: absolute; left: 36%; right: 0; bottom: -10px; display: flex; align-items: flex-end; justify-content: center; gap: clamp(4px, 2vw, 28px); pointer-events: none; }
 .radio-raum .r-serie .serie-name { color: var(--tinte-70); }
-.radio-raum .r-hoerer { position: relative; width: clamp(150px, min(18vw, calc(25 * var(--vh))), 200px); aspect-ratio: 1; transform-origin: 50% 100%; animation: r-wiegt 2.4s ease-in-out infinite; }
-.radio-raum .r-hoerer.h1 { animation-delay: -.8s; width: clamp(120px, min(14.4vw, calc(20 * var(--vh))), 160px); } .radio-raum .r-hoerer.h2 { animation-delay: -1.6s; width: clamp(128px, min(15.3vw, calc(21.2 * var(--vh))), 170px); }
+.radio-raum .r-hoerer { position: relative; aspect-ratio: 1; transform-origin: 50% 100%; animation: r-wiegt 2.4s ease-in-out infinite; }
+.radio-raum .r-hoerer.h1 { animation-delay: -.8s; }
 @keyframes r-wiegt { 0%, 100% { rotate: -3deg; } 50% { rotate: 3deg; } }
-.radio-raum .r-ende { padding: 18px 32px; border-radius: 22px; background: radial-gradient(closest-side, rgb(255 236 190 / .9), rgb(255 236 190 / 0)); }
 .radio-raum .r-hinweis p { margin: 0 auto; max-width: 34em; padding: 10px 16px; border-radius: 14px; background: var(--karte); border: 2px dashed var(--rand); font-size: 17px; color: var(--tinte-70); text-align: center; }
 .radio-raum .r-vorlesen { position: fixed; left: 50%; top: calc(var(--oben-voll, 72px) + 12px); translate: -50% 0; z-index: 30; padding: 10px 22px; border-radius: 14px;
   background: var(--karte); border: 2px solid var(--tinte-30); box-shadow: 0 10px 30px rgb(42 37 32 / .18); font-size: 26px; }
@@ -139,18 +132,17 @@ body.auf-radio { --r-boden: 24%; --r-kante: 76%; background: linear-gradient(rgb
 
 @media (max-aspect-ratio: 1/1) {
   body.auf-radio { --r-radio-h: clamp(84px, calc(21 * var(--vh)), 260px); --r-kante: calc(var(--oben-voll) + 110px + var(--r-radio-h)); --r-boden: calc(100 * var(--vh) - var(--r-kante)); }
-  .radio-raum .r-szene { position: static; margin-top: 4px; }
+
   .radio-raum { --r-schrift: clamp(40px, min(19vw, calc(9 * var(--vh))), 120px); gap: 6px; grid-template-rows: auto minmax(0, 1fr); }
   .radio-raum .r-buehne { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 26px; }
-  .radio-raum .r-hoerer { width: clamp(96px, 22vw, 190px); } .radio-raum .r-hoerer.h1, .radio-raum .r-hoerer.h2 { width: clamp(80px, 18vw, 160px); }
+
   .radio-raum .r-tasten { gap: 6px; } .radio-raum .knopf.r-pruefen { min-width: 0; width: min(100%, 168px); padding-inline: 8px; } .radio-raum .r-pruef { width: 100%; }
   .radio-raum .r-melodie { top: 6%; height: 56%; }
 }
 @media (max-height: 700px) and (min-aspect-ratio: 1/1) {
   .radio-raum { --r-schrift: clamp(40px, calc(17 * var(--vh)), 130px); gap: 6px; }
   .radio-raum .knopf.r-stufe { min-height: 48px; }
-  .radio-raum .r-szene { bottom: -14px; }
-  .radio-raum .r-hoerer { width: 136px; } .radio-raum .r-hoerer.h1 { width: 110px; } .radio-raum .r-hoerer.h2 { width: 118px; }
+
 }
 @media (max-aspect-ratio: 1/1), (max-height: 500px) {
   .radio-raum .r-ecke { width: min(78vw, calc(var(--r-radio-h) * 1.7)); }
@@ -169,8 +161,7 @@ body.auf-radio { --r-boden: 24%; --r-kante: 76%; background: linear-gradient(rgb
   .radio-raum .r-buehne { display: contents; } .radio-raum .r-wahl { grid-area: 1 / 1; gap: 6px; } .radio-raum .knopf.r-stufe { min-width: 0; padding: 2px 6px; }
   .radio-raum .r-ecke { grid-area: 2 / 1; align-self: center; } .radio-raum .r-bank { grid-area: 1 / 2 / 3 / 3; } .radio-raum .r-hinweis { right: auto; width: clamp(186px, 27vw, 260px); }
   .radio-raum .r-serie { padding-top: 0; border-top: 0; }
-  .radio-raum .r-ende { align-self: start; padding: 2px 24px; gap: 4px; } .radio-raum .r-stern { width: 72px; height: 72px; } .radio-raum .r-szene { left: 30%; bottom: 0; }
-  .radio-raum .r-hoerer { width: 100px; } .radio-raum .r-hoerer.h1 { width: 80px; } .radio-raum .r-hoerer.h2 { width: 86px; }
+
 }
 
 @media (max-aspect-ratio: 1/1) and (max-height: 760px) {
@@ -186,7 +177,7 @@ body.auf-radio { --r-boden: 24%; --r-kante: 76%; background: linear-gradient(rgb
 @media (prefers-reduced-motion: reduce) {
   .radio-raum .knopf.r-hoeren.jetzt .r-hoeren-bild { animation: none; box-shadow: 0 5px 0 #2c1810, 0 0 0 7px rgb(79 117 152 / .4); }
   .radio-raum .r-bogen-gezeichnet path { transition: none; }
-  .radio-raum .r-blatt.kommt, .radio-raum .r-stern, .radio-raum .radio-bild .r-glut { animation: none; }
+  .radio-raum .r-blatt.kommt, .radio-raum .radio-bild .r-glut { animation: none; }
   .radio-raum .r-note { animation: none; opacity: 1; bottom: 30%; }
   .radio-raum .r-hoerer, .radio-raum .knopf.r-luecke { animation: none; transition: none; }
 }
@@ -194,9 +185,29 @@ body.auf-radio { --r-boden: 24%; --r-kante: 76%; background: linear-gradient(rgb
 .radio-raum .r-stimmen { position: absolute; z-index: 3; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); display: flex; gap: 8px; }
 .radio-raum .knopf.r-stimme { min-width: 72px; min-height: 48px; padding: 2px 12px; border-radius: 16px; font-size: 20px; font-weight: 700; color: var(--tinte-60); }
 .radio-raum .knopf.r-stimme.hier { color: var(--tinte); border-color: var(--tinte-60); box-shadow: 0 0 0 4px var(--tinte-licht); }
-.radio-raum:is([data-stufe="1"], :has(.r-hinweis p)) .r-stimmen { visibility: hidden; }
+.radio-raum.ohne-ton .r-stimmen { visibility: hidden; }
 @media (max-aspect-ratio: 1/1), (max-height: 500px) {
   .radio-raum .r-stueck.vase { display: none; }
   .radio-raum .r-stimmen { left: auto; right: 0; bottom: 4px; transform: none; flex-direction: column; } .radio-raum .knopf.r-stimme { min-width: 58px; min-height: 44px; padding: 2px 8px; font-size: 18px; }
 }
 @media (max-height: 500px) and (min-aspect-ratio: 1/1) { .radio-raum .r-ecke { width: 100%; } .radio-raum .r-oben { padding-right: 62px; } .radio-raum .r-stueck.deckchen { width: 54%; margin-right: 62px; } .radio-raum .r-stimmen { right: 2px; } }
+
+.radio-raum .r-platz { position: relative; } .radio-raum .r-radio { transform-origin: 50% 100%; }
+.radio-raum .r-funke { position: absolute; width: 9px; height: 9px; margin: -4px; border-radius: 50%; background: radial-gradient(circle, #fff3c4, #f0b93a 60%, var(--gold)); box-shadow: 0 0 8px rgb(246 211 107 / .9); pointer-events: none; z-index: 5; }
+.radio-raum .r-funke.gross { width: 14px; height: 14px; margin: -7px; border-radius: 3px; rotate: 45deg; }
+.radio-raum .r-licht { position: fixed; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle, #fff8dc, #f6d36b 55%, var(--gold)); box-shadow: 0 0 18px 6px rgb(246 211 107 / .75); pointer-events: none; z-index: 9; }
+.radio-raum .r-melodie.kurz .r-note { animation-iteration-count: 1; animation-duration: 2s; animation-delay: calc(var(--i, 0) * .12s); } .radio-raum .r-melodie.kurz .r-note:nth-child(n + 5) { display: none; } .radio-raum .r-melodie.kurz .r-note:nth-child(2) { --i: 1; } .radio-raum .r-melodie.kurz .r-note:nth-child(3) { --i: 2; } .radio-raum .r-melodie.kurz .r-note:nth-child(4) { --i: 3; }
+.radio-raum .r-kacheln { transition: opacity .35s; } .radio-raum .r-kacheln.ruht { opacity: 0; pointer-events: none; }
+.radio-raum .r-blatt.geloest { animation: none; cursor: pointer; box-shadow: 0 0 0 3px rgb(200 134 10 / .35), 0 0 26px rgb(246 211 107 / .6), 0 6px 14px rgb(42 37 32 / .14); }
+.radio-raum .r-blatt.geloest .r-leer { animation: r-schaukel 2.8s ease-in-out infinite; transform-origin: 50% 100%; } .radio-raum .r-blatt.geloest .r-leer:nth-child(even) { animation-delay: -1.4s; }
+@keyframes r-schaukel { 0%, 100% { rotate: -1.1deg; translate: 0 0; } 50% { rotate: 1.1deg; translate: 0 -4px; } }
+@media (prefers-reduced-motion: reduce) { .radio-raum .r-blatt.geloest .r-leer, .radio-raum .r-melodie.kurz .r-note { animation: none; } }
+
+.radio-raum .kachel > * { top: -.09em; }
+
+.radio-raum .r-blatt { transition: background-color .7s ease, box-shadow .7s ease; } .radio-raum.golden .r-blatt, .radio-raum.golden .r-blatt.geloest { background-color: var(--gold-grund); box-shadow: 0 0 0 2.5px var(--gold), 0 6px 14px rgb(42 37 32 / .16); } .radio-raum.golden.am-ziel .r-blatt { box-shadow: 0 0 0 3px var(--gold), 0 0 34px 6px rgb(246 211 107 / .75); }
+.radio-raum .r-ende { position: relative; grid-row: 3; width: 100%; min-height: clamp(96px, calc(17 * var(--vh)), 150px); display: flex; align-items: center; justify-content: center; gap: 12px; }
+.radio-raum .r-ende .knopf { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 6px 20px; border-radius: 16px; font-size: 19px; white-space: nowrap; } .radio-raum .r-zum-ort :is(svg, img) { width: 30px; height: 30px; }
+.radio-raum .r-szene { position: absolute; inset: auto 0 0; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; } .radio-raum .r-hoerer { width: clamp(104px, 12vw, 132px); }
+@media (max-aspect-ratio: 1/1) and (max-width: 600px) { .radio-raum.am-ziel .r-platz { place-items: start center; } .radio-raum .r-ende { min-height: 60px; } .radio-raum .r-ende .knopf { padding: 6px 14px; font-size: 17px; } .radio-raum .r-szene { inset: auto 0 calc(100% + 2px); justify-content: center; gap: 24px; } .radio-raum .r-hoerer { width: clamp(60px, calc(11.5 * var(--vh)), 112px); } }
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) { .radio-raum .r-szene { display: none; } .radio-raum .r-ende { min-height: 60px; } }

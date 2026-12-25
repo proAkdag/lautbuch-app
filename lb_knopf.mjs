@@ -27,3 +27,23 @@ export const langDruck = (ziel, fn) => {
   ziel.addEventListener('contextmenu', (e) => { e.preventDefault(); weg(); if (!gefeuert) fn(); gefeuert = false; });
   ziel.addEventListener('click', (e) => { if (gefeuert) { e.stopImmediatePropagation(); gefeuert = false; } }, true);
 };
+export const ziehbar = (c, tippen, abgelegt) => {
+  let start = null, bewegt = false;
+  c.addEventListener('pointerdown', (e) => { if (c.classList.contains('fest')) return; start = { x: e.clientX, y: e.clientY }; bewegt = false; try { c.setPointerCapture(e.pointerId); } catch {} });
+  c.addEventListener('pointermove', (e) => {
+    if (!start) return;
+    const dx = e.clientX - start.x, dy = e.clientY - start.y;
+    if (!bewegt && Math.hypot(dx, dy) < 8) return;
+    bewegt = true; c.classList.add('zieht'); c.style.transform = `translate(${dx}px, ${dy}px)`;
+  });
+  c.addEventListener('pointerup', (e) => {
+    if (!start) return;
+    start = null; c.classList.remove('zieht');
+    if (!bewegt) { c.style.transform = ''; tippen(c); return; }
+    c.style.visibility = 'hidden';
+    const unter = document.elementFromPoint(e.clientX, e.clientY);
+    c.style.visibility = '';
+    abgelegt(c, unter);
+  });
+  c.addEventListener('pointercancel', () => { start = null; c.classList.remove('zieht'); c.style.transform = ''; });
+};
