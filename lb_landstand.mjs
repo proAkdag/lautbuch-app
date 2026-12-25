@@ -2,6 +2,7 @@ import { land } from './lb_land.mjs';
 import { blattVon } from './lb_falz.mjs';
 import { schreib, licht } from './lb_speicher.mjs';
 import { klang } from './lb_klang.mjs';
+import { radioDa, radioLicht } from './lb_radio.mjs';
 
 export function weltDaten(a, stand, { neuAm = null, ausgezogen = [], gabe = false } = {}) {
   const { WEG, ortVon, perlenVon, bildPool, figurStand, figurVon, figurWahlen, figurBewohner, mbHat, mbId, wiederholenPool, zimmerDa } = a;
@@ -13,6 +14,7 @@ export function weltDaten(a, stand, { neuAm = null, ausgezogen = [], gabe = fals
     if (st === 'meister' && o.ids.includes('boss')) {
       if (o.t.schatz) q.truhe = L.schatz ? 'gold' : 'offen';
       if (bildPool(o.t).length) q.staffelei = L.bilder ? 'gold' : L.bilderOffen ? 'besucht' : 'offen';
+      if (radioDa(o.t)) q.radio = { jetzt: 'offen', gold: 'gold' }[radioLicht(o.t)] || 'besucht';
       if (window.LB_BUECHER) q.buecher = window.LB_BUECHER.amOrt(o.t.id).map((id) => ({ id, zustand: 'offen' }));
       for (const b of o.t.bewohner || []) if (b.s !== selbst) bewohner.push({ s: b.s, ort: w.id, drinnen: imHaus.has(b.s), von: ausgezogen.includes(b.s) ? 'haus' : w.id === neuAm ? 'ort' : undefined });
     }
@@ -45,7 +47,7 @@ export function weltModul(a) {
   const tipp = (ort, was) => { blattVon.tipp = { ort, e: document.querySelector(was) }; };
   const rufe = {
     ort: (id) => { const o = teil(id); if (!o) return; tipp(id, `.ld-ort[data-ort="${id}"]`); a.titel(o.t, { ort: id }); },
-    truhe: (id) => { tipp(id, `.ld-truhe-ding[data-am="${id}"]`); a.schatz(teil(id).t); }, staffelei: (id) => { tipp(id, `.ld-staffelei-ding[data-am="${id}"]`); a.bilderRaum(teil(id).t); },
+    truhe: (id) => { tipp(id, `.ld-truhe-ding[data-am="${id}"]`); a.schatz(teil(id).t); }, staffelei: (id) => { tipp(id, `.ld-staffelei-ding[data-am="${id}"]`); a.bilderRaum(teil(id).t); }, radio: (id) => { tipp(id, `.ld-radio-ding[data-am="${id}"]`); a.radio(teil(id).t); },
     buch: (_, id) => { window.LB_BUECHER.aufheben(id); a.buchAuf(id, () => karte && karte.neu(frisch())); },
     kiesel: (id) => { const o = teil(id), lv = o.lv.find((l) => ((licht[o.t.id].stolper || {})[l.id] || []).length); if (lv) { tipp(id, `.ld-kiesel-ding[data-am="${id}"]`); a.level(o.t, lv, 'ueben', 'stolper'); } },
     feuer: () => a.wiederholen(), haus: () => a.zimmer(),

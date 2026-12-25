@@ -14,7 +14,7 @@ const festes = () => { if (fest) return fest;
   for (const i of [1, 3, 9, 11, 13, 16]) { const a = PLATZ[i], b = PLATZ[i + 1]; frei.push([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 44, i]); }
   return fest = { pfad, baeume: frei.sort((a, b) => a[1] - b[1]) }; };
 
-export const stelle = (i) => ({ truhe: [86, 22], staffelei: [-86, 22], kiesel: [0, 64], kieselHier: i === 10 ? [122, 88] : [66, 82], buch: [[62, 80], [116, 78]], feuer: i === 10 ? [58, 96] : [-56, 92],
+export const stelle = (i) => ({ truhe: [86, 22], staffelei: [-86, 22], radio: [-102, -54], kiesel: [0, 64], kieselHier: i === 10 ? [122, 88] : [66, 82], buch: [[62, 80], [116, 78]], feuer: i === 10 ? [58, 96] : [-56, 92],
   feuerGold: [46, 122], haus: HAUS, wohnt: i === 8 ? [[128, -50], [112, 70]] : [[-44, 116], [42, 118], [i === 17 ? 106 : 124, i === 17 ? -72 : -62]] });
 export const masstab = (breit, hoch) => breit < hoch * .95 ? (breit > 600 ? 1 : .8) : hoch < 460 ? .74 : Math.max(.95, Math.min(1.25, hoch / 738));
 export const blick = (i) => { const a = PLATZ[i], b = PLATZ[Math.min(N - 1, i + 1)]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 40]; };

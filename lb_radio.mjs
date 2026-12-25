@@ -1,17 +1,16 @@
 import LB from './lb_schrift.mjs';
-import LAUTBUCH_FOLGE from './lb_folge.mjs';
+import LAUTBUCH_FOLGE, { serienZiel } from './lb_folge.mjs';
 import { ruhig } from './lb_bewegung.mjs';
 import { knopf, langDruck } from './lb_knopf.mjs';
 import { lies, schreib, einst } from './lb_speicher.mjs';
 import { ton, schleife, sprich, schweig, hoerModus, worteLaden, vorladen, stimmPegel } from './lb_ton.mjs';
 
 import WOERTER from './lb_radio_daten.mjs';
-import { radioGross, radioDing, STELLEN, BILD } from './lb_radio_bild.mjs';
+import { radioGross, radioDing } from './lb_radio_bild.mjs';
 import { figur } from './lb_fig.mjs';
 const { el, faerbe, mische } = LB;
 
 export const RADIO_KEY = 'lautbuch.radio.v1';
-export const ZIEL = 3;
 const stand = () => lies(RADIO_KEY, {}) || {};
 const merke = (ort, f) => { const s = stand(); s[ort] = Object.assign(s[ort] || {}, f); schreib(RADIO_KEY, s); };
 export const radioDa = (teil) => !!(teil && WOERTER[teil.id]);
@@ -42,7 +41,7 @@ export function radioModul(_A) {
     merke(teil.id, { besucht: true });
     document.body.classList.add('ohne-unten', 'auf-radio');
     oben.append(ortChip(ortZu(teil, 'boss'), null));
-    const ort = teil.id, liste = WOERTER[ort];
+    const ort = teil.id, liste = WOERTER[ort], ZIEL = serienZiel(ort);
     worteLaden(ort);
     vorladen('radio_an', 'radio_sucht', 'radio_da', 'radio_aus', 'bogen_setzt', 'kachel_tipp', 'kachel_weg');
 
@@ -78,27 +77,28 @@ export function radioModul(_A) {
       if (ruhig()) return; const q = bild.getBoundingClientRect(), qx = q.left + q.width / 2, qy = q.top + q.height * .38;
       teile.forEach((e, i) => { const r = e.getBoundingClientRect(); e.animate([{ translate: `${qx - r.left - r.width / 2}px ${qy - r.top - r.height / 2}px`, scale: .25, opacity: 0 }, { opacity: 1, offset: .3 }, { translate: '0 0', scale: 1, opacity: 1 }], { duration: 620, delay: i * 120, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' }); });
     }
-    const ueber = (cls, wo, fn, label) => { const k = knopf('r-treffer ' + cls, [], fn, label); k.style.left = ((wo[0] - BILD.x) / BILD.w * 100).toFixed(1) + '%'; k.style.top = ((wo[1] - BILD.y) / BILD.h * 100).toFixed(1) + '%'; radioBox.append(k); return k; };
-    const anK = ueber('r-an-k', STELLEN.an, () => anschalten(), 'Radio an');
-    const senderK = ueber('r-sender-k', STELLEN.sender, () => senderSuchen(), 'Sender suchen');
-    const stoffK = ueber('r-stoff-k', STELLEN.stoff, () => nochmalHoeren(), 'noch einmal hören');
-    langDruck(stoffK, () => { if (tonFehlt) vorlesen(); else nochmalHoeren(); });
+    const hoerText = el('span', 'r-hoeren-text', 'hören');
+    const hoerenK = knopf('r-hoeren', [svgVon('0 0 64 64', LAUTSPRECHER, 'r-hoeren-bild'), hoerText], () => hoeren(), 'hören');
+    const radioK = knopf('r-radio-k', [], () => hoeren()); radioK.tabIndex = -1; radioK.setAttribute('aria-hidden', 'true'); radioBox.append(radioK);
+    [hoerenK, radioK].forEach(k => langDruck(k, () => { if (tonFehlt) vorlesen(); else hoeren(); }));
 
     const bank = el('div', 'r-bank'), wortZeile = el('div', 'r-wort'), boegen = el('div', 'r-boegen'), werkzeug = el('div', 'r-werkzeug'),
       kacheln = el('div', 'r-kacheln'), pruefPlatz = el('div', 'r-pruef'), serie = el('div', 'serie-kopf r-serie'), hinweis = el('div', 'r-hinweis');
     serie.append(el('span', 'serie-name', 'Serie')); const punktEl = Array.from({ length: ZIEL }, () => serie.appendChild(el('i', 'serie-punkt')));
     const blatt = el('div', 'r-blatt'); blatt.append(wortZeile, boegen, kacheln);
-    bank.append(blatt, werkzeug, pruefPlatz, serie);
+    const platz = el('div', 'r-platz'), tasten = el('div', 'r-tasten'); platz.append(blatt); tasten.append(werkzeug, hoerenK, pruefPlatz);
+    bank.append(serie, platz, tasten);
     const buehne = el('div', 'r-buehne'); buehne.append(ecke, bank);
     const breite = (e) => { if (!e) return 0; const cs = getComputedStyle(e), g = parseFloat(cs.columnGap) || 0; let s = 0; for (const c of e.children) s += c.getBoundingClientRect().width; return s + g * Math.max(0, e.children.length - 1) + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight); };
     const passen = () => {
       if (!blatt.isConnected || blatt.hidden) return; blatt.style.removeProperty('--r-skala');
       const cs = getComputedStyle(blatt), rand = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 4;
       const w = Math.max(breite(wortZeile.firstElementChild), breite(boegen.querySelector('.r-bogenreihe'))) + rand, frei = bank.clientWidth - 8;
-      if (w > frei && frei > 0) blatt.style.setProperty('--r-skala', (frei / w * .97).toFixed(3));
+      let skala = w > frei && frei > 0 ? frei / w * .97 : 1; if (skala < 1) blatt.style.setProperty('--r-skala', skala.toFixed(3));
+      while (blatt.offsetHeight > platz.clientHeight && platz.clientHeight > 0 && skala > .4) { skala -= .04; blatt.style.setProperty('--r-skala', skala.toFixed(3)); }
     };
     const passenBald = () => requestAnimationFrame(passen);
-    if (window.ResizeObserver) { const ro = new ResizeObserver(passenBald); ro.observe(bank); _A.abbau.push(() => ro.disconnect()); }
+    if (window.ResizeObserver) { const ro = new ResizeObserver(passenBald); ro.observe(bank); ro.observe(platz); _A.abbau.push(() => ro.disconnect()); }
     box.append(wahl, buehne, hinweis);
     main.append(box);
 
@@ -112,13 +112,13 @@ export function radioModul(_A) {
     const licht = (k, an) => k.classList.toggle('jetzt', !!an);
     const radioZustand = (phase) => {
       box.dataset.phase = phase;
-      licht(anK, phase === 'aus'); licht(senderK, phase === 'bereit'); licht(stoffK, false);
-      stoffK.classList.toggle('kann', phase === 'hoeren');
+      licht(hoerenK, phase === 'aus' || phase === 'bereit');
+      hoerText.textContent = phase === 'hoeren' ? 'noch einmal' : 'hören'; hoerenK.setAttribute('aria-label', phase === 'hoeren' ? 'noch einmal hören' : 'hören');
     };
     function ohneTon(an) {
       hinweis.replaceChildren();
       if (!an || stufe === 1) return;
-      hinweis.append(el('p', null, 'Hier fehlt der Ton. Die Begleitung drückt lange auf den Lautsprecher und liest das Wort vor.'));
+      hinweis.append(el('p', null, 'Hier fehlt der Ton. Die Begleitung drückt lange auf „hören“ und liest das Wort vor.'));
     }
     function vorlesen() {
       if (!wortJetzt || stufe === 1 || !tonFehlt) return;
@@ -136,7 +136,7 @@ export function radioModul(_A) {
     function amFehler() { fehlerHier = true; if (!gesichert && punkte) { punkte = 0; serieMerken(); punkteZeigen(); } }
     function beginne(n) {
       stufe = n; uhren.forEach(clearTimeout); uhren.clear(); if (sucht) { sucht(); sucht = null; } schweig();
-      box.dataset.stufe = String(n); stufenKnoepfe.forEach(k => { k.classList.toggle('hier', +k.dataset.stufe === n); k.classList.toggle('gold', !!(stand()[ort] || {})['s' + k.dataset.stufe]); });
+      box.dataset.stufe = String(n); box.classList.remove('am-ziel'); stufenKnoepfe.forEach(k => { k.classList.toggle('hier', +k.dataset.stufe === n); k.classList.toggle('gold', !!(stand()[ort] || {})['s' + k.dataset.stufe]); });
       gesichert = false; punkte = Math.min(ZIEL - 1, (stand()[ort] || {})['p' + n] | 0); punkteZeigen(); box.querySelectorAll('.r-ende').forEach(x => x.remove());
       hoerModus(n > 1); bild.classList.remove('an');
       tonFehlt = n > 1 && !tonGeht(); ohneTon(tonFehlt);
@@ -153,11 +153,11 @@ export function radioModul(_A) {
     function gold() {
       punkte = 0; merke(ort, { ['s' + stufe]: true, ['p' + stufe]: 0 }); gesichert = true; punkteZeigen(true);
       stufenKnoepfe[stufe - 1].classList.add('gold');
-      leerBank(); radioZustand(stufe === 1 ? 'stumm' : 'gold');
+      leerBank(); box.classList.add('am-ziel'); radioZustand(stufe === 1 ? 'stumm' : 'gold');
       ton('stern'); bild.classList.add('an', 'singt'); const lied = melodie(); radioBox.append(lied);
       const szene = el('div', 'r-szene'), leute = [((lies('lautbuch.figur.v1', {}) || {}).wer), ...(teil.bewohner || []).map(b => b.s)].filter(Boolean).slice(0, 3).map((s, i) => { const pl = el('div', 'r-hoerer h' + i); szene.append(pl); return figur(pl, s, { fein: false, saat: i + 1 }); }).filter(Boolean);
       const szeneWeg = () => { leute.forEach(f => f.zu()); szene.remove(); }; _A.abbau.push(szeneWeg);
-      const ende = el('div', 'r-ende'); ende.append(sternBild(), knopf('r-weiter', 'Weiter üben', () => { szeneWeg(); ende.remove(); lied.remove(); bild.classList.remove('singt'); if (stufe === 1) bild.classList.remove('an'); punkteZeigen(); wortJetzt = ziehe(); if (stufe === 1) wortSehen(); else radioZustand('bereit'); }, 'Weiter üben'));
+      const ende = el('div', 'r-ende'); ende.append(sternBild(), knopf('r-weiter', 'Weiter üben', () => { box.classList.remove('am-ziel'); szeneWeg(); ende.remove(); lied.remove(); bild.classList.remove('singt'); if (stufe === 1) bild.classList.remove('an'); punkteZeigen(); wortJetzt = ziehe(); if (stufe === 1) wortSehen(); else { radioZustand('bereit'); senderSuchen(); } }, 'Weiter üben'));
       ende.append(szene);
       bank.append(ende);
     }
@@ -199,15 +199,16 @@ export function radioModul(_A) {
     }
     const fertigWort = (w) => { const b = el('div', 'r-fertig'); b.append(LB.wort(form(w[1]))); return b; };
 
-    function anschalten() {
-      if (box.dataset.phase !== 'aus') return;
-      ton('radio_an'); bild.classList.add('an'); hoerModus(true);
-      nach(() => radioZustand('bereit'), ruhig() ? 0 : 500);
+    function hoeren() {
+      const phase = box.dataset.phase;
+      if (phase === 'hoeren') { nochmalHoeren(); return; }
+      if (phase === 'aus') { ton('radio_an'); bild.classList.add('an'); hoerModus(true); radioZustand('geht_an'); nach(() => { radioZustand('bereit'); senderSuchen(); }, ruhig() ? 0 : 320); return; }
+      if (phase === 'bereit') senderSuchen();
     }
     function senderSuchen() {
       if (box.dataset.phase !== 'bereit') return;
       radioZustand('suchen'); box.querySelectorAll('.r-ende').forEach(x => x.remove());
-      const von = bild.nadel(), bis = (0.15 + Math.random() * 0.7 + von) % 1, dauer = ruhig() ? 0 : 1300;
+      const von = bild.nadel(), bis = (0.15 + Math.random() * 0.7 + von) % 1, dauer = ruhig() ? 0 : 900;
       if (dauer) {
         sucht = schleife('radio_sucht', { laut: .7 });
         const t0 = performance.now(); const takt = (t) => { if (weg) return; const u = Math.min(1, (t - t0) / dauer), e = u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2; bild.setzeNadel(von + (bis - von) * e + Math.sin(u * 18) * .015 * (1 - u)); if (u < 1) requestAnimationFrame(takt); }; requestAnimationFrame(takt);
@@ -293,6 +294,7 @@ export function radioModul(_A) {
 
 const NS = 'http://www.w3.org/2000/svg';
 const svgVon = (vb, inner, cls) => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', vb); s.setAttribute('aria-hidden', 'true'); if (cls) s.setAttribute('class', cls); s.innerHTML = inner; return s; };
+const LAUTSPRECHER = '<path d="M8 25h11l15-12v38L19 39H8z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M42 23q7 9 0 18M50 16q13 16 0 32" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>';
 const BOGEN = '<path d="M4 6Q50 46 96 6" fill="none" stroke-width="7" stroke-linecap="round" pathLength="100"/>';
 function bogenSvg(cls) { const s = svgVon('0 0 100 34', BOGEN, cls); s.setAttribute('preserveAspectRatio', 'none'); return s; }
 function stueck(name) { const i = document.createElement('img'); i.src = 'start/radio-' + name + '.svg'; i.alt = ''; i.className = 'r-stueck ' + name; i.draggable = false; return i; }

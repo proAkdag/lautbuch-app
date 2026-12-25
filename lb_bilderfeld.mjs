@@ -1,3 +1,4 @@
+import { serienZiel } from './lb_folge.mjs';
 import LB from './lb_schrift.mjs';
 import './lb_symbole.mjs';
 import './lb_bilder.mjs';
@@ -36,7 +37,7 @@ export function bilderFeldModul(_A) {
     const auswahl = el('div', 'auswahl-platz');
     const buehne = el('div', 'tafel-rahmen mit-bildern');
     raum.append(auswahl, buehne);
-    const ZIEL = 3;
+    const ZIEL = serienZiel(teil.id);
     const pool = opt.pool || bildPool(teil), zieh = ziehung(pool);
     const daten = { bilder: pool, ablenkerWoerter: opt.ablenker || ablenkerWoerter(teil) };
     const tippOk = opt.galerie ? !!opt.tippen : tippenFrei(teil);

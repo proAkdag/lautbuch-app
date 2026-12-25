@@ -45,4 +45,6 @@
     v: ['f', 'w'], y: ['j', 'v'], c: ['e', 'k'], sp: ['st', 'sch'], st: ['sp', 'sch'], qu: ['k', 'p'], ng: ['n', 'g'], x: ['k', 'z'], 'ß': ['s', 'z']
   };
   const folge = { FOLGE, GRAPHEME, TASTEN, AEHNLICH, zerlege, stelle };
+export const serienZiel = (teil) => { const i = (t) => FOLGE_REIHE.indexOf(t); return i(teil) > i('ei') ? 5 : i(teil) > i('e') ? 4 : 3; };
+const FOLGE_REIHE = folge.FOLGE.map((f) => f.teil);
 export default folge;

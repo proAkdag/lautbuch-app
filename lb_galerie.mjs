@@ -1,3 +1,4 @@
+import { radioDa, radioLicht } from './lb_radio.mjs';
 import LB from './lb_schrift.mjs';
 import './lb_symbole.mjs';
 import './lb_bilder.mjs';
@@ -21,6 +22,7 @@ export function galerieModul(_A) {
   const ruhe = (...x) => _A.ruhe(...x);
   const wiederholen = (...x) => _A.wiederholen(...x);
   const schatz = (...x) => _A.schatz(...x);
+  const radio = (...x) => _A.radio(...x);
   const sammlung = (...x) => _A.sammlung(...x);
   const GALERIE_KEY = 'lautbuch.galerie.v1';
   const sammle = (woerter) => {
@@ -240,6 +242,7 @@ export function galerieModul(_A) {
   const buchAuf = (id, zu, von) => window.LB_BUECHER && window.LB_BUECHER.oeffne(id, { zu, von });
   const zimmerApi = () => ({ licht, TEILE, WEG, wegStand, bewohner: bewohnerJetzt(), lies, schreib, ruhig,
     weg: () => weg(), galerieOrte, istGesammelt, schatz: (t) => schatz(t),
+    radio: { orte: () => LAUTBUCH_FOLGE.FOLGE.map(f => TEILE[f.teil]).filter(t => t && radioDa(t) && licht[t.id].boss).map(t => ({ t, w: (ortZu(t, 'boss') || {}).w, licht: radioLicht(t) })), oeffne: (t) => radio(t) },
     laute: () => sammlung(), galerie: () => galerie(),
     figur: { wer: () => figurStand().wer, bild: (s) => { const f = figurVon(s); return f ? figurBild(f) : null; },
       wahl: () => figurWahlen().map(f => ({ s: f.s, name: f.name, bild: figurBild(f) })),
@@ -343,7 +346,7 @@ export function galerieModul(_A) {
   let weltNeu = null;
   const welt = () => weltNeu ||= weltModul({ WEG, ortVon, perlenVon, bildPool, wegStand, FIGUR_KEY, figurStand, figurVon, figurWahlen, figurBewohner, mbHat, mbId, wiederholenPool, ruhig, nachRegal, buchAuf, zimmerApi,
     zimmerDa: zimmerDa && !!window.LB_ZIMMER, imZimmerNeu: () => !!(window.LB_ZIMMER.neu && window.LB_ZIMMER.neu(zimmerApi())), beimGehen: _A.beimGehen,
-    titel, level, schatz, bilderRaum, wiederholen, zimmer: () => zimmer(), finale: () => finale(null), lesezeichenWeiter });
+    titel, level, schatz, bilderRaum, radio, wiederholen, zimmer: () => zimmer(), finale: () => finale(null), lesezeichenWeiter });
   const weltHeim = () => { const k = weltNeu && weltNeu.karte(); if (!k || !document.body.classList.contains('auf-weg')) return false; k.heim(); return true; };
   const weltVerdeckt = () => { if (weltNeu) weltNeu.verdeckt(); };
   function lesezeichenWeiter(w) {
