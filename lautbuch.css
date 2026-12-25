@@ -1159,6 +1159,8 @@
   .kachel-platz.leer { outline-color: rgb(42 37 32 / .14); }
 
   .abtippen .kachel, .abtippen .tipp-feld { line-height: 1; }
+
+  .abtippen .kachel > * { top: -.09em; }
   .abtippen .kachel-platz > .kachel { font-size: min(clamp(24px, 3.4vw, 34px), calc(var(--kachel) * .66)); }
   .tipp-feld, .tipp-feld.anfang { width: var(--kachel); height: var(--kachel); min-width: 0; padding: 0; align-self: auto; font-size: clamp(24px, 3.4vw, 34px); border-radius: 12px; }
   .tipp-felder { gap: clamp(6px, 1vw, 10px); align-items: center; }

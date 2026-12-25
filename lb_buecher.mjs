@@ -3,6 +3,7 @@ import LB_BILDDATEN from './lb_bilder_daten.mjs';
 import LB_AUSGABE from './lb_ausgabe.mjs';
 import folge from './lb_folge.mjs';
 import { blaettere, schlageAuf, klappeZu } from './lb_buch_gang.mjs';
+import { RAND, zeichnung, kante } from './lb_buch_rand.mjs';
 
 const LB_BUECHER = (() => {
   'use strict';
@@ -113,7 +114,6 @@ const LB_BUECHER = (() => {
   const klein = (id) => /^b0/.test(id);
   const zierVon = (b) => 'zier-' + (klein(b.id) ? 'klein' : ['b1', 'b2', 'b3'].includes(b.id) ? b.id : 'reise') + ' bz-' + b.id;
   const rahmen = (s) => { for (const w of ['links', 'rechts']) { const r = el('div', 'buch-rahmen ' + w); r.setAttribute('aria-hidden', 'true'); s.append(r); } return s; };
-  const kleinBand = () => { const z = el('div', 'buch-zierband bz-band'); z.setAttribute('aria-hidden', 'true'); return z; };
   const mitE = (b) => folge.FOLGE.findIndex(f => f.teil === b.nach) >= folge.FOLGE.findIndex(f => f.teil === 'e');
   const endSeite = (b, form, fertig) => {
     const s = el('div', 'buch-seite buch-ende ' + zierVon(b)), t = el('div', 'buch-text'), kranz = el('div', 'buch-kranz'), bf = el('div', 'buch-bildfeld');
@@ -121,10 +121,21 @@ const LB_BUECHER = (() => {
     const k = knopf('buch-weglegen', null, fertig, 'Buch zumachen und weglegen'), d = el('span', 'buch-klein'); d.append(umschlag(b, 'buch-klein-bild')); k.append(d, el('span', 'buch-weglegen-wort', 'zumachen'));
     t.append(kranz); bf.append(k); s.append(bf, t); return rahmen(s);
   };
+  const papierVon = (b) => getComputedStyle(blattProbe(b)).getPropertyValue('--papier').trim() || '#fffdf7';
+  const blattProbe = (b) => { const e = el('i', 'bz-' + b.id); document.body.append(e); queueMicrotask(() => e.remove()); return e; };
+  const bildKomp = (b, i, r, art, papier) => {
+    const f = el('div', 'bk-bild'); f.append(seitenBild(b.seiten[i], 'bk-foto', art)); if (r.blick) f.classList.add('blick-' + r.blick); if (!r.alt && !r.papier) f.append(kante(papier, art === 'linie' ? '' : r.kante, i + 1)); return f;
+  };
+  const kompSeite = (b, i, form, r) => {
+    const p = b.seiten[i], s = el('div', `buch-seite buch-komp ${r.lage} zier-b bz-${b.id}` + (r.alt ? ' alt' : '') + (r.papier ? ' p-' + r.papier : '') + (b.id.startsWith('b0') ? ' kurz' : b.id === 'b1' ? '' : ' lang')), bf = el('div', 'buch-bildfeld'), t = el('div', 'buch-text'), innen = el('div', 'buch-text-innen');
+    bf.append(bildKomp(b, i, r, 'farbe', papierVon(b))); for (const z of p.satz) innen.append(el('p', 'buch-satz', L().satz(form(z)))); t.append(innen);
+    s.append(bf, t, zeichnung(r, 'r')); if (r.l) { s.classList.add('mit-l'); s.append(zeichnung(r, 'ganz')); } s.append(seitenzahl(b, i + 1)); return s;
+  };
   const textSeite = (b, i, form) => {
+    const komp = RAND[b.id] && RAND[b.id][i]; if (komp) return kompSeite(b, i, form, komp);
     const p = b.seiten[i], s = el('div', 'buch-seite buch-zier ' + zierVon(b)), bf = el('div', 'buch-bildfeld'), t = el('div', 'buch-text'), innen = el('div', 'buch-text-innen');
     bf.append(seitenBild(p, 'buch-bild'));
-    innen.append(klein(b.id) ? kleinBand() : zierband(b));
+    innen.append(zierband(b));
     for (const z of p.satz) innen.append(el('p', 'buch-satz', L().satz(form(z))));
     if (i === b.seiten.length - 1 && !klein(b.id)) innen.append(vignette(b));
     t.append(innen); s.append(bf, t, seitenzahl(b, i + 1));
@@ -234,14 +245,61 @@ const LB_BUECHER = (() => {
     h.append(bretter, zu); document.body.append(h); document.body.classList.add('am-regal'); zu.focus({ preventScroll: true });
   }
 
-  function drucken(b, form, art, falt = false) {
+  const AUSSCHNITT = { b2: [0, 1200], b3: [430, 770], reise: [115, 870] }, DB = 1191, DH = 1685;
+  async function deckelBild(b, art, hinten) {
+    const d = daten('buch-umschlag-' + b.id), src = d && ((art === 'linie' && d.linie) || d.farbe); if (!src) return null;
+    const im = new Image(); im.src = src; try { await im.decode(); } catch { return null; }
+    const k = im.naturalWidth / 1200, [x, w] = AUSSCHNITT[b.id] || [210, 780], m = DB / w, c = document.createElement('canvas'); c.width = DB; c.height = DH; const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, DB, DH);
+    let y = 0; if (!hinten) { g.drawImage(im, x * k, 0, w * k, 870 * k, 0, 0, DB, 870 * m); y = 870 * m; }
+    for (let i = 0; y < DH; i++, y += 170 * m) { g.save(); if (i % 2 === 0) { g.translate(0, y + 170 * m); g.scale(1, -1); } else g.translate(0, y); g.drawImage(im, x * k, 700 * k, w * k, 170 * k, 0, 0, DB, 170 * m + 1); g.restore(); }
+    if (hinten) {
+      const mx = DB / 2, my = DH * .44; g.beginPath(); g.arc(mx, my, 300, 0, 7); g.fillStyle = '#fffdf7'; g.fill(); g.save(); g.beginPath(); g.arc(mx, my, 188, 0, 7); g.clip();
+      const [ax, aw] = { b2: [390, 420], b3: [760, 380], reise: [330, 540] }[b.id] || [300, 600], ay = { b2: 230, b3: 60, reise: 110 }[b.id] ?? 40; g.drawImage(im, ax * k, ay * k, aw * k, aw * k, mx - 188, my - 188, 376, 376); g.restore();
+    }
+    const r = g.createLinearGradient(hinten ? DB : 0, 0, hinten ? DB - 62 : 62, 0);
+    [[0, 'rgb(42 26 16 / .5)'], [.7, 'rgb(42 26 16 / .14)'], [.86, 'rgb(255 255 255 / .22)'], [1, 'rgb(255 255 255 / 0)']].forEach(([s, f]) => r.addColorStop(s, f)); g.fillStyle = r; g.fillRect(hinten ? DB - 62 : 0, 0, 62, DH);
+    const aus = el('img', 'buch-pdf-deckelbild'); aus.alt = ''; aus.src = c.toDataURL('image/jpeg', .9); c.width = c.height = 0; return aus;
+  }
+
+  const ZIER = { b0a: ['start/bz-b0a-muster.svg', 'start/bz-b0a-kranz.svg'], b0b: ['start/bz-b0b-muster.svg', 'start/bz-b0b-kranz.svg'], b0c: ['start/bz-b0c-muster.svg', 'start/bz-b0c-kranz.svg'], b0d: ['start/bz-b0d-muster.svg', 'start/bz-b0d-kranz.svg'], b0e: ['start/bz-b0e-muster.svg', 'start/bz-b0e-kranz.svg'],
+    b1: ['start/bz-b1-muster.svg', 'start/bz-b1-kranz.svg'], b2: ['start/bz-b2-muster.svg', 'start/bz-b2-kranz.svg'], b3: ['start/bz-b3-muster.svg', 'start/bz-b3-kranz.svg'], reise: ['start/bz-reise-muster.svg', 'start/bz-reise-kranz.svg'] };
+  const kranzBild = (b) => { const d = el('div', 'buch-pdf-kranz'), i = el('img'); i.alt = ''; i.src = ZIER[b.id][1]; d.append(i); return d; };
+  async function musterBild(b) {
+    const im = new Image(); im.src = ZIER[b.id][0]; try { await im.decode(); } catch { return null; }
+    const c = document.createElement('canvas'); c.width = DB; c.height = DH; const g = c.getContext('2d'), s = 198; g.fillStyle = papierVon(b); g.fillRect(0, 0, DB, DH);
+    for (let y = 0; y < DH; y += s) for (let x = 0; x < DB; x += s) g.drawImage(im, x, y, s, s);
+    const aus = el('img', 'buch-pdf-deckelbild'); aus.alt = ''; aus.src = c.toDataURL('image/jpeg', .9); c.width = c.height = 0; return aus;
+  }
+
+  const passeDruck = (komps) => {
+    if (!komps.length) return; const buehne = el('div', 'lb-pdf-buehne'); buehne.style.width = '794px';
+    for (const s of komps) { const a4 = el('div', 'lb-pdf-seite'); a4.style.width = '794px'; a4.style.height = '1123px'; a4.append(s); buehne.append(a4); } document.body.append(buehne);
+    const hoch = () => komps.map((s) =>  (s.querySelector('.buch-pdf-text')).offsetHeight); let texte = [], bild = 0;
+    suche: for (const schrift of [34, 32, 30, 28, 26, 24]) { komps.forEach((s) => s.style.setProperty('--ps', schrift + 'px')); texte = hoch(); for (bild of [595, 555, 515, 475]) if (Math.max(...texte) + bild + 27 + 104 + 34 <= 1123) break suche; }
+    komps.forEach((s, i) => { s.style.setProperty('--pb', bild + 'px'); s.style.setProperty('--pr', Math.min(190, 1123 - bild - texte[i] - 27 - 8 - 34) + 'px'); }); buehne.remove();
+  };
+  let druckt = false;
+  async function drucken(b, form, art, falt = false) {
+    if (druckt) return; druckt = true; let vorn = null, hinten = null, muster = null;
+    try { vorn = await deckelBild(b, art, false); hinten = await deckelBild(b, art, true); muster = await musterBild(b); } finally { druckt = false; }
     const seite = (inhalt) => { const s = el('div', 'buch-pdf'); s.append(inhalt); return s; };
     const titel = el('div', 'buch-pdf-titel');
     titel.append(umschlag(b, 'buch-pdf-bild'), el('div', 'buch-pdf-titelzeile', L().satz(form(b.titel))));
-    if (name()) titel.append(el('div', 'buch-pdf-fuer', L().satz(form('Für ' + L().silbiere(name())))));
-    const seiten = [seite(titel)];
+    const fuer = () => (name() ? el('div', 'buch-pdf-fuer', L().satz(form('Für ' + L().silbiere(name())))) : null);
+    const aussen = (bildE, ...rest) => { const s = el('div', 'buch-pdf buch-pdf-aussen ' + zierVon(b)); s.append(bildE, ...rest); return s; };
+    const vorsatz = (mitName) => { const s = el('div', 'buch-pdf buch-pdf-vorsatz ' + zierVon(b) + (art === 'linie' ? ' linie' : '')), f = mitName && fuer(); if (muster && art !== 'linie') s.append(muster.cloneNode()); s.append(el('div', 'buch-pdf-vorsatz-rand')); if (f) { const sch = el('div', 'buch-pdf-schild'); sch.append(f); s.append(sch); } return s; };
+    const schlussblatt = () => { const s = el('div', 'buch-pdf buch-pdf-ende ' + zierVon(b)), kr = kranzBild(b); if (mitE(b)) kr.append(el('div', 'buch-ende-wort', L().satz(form('En-de')))); s.append(kr); return s; };
+    const seiten = [], komps = [];
+    if (vorn) { const sch = el('div', 'buch-pdf-schild unten'); sch.append(el('div', 'buch-pdf-titelzeile', L().satz(form(b.titel)))); seiten.push(aussen(vorn, sch)); if (falt || name()) seiten.push(vorsatz(true)); }
+    else { const f = fuer(); if (f) titel.append(f); seiten.push(seite(titel)); }
     const kleiner = b.seiten.some(p => p.satz.join(' ').length > 140);
     b.seiten.forEach((p, k) => {
+      const komp = RAND[b.id] && RAND[b.id][k];
+      if (komp) {
+        const g = el('div', `buch-pdf buch-pdf-komp ${komp.lage} ${zierVon(b)}` + (komp.alt || komp.papier ? ' rand' : '') + (art === 'linie' ? '' : komp.alt ? ' alt' : komp.papier ? ' p-' + komp.papier : '')), tx = el('div', 'buch-pdf-text');
+        for (const z of p.satz) tx.append(el('p', 'buch-pdf-satz', L().satz(form(z)))); g.append(bildKomp(b, k, komp, art, '#ffffff'), tx, zeichnung(komp, 'r', art === 'linie'), seitenzahl(b, k + 1)); seiten.push(g); komps.push(g); return;
+      }
       const s = el('div', 'buch-pdf-inhalt');
       s.append(seitenBild(p, 'buch-pdf-bild', art)); if (!klein(b.id)) s.append(zierband(b));
       for (const z of p.satz) s.append(el('p', 'buch-pdf-satz', L().satz(form(z))));
@@ -250,6 +308,13 @@ const LB_BUECHER = (() => {
       pdf.append(seitenzahl(b, k + 1));
       seiten.push(pdf);
     });
+    if (hinten) {
+      if (falt) {
+        const fehlt = (4 - (seiten.length + 1) % 4) % 4; if (fehlt >= 1) seiten.push(schlussblatt()); if (fehlt >= 2) seiten.push(vorsatz(false)); if (fehlt >= 3) seiten.splice(2, 0, seite(titel));
+      } else seiten.push(schlussblatt());
+      seiten.push(aussen(hinten, kranzBild(b)));
+    }
+    passeDruck(komps);
     LB_AUSGABE.pdf(seiten, b.titel.replace(/-/g, '') + (art === 'linie' ? ' zum Ausmalen' : falt ? ' Faltheft' : '') + '.pdf', { falt });
   }
 
