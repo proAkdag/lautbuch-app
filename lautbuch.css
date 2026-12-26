@@ -8,7 +8,7 @@
   button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
   html { -webkit-tap-highlight-color: transparent; }
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; transition-property: none !important; scroll-behavior: auto !important; }
   }
 }
 
@@ -368,7 +368,7 @@
   .hinweis-karte > span { flex: 1; }
   .hinweis-karte .knopf.ikon { flex: none; width: 44px; height: 44px; font-size: 26px; }
 
-  html.ruhig *, html.ruhig *::before, html.ruhig *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  html.ruhig *, html.ruhig *::before, html.ruhig *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; transition-property: none !important; }
 
   .knopf.reiter.stolper-reiter { border-style: dashed; border-color: var(--asche); gap: 6px; }
   .knopf.reiter.stolper-reiter .sym { color: var(--asche); font-size: 20px; }
@@ -879,7 +879,10 @@
 @layer schmal {
 
   @media (max-height: 500px) and (orientation: landscape) {
-    .raum-bilder > .serie-kopf { position: absolute; top: -34px; left: 50%; translate: -50% 0; width: auto; border-top: 0; padding-top: 0; }
+
+    .raum-bilder > .serie-kopf { position: absolute; top: -34px; right: 336px; width: auto; border-top: 0; padding-top: 0; }
+    @media (max-width: 760px) { .raum-bilder > .serie-kopf { right: 274px; } }
+    @media (max-width: 690px) { .raum-bilder > .serie-kopf { right: 274px; gap: 8px; } .raum-bilder > .serie-kopf .serie-name { display: none; } }
     .raum-bilder .bild-karte img.bild.raster, .raum-bilder .bild-karte svg.bild { height: clamp(36px, calc(14 * var(--vh)), 90px); }
     .raum-bilder .ablage { height: clamp(22px, calc(6 * var(--vh)), 40px); }
   }
@@ -1578,7 +1581,7 @@
   .boss-tor.gold .tor-hinter { opacity: 0; }
   .boss-tor .tor-laut { align-self: end; justify-self: center; margin-bottom: 9%; font-size: clamp(22px, 2.6vw, 30px); font-weight: 700; line-height: 1; position: relative; }
   .boss-tor .tor-laut.lang { font-size: clamp(15px, 1.8vw, 20px); white-space: nowrap; }
-  .boss-tor .tor-licht { margin: -16%; border-radius: 50%; background: radial-gradient(closest-side, rgb(42 37 32 / .14), rgb(42 37 32 / 0)); opacity: 0; }
+  .boss-tor .tor-licht { pointer-events: none; margin: -16%; border-radius: 50%; background: radial-gradient(closest-side, rgb(42 37 32 / .14), rgb(42 37 32 / 0)); opacity: 0; }
   .boss-tor.jetzt { color: var(--tinte); }
   .boss-tor.jetzt .tor-bogen { stroke: var(--tinte); }
   .boss-tor.jetzt .tor-licht { opacity: 1; animation: tor-atmen 2.8s ease-in-out infinite; }

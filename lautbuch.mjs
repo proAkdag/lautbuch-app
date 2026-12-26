@@ -70,6 +70,9 @@ import { lauteModul } from './lb_laute.mjs';
       .then(() => { wurzel.style.transform = L.transform; kameraLaeuft = false; return true; });
   };
   let imWechsel = false, getippt = null;
+  let faltet = false, wege = 0;  let wunsch = null;
+  const gleich = ( fn) => { const n = wege; setTimeout(() => { if (n === wege) fn(); }, 60); };
+  const nachWechsel = (fn) => { if (faltet) wunsch = fn; return faltet; };
   document.addEventListener('pointerdown', (e) => { getippt = e.target.closest ? e.target.closest('[data-ort]') : null; }, true);
   document.addEventListener('keydown', () => { getippt = null; }, true);
   const stilVon = (e) => { const c = getComputedStyle(e); return { borderRadius: c.borderRadius, backgroundColor: c.backgroundColor, borderTopColor: c.borderTopColor, borderTopStyle: c.borderTopStyle }; };
@@ -82,21 +85,23 @@ import { lauteModul } from './lb_laute.mjs';
     return zuletztAm;
   };
   const ortZeichen = (w) => { if (!w) return null; const z = el('div', 'fz-zeichen'); z.append(WEG.ortBild(w.ort, 'klein', w.voegel)); if (!w.ziel) z.append(el('b', '', faerbe(w.zeichen.join(' ')))); return z; };
-  const sanft = (fn, rahmenZuerst = false, zurKarte = false) => (...args) => {
+  const sanft = (fn, rahmenZuerst = false, zurKarte = false) => function neu(...args) {
+    if (faltet) { wunsch = () => neu(...args); return; }
     if (imWechsel || !main.childElementCount) return fn(...args);
+    wege++;
     const haupt = main.querySelector('[data-haupt]');
     const amWeg = !!main.querySelector('.lb-land'), regal = !!(window.LB_START && window.LB_START.offen());
     if (!ruhig() && !regal && amWeg && !zurKarte) {
       const q = blattVon.tipp; blattVon.tipp = null; getippt = null;
       const w = q && q.ort ? wegTeil(q.ort) : null, e = q && q.e && q.e.isConnected ? q.e : main.querySelector('.ld-figur');
-      imWechsel = true; if (blattVon.karte) blattVon.karte.ruhe(true);
-      falteAuf([oben, main], e ? e.getBoundingClientRect() : null, ortZeichen(w), () => { main.replaceChildren(); try { fn(...args); } finally { imWechsel = false; } });
+      imWechsel = faltet = true; wunsch = null; if (blattVon.karte) blattVon.karte.ruhe(true);
+      falteAuf([oben, main], e ? e.getBoundingClientRect() : null, ortZeichen(w), () => { faltet = false; main.replaceChildren(); try { fn(...args); } finally { imWechsel = false; } if (wunsch) { gleich(wunsch); wunsch = null; } });
       return;
     }
     const w = !ruhig() && !regal && !amWeg && zurKarte ? ortDerAnsicht(haupt) : null;
     if (w) {
-      getippt = null; imWechsel = true; const F = falteZu([oben, main], ortZeichen(w)); blattVon.ort = w.id; main.style.visibility = oben.style.visibility = 'hidden';
-      requestAnimationFrame(() => setTimeout(() => { try { fn(...args); } catch (e) { F.weg(); throw e; } finally { imWechsel = false; blattVon.ort = null; main.style.visibility = oben.style.visibility = ''; }
+      getippt = null; imWechsel = faltet = true; wunsch = null; const F = falteZu([oben, main], ortZeichen(w)); blattVon.ort = w.id; main.style.visibility = oben.style.visibility = 'hidden';
+      requestAnimationFrame(() => setTimeout(() => { faltet = false; try { fn(...args); } catch (e) { F.weg(); throw e; } finally { imWechsel = false; blattVon.ort = null; main.style.visibility = oben.style.visibility = ''; if (wunsch) { gleich(wunsch); wunsch = null; } }
         for (const c of main.children) anim(c, [{ opacity: 0 }, { opacity: 1 }], { duration: 160 });
         const k = blattVon.karte; if (k) flach(k, true);
         F.ab(() => main.querySelector(`.ld-ort[data-ort="${w.id}"]`)).finally(() => { if (k && blattVon.karte === k) flach(k, false); }); }, 0));
@@ -126,7 +131,8 @@ import { lauteModul } from './lb_laute.mjs';
     };
     if (frueh) {
       for (const [b, k] of geister) { b.after(k); geistTakt(k); geht(k, b === main ? -10 : 0).then(() => k.remove()); b.replaceChildren(); }
-      requestAnimationFrame(() => setTimeout(() => { try { los(); } finally { imWechsel = false; } danach(); }, 0));
+      faltet = true; wunsch = null;
+      requestAnimationFrame(() => setTimeout(() => { const w = wunsch || los; faltet = false; wunsch = null; try { w(); } finally { imWechsel = false; } danach(); }, 0));
       return;
     }
     try { los(); } finally { imWechsel = false; }
@@ -164,10 +170,10 @@ import { lauteModul } from './lb_laute.mjs';
   const zumOrt = (o) => o ? titel(o.t, { ort: o.w.id }) : weg();
   const zumWeg = () => knopf('ikon', sym('welt'), () => weg(), 'zum Weg');
   const { schieneSetzen, weiterLesen, zimmerDa, vollbildDa, imVollbild, vollbildUmschalten } = leiste({
-    weg: (...a) => { if (!weltHeim()) weg(...a); }, level: (...a) => level(...a), sammlung: (...a) => sammlung(...a), galerie: (...a) => galerie(...a),
+    weg: (...a) => { if (faltet || !weltHeim()) weg(...a); }, level: (...a) => level(...a), sammlung: (...a) => sammlung(...a), galerie: (...a) => galerie(...a),
     zimmerMitGang: (...a) => zimmerMitGang(...a), hinweisKarte: (...a) => hinweisKarte(...a), schublade: (...a) => schublade(...a),
     zumOrt: (...a) => zumOrt(...a), ortVon: (...a) => ortVon(...a), wegStand: (...a) => wegStand(...a), lesezeichenKey: () => LESEZEICHEN_KEY, VERSUCH,
-    wiederholen: (...a) => wiederholen(...a), feuerDa: () => wiederholenPool().size > 1 });
+    wiederholen: (...a) => wiederholen(...a), feuerDa: () => wiederholenPool.da() });
   const ortChip = (o, jetzt) => {
     if (!o) return knopf('ort-chip', sym('welt'), () => weg(), 'zum Weg');
     const perlen = el('span', 'perlen-kopf');
@@ -353,6 +359,10 @@ import { lauteModul } from './lb_laute.mjs';
     }
     return pool;
   };
+  wiederholenPool.da = () => {
+    for (const f of LAUTBUCH_FOLGE.FOLGE) { const t = TEILE[f.teil]; if (t) for (const lv of t.level) if (lektionGelesen(t, lv) && ZEILEN_ARTEN.some(art => new Set((lv[art] || []).flat().filter(x => typeof x === 'string')).size > 1)) return true; }
+    return wiederholenPool().size > 1;
+  };
   const gewichtetZiehen = (pool, n) => [...pool.entries()].map(([k, e]) => [k, Math.pow(Math.random(), 1 / e.gewicht)]).sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0]);
 
   const kopfLeiste = (teil, id, lv) => {
@@ -403,7 +413,7 @@ import { lauteModul } from './lb_laute.mjs';
   };
   const { sammlung } = lauteModul({ leer, schieneSetzen, titelZeile, el, faerbe, WELT, WEG, TEILE, main, oben, sanft, oeffne: (...x) => oeffne(...x) });
 
-  const { GALERIE_KEY, sammle, istGesammelt, galerieOrte, sinne, sinnDa, waehleSinn, sinnVorladen, bilderVorladen, sammleSzene, galerie, bewohnerJetzt, zimmerMitGang, zimmer, galerieKopf, oeffne, weg, FIGUR_KEY, figurStand, FIGUR_BILD, FIGUR_SEITE, druckRaum, weltVerdeckt, weltHeim } = galerieModul({ beimGehen: (f) => abbau.push(f), hoere, leer, ortVon, ortZu, zumOrt, schieneSetzen, weiterLesen, zimmerDa, titelZeile, gruppe, lesezeichen, setzeLesezeichen, wiederholenPool, WEG_KEY, sv, pf, wegStand, WEG, TEILE, perlenVon, main, oben, unten, VERSUCH, sanft, titel: (...x) => titel(...x), level: (...x) => level(...x), sammlung: (...x) => sammlung(...x), ueben: (...x) => ueben(...x), bilderRaum: (...x) => bilderRaum(...x), tippenFrei: (...x) => tippenFrei(...x), ruhe: (...x) => ruhe(...x), wiederholen: (...x) => wiederholen(...x), schatz: (...x) => schatz(...x), radio: (...x) => radio(...x), schublade: (...x) => schublade(...x), get imWechsel() { return imWechsel; } });
+  const { GALERIE_KEY, sammle, istGesammelt, galerieOrte, sinne, sinnDa, waehleSinn, sinnVorladen, bilderVorladen, sammleSzene, galerie, bewohnerJetzt, zimmerMitGang, zimmer, galerieKopf, oeffne, weg, FIGUR_KEY, figurStand, FIGUR_BILD, FIGUR_SEITE, druckRaum, weltVerdeckt, weltHeim } = galerieModul({ beimGehen: (f) => abbau.push(f), hoere, leer, ortVon, ortZu, zumOrt, schieneSetzen, weiterLesen, zimmerDa, titelZeile, gruppe, lesezeichen, setzeLesezeichen, wiederholenPool, WEG_KEY, sv, pf, wegStand, WEG, TEILE, perlenVon, main, oben, unten, VERSUCH, sanft, titel: (...x) => titel(...x), level: (...x) => level(...x), sammlung: (...x) => sammlung(...x), ueben: (...x) => ueben(...x), bilderRaum: (...x) => bilderRaum(...x), tippenFrei: (...x) => tippenFrei(...x), ruhe: (...x) => ruhe(...x), wiederholen: (...x) => wiederholen(...x), schatz: (...x) => schatz(...x), radio: (...x) => radio(...x), schublade: (...x) => schublade(...x), nachWechsel, unterwegs: () => faltet });
 
   const { titel } = ortModul({ leer, wegTeil, ortVon, ortZu, ortMeister, probeVon, liegtHier, sv, main, VERSUCH, bilderVorladen, kameraHinein, sanft, bilderRaum: (...x) => bilderRaum(...x), bossRaum: (...x) => bossRaum(...x), schatz: (...x) => schatz(...x), radio: (...x) => radio(...x), level: (...x) => level(...x) });
 

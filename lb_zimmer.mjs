@@ -1,6 +1,7 @@
 import { radioDing } from './lb_radio_bild.mjs';
 import { figur as lebend, figurBild, macke } from './lb_fig.mjs';
 import LB_BILDDATEN from './lb_bilder_daten.mjs';
+import { schattenMalen } from './lb_schatten.mjs';
 
 (() => {
   'use strict';
@@ -139,6 +140,7 @@ import LB_BILDDATEN from './lb_bilder_daten.mjs';
     wurzel.append(land);
     if (gemalt('zimmer-tapete')) { szene.classList.add('neu'); for (const k of ['tapete', 'dielen', 'kork', 'pinnwand', 'nadel', 'zettel', 'kalender']) land.style.setProperty('--zb-' + k, 'url("' + LB_BILDDATEN['zimmer-' + k].farbe + '")'); }
     szene.append(el('div', 'z-wand'), el('div', 'z-boden'));
+    queueMicrotask(() => { if (land.isConnected) schattenMalen(szene, '.z-rahmen-bild, .z-klotz-bild, .z-regal-bild, .z-fenster-bild, .z-tuer-bild'); });
 
     let quelle = null, nahZug = 0;
     const flip = (von, k, hin) => {
@@ -590,17 +592,19 @@ import LB_BILDDATEN from './lb_bilder_daten.mjs';
     const GOLD = getComputedStyle(document.documentElement).getPropertyValue('--gold').trim() || '#c8860a';
     const still = ruhig();
     const einblenden = (e, d) => e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, delay: d, fill: 'backwards' });
-    const glanz = (e, f, d, weit, blass, hell = 1) => e.animate([
-      { opacity: blass ? .25 : 1, filter: `brightness(1) drop-shadow(0 0 0 ${f}) drop-shadow(0 0 0 ${f})`, easing: 'ease-out' },
-      { opacity: 1, filter: `brightness(${hell}) drop-shadow(0 0 ${weit * .35}em ${f}) drop-shadow(0 0 ${weit}em ${f})`, offset: .3, easing: 'ease-in-out' },
-      { opacity: 1, filter: 'brightness(1) drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent)' }], { duration: 2200, delay: d, fill: 'backwards' });
+    const glanz = (e, f, d, weit, blass, hell = 1, satt = 1) => {
+      if (blass) e.animate([{ opacity: .25 }, { opacity: 1 }], { duration: 660, delay: d, easing: 'ease-out', fill: 'backwards' });
+      const L = [['', satt], ...(hell > 1 ? [['vorn', (hell - 1) * 1.5]] : [])].map(([cls, stark]) => { const s = el('div', 'z-schein ' + cls); css(s, { '--weit': weit + 'em', '--schein': f, '--vorn': f === GOLD ? '#ffd05c' : '#fffaf0' }); e.append(s); return s.animate([{ opacity: 0, easing: 'ease-out' }, { opacity: stark, offset: .3, easing: 'ease-in-out' }, { opacity: 0 }], { duration: 2200, delay: d, fill: 'both' }).finished.catch(() => {}).then(() => s.remove()); });
+      e.classList.add('z-leuchtet'); Promise.all(L).then(() => e.classList.remove('z-leuchtet'));
+    };
+    const stelltSich = (e, d) => { const ruht = getComputedStyle(e).transform, r = ruht === 'none' ? '' : ruht; e.animate([{ opacity: 0, transform: `translateY(-55%) rotate(-5deg) ${r}`, easing: 'cubic-bezier(.3,.1,.4,1)' }, { opacity: 1, transform: `translateY(3%) rotate(1deg) ${r}`, offset: .62, easing: 'ease-out' }, { opacity: 1, transform: `translateY(-3%) rotate(0deg) ${r}`, offset: .8, easing: 'ease-in' }, { opacity: 1, transform: ruht }], { duration: 760, delay: d, fill: 'backwards' }); };
     let t = still ? 0 : 450;
     const weiter = (ms) => { if (!erstes && !still) t += ms; };
     if (neuLaute.length) {
       for (const [k, s] of neuLaute) {
         const e = kloetze.get(k); if (!e) continue;
         if (still) { einblenden(e, t); continue; }
-        glanz(e, s === 'meister' ? GOLD : 'rgb(42 37 32 / .5)', t, s === 'meister' ? .7 : .4, true, s === 'meister' ? 1.25 : 1.12);
+        glanz(e, s === 'meister' ? GOLD : 'rgb(42 37 32 / .5)', t, s === 'meister' ? .7 : .4, true, s === 'meister' ? 1.25 : 1.12, .28);
       }
       if (!still) for (const [z, br] of bretter) {
         const hier = neuLaute.filter(([k]) => k.startsWith(z + ':')); if (!hier.length) continue;
@@ -627,7 +631,7 @@ import LB_BILDDATEN from './lb_bilder_daten.mjs';
       weiter(800);
     }
     if (neuBuecher.length) {
-      for (const id of neuBuecher) { const e = buchEls.get(id); if (e) still ? einblenden(e, t) : glanz(e, '#b8862f', t, .5, true, 1.1); }
+      neuBuecher.forEach((id, k) => { const e = buchEls.get(id); if (!e) return; if (still) { einblenden(e, t); return; } stelltSich(e, t + k * 130); glanz(e, '#b8862f', t + k * 130 + 420, .5, false, 1.1); });
       weiter(800);
     }
     if (erstes) {
@@ -646,9 +650,10 @@ import LB_BILDDATEN from './lb_bilder_daten.mjs';
       ebene.className = 'z-ebene offen ' + cls; ebene.setAttribute('aria-hidden', 'false');
       const zurueck = knopf('z-zurueck', [LB().sym('haus'), el('span', null, 'Mein Zimmer')], () => ebeneZu(), 'zurück ins Zimmer');
       ebene.replaceChildren(zurueck, ...inhalt);
-      ebene.animate([{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: ruhig() ? 1 : 360, easing: KURVE });
+      fertig(ebene.animate([{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: ruhig() ? 1 : 360, easing: KURVE }), 360).then(() => { if (ebene.classList.contains('offen') && !ebene.classList.contains('geht')) szene.style.visibility = 'hidden'; });
     };
     const ebeneZu = async () => {
+      ebene.classList.add('geht'); szene.style.visibility = '';
       await fertig(ebene.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ruhig() ? 1 : 260, fill: 'forwards' }), 260);
       ebene.getAnimations().forEach(a => a.cancel());
       ebene.className = 'z-ebene'; ebene.setAttribute('aria-hidden', 'true'); ebene.replaceChildren();

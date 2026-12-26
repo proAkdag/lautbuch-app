@@ -201,6 +201,8 @@
 .bg-wende, .bg-klappe { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; } .bg-rand, .bg-hoch .bg-klappe { transform-origin: 0 50%; }
 .buch-seite, .bg-lage { isolation: isolate; }
 .bg-lage { position: absolute; inset: 0; container-type: size; -webkit-backface-visibility: hidden; backface-visibility: hidden; } .bg-links { clip-path: inset(0 50% 0 0); } .bg-rechts { clip-path: inset(0 0 0 50%); } .bg-hinten { transform: rotateY(180deg); }
+.bg-licht { position: absolute; inset: 0; opacity: 0; background: linear-gradient(90deg, rgb(42 26 16 / .04), rgb(42 26 16 / .3) 47%, rgb(42 26 16 / .34) 50%, rgb(42 26 16 / .3) 53%, rgb(42 26 16 / .04)); }
+.bg-rand .bg-licht { background: linear-gradient(90deg, rgb(42 26 16 / .42), rgb(42 26 16 / .1)); }
 .bg-schatten { position: absolute; inset: 0; background: linear-gradient(90deg, transparent 20%, rgb(42 26 16 / .28) 50%, transparent 80%); }
 .bg-buch::before, .bg-klappe::before { content: ''; position: absolute; top: calc(-1 * var(--rand)); bottom: calc(-1 * var(--rand)); background: var(--einband); box-shadow: inset 0 0 0 2px rgb(42 26 16 / .55); transform: translateZ(-1px); }
 .bg-buch::before { left: 50%; right: calc(-1 * var(--rand)); border-radius: 0 16px 16px 0; } .bg-klappe::before { left: calc(-1 * var(--rand)); right: 50%; border-radius: 12px 0 0 12px; }

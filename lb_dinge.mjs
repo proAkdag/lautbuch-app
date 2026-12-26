@@ -2,6 +2,8 @@ import DATEN from './lb_dinge_daten.mjs';
 import { figurVon } from './lb_regung.mjs';
 import * as R from './lb_dinge_regung.mjs';
 import { ruhig } from './lb_bewegung.mjs';
+import { verdeckt, leisteVerdeckt } from './lb_verdeckt.mjs';
+import { imTakt } from './lb_takt.mjs';
 
 export function ding(name, cls) {
   const h = document.createElement('template'); h.innerHTML = DATEN[name];
@@ -21,5 +23,5 @@ export const halte = (s, ...mehr) => { if (s.laeuft) s.danach = mehr; else s.fig
 export function brenne(s, darf) {
   const t0 = performance.now(); s.fig.setze(R.feuer({}, 0));
   let da = false; const uhr = setInterval(() => { if (da && !s.isConnected) { clearInterval(uhr); return; } da = s.isConnected;
-    if (!ruhig() && !document.hidden && s.isConnected && darf()) s.fig.setze(R.feuer({}, performance.now() - t0)); }, 90);
+    if (!ruhig() && !document.hidden && !(s.closest('.schiene') ? leisteVerdeckt() : verdeckt()) && s.isConnected && darf()) imTakt(() => s.fig.setze(R.feuer({}, performance.now() - t0))); }, 90);
 }

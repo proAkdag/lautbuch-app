@@ -7,6 +7,8 @@ const doppelt = (blatt) => blatt.clientWidth > blatt.clientHeight * 1.2;
 const abzug = (seite, teil, cls = '') => { const k =  (seite.cloneNode(true)); k.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); return el(`bg-lage bg-${teil} ${cls}`, k); };
 const WENDEN = 620, KLAPPEN = 640, FLUG = 460, WEICH = 'cubic-bezier(.45,.05,.35,1)';
 
+const zeichnetSich = (neu, dauer) => { for (const z of neu.querySelectorAll('.bk-rand')) anim(z, [{ opacity: 0, translate: '0 14px' }, { opacity: 1, translate: '0 0' }], { duration: dauer * .68, delay: dauer * .28, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'backwards' }); };
+
 export function blaettere(blatt, alt, neu, richtung) {
   const wo = blatt.parentElement || blatt; wo.querySelectorAll('.bg-buehne').forEach(x => x.remove()); if (ruhig()) return;
   ton('blatt_wendet');
@@ -14,11 +16,16 @@ export function blaettere(blatt, alt, neu, richtung) {
   if (doppelt(blatt)) {
     const liegt = abzug(alt, vor ? 'links' : 'rechts'), wende = el('bg-wende', abzug(alt, vor ? 'rechts' : 'links', 'bg-vorn'), abzug(neu, vor ? 'links' : 'rechts', 'bg-hinten')), schatten = el('bg-schatten');
     buehne.append(liegt, schatten, wende); wo.append(buehne);
+    const lichtVorn = el('bg-licht'), lichtHinten = el('bg-licht'); wende.children[0].append(lichtVorn); wende.children[1].append(lichtHinten);
+    anim(lichtVorn, [{ opacity: 0 }, { opacity: 1, offset: .45 }, { opacity: 1 }], { duration: WENDEN, easing: 'linear' }); anim(lichtHinten, [{ opacity: 1 }, { opacity: 1, offset: .4 }, { opacity: 0 }], { duration: WENDEN, easing: 'linear', fill: 'forwards' });
+    anim(wende, [{ transform: 'skewY(0deg)' }, { transform: `skewY(${vor ? -2.4 : 2.4}deg)`, offset: .36 }, { transform: 'skewY(0deg)' }], { duration: WENDEN, easing: 'ease-in-out', composite: 'add' });
+    if (vor) zeichnetSich(neu, WENDEN);
     anim(schatten, [{ opacity: 0 }, { opacity: 1, offset: .5 }, { opacity: 0 }], { duration: WENDEN, easing: 'linear' });
     fertigVon(anim(wende, [{ transform: 'rotateY(0deg)' }, { transform: `rotateY(${vor ? -180 : 180}deg)` }], { duration: WENDEN, easing: WEICH, fill: 'forwards' }), WENDEN).then(() => buehne.remove());
   } else {
-    const wende = el('bg-wende bg-rand', abzug(vor ? alt : neu, 'ganz', 'bg-vorn')); buehne.append(wende); wo.append(buehne);
-    const zu = { transform: 'rotateY(0deg)', opacity: 1 }, auf = { transform: 'rotateY(-105deg)', opacity: .4 };
+    const wende = el('bg-wende bg-rand', abzug(vor ? alt : neu, 'ganz', 'bg-vorn')); buehne.append(wende); wo.append(buehne); if (vor) zeichnetSich(neu, WENDEN * .8);
+    const licht = el('bg-licht'); wende.children[0].append(licht); anim(licht, [{ opacity: vor ? 0 : 1 }, { opacity: vor ? 1 : 0 }], { duration: WENDEN * .8, easing: WEICH, fill: 'forwards' });
+    const zu = { transform: 'rotateY(0deg)' }, auf = { transform: 'rotateY(-94deg)' };
     fertigVon(anim(wende, vor ? [zu, auf] : [auf, zu], { duration: WENDEN * .8, easing: WEICH, fill: 'forwards' }), WENDEN * .8).then(() => buehne.remove());
   }
 }

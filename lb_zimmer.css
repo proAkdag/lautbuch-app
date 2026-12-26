@@ -118,7 +118,7 @@
   .z-rahmen-bild { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 .3em .35em rgb(0 0 0 / .16)); }
   .z-szene:not(.gemalt) .z-rahmen { border: .45em solid #9c7a52; background: #fffaf0; }
   .z-szene:not(.gemalt) .z-rahmen-innen { inset: .3em; }
-  .z-rahmen.offen { cursor: default; opacity: .38; filter: grayscale(1); }
+  .z-rahmen.offen { cursor: default; opacity: .38; } .z-rahmen.offen > .z-rahmen-bild { filter: grayscale(1) drop-shadow(0 .3em .35em rgb(0 0 0 / .16)); }
   .z-szene:not(.gemalt) .z-rahmen.offen { border-style: dashed; border-color: #c9b99c; background: rgb(255 250 240 / .45); opacity: 1; filter: none; }
   .z-rahmen.offen::after { content: ''; position: absolute; inset: 24%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 255 255 / .9), transparent); }
 
@@ -133,8 +133,8 @@
   .z-brett .z-klotz-bild { position: absolute; inset: 0; width: 100%; height: 100%; }
   .z-brett .z-klotz .z-laut { position: absolute; left: 26.7%; top: 58.5%; white-space: nowrap; font-size: .5em; transform: translate(-50%, -50%) skewY(21.7deg) scaleX(.87); }
   .z-brett .z-klotz.lang .z-laut { font-size: .27em; }
-  .z-brett .z-klotz.meister { filter: drop-shadow(0 0 .06em var(--gold)); }
-  .z-brett .z-klotz.nebel { opacity: .32; filter: grayscale(1); }
+  .z-brett .z-klotz.meister:not(.mit-bild), .z-brett .z-klotz.meister > .z-klotz-bild { filter: drop-shadow(0 0 .06em var(--gold)); }
+  .z-brett .z-klotz.nebel { opacity: .32; } .z-brett .z-klotz.nebel:not(.mit-bild), .z-brett .z-klotz.nebel > .z-klotz-bild { filter: grayscale(1); }
   .z-brett .z-klotz:not(.mit-bild) { background: #f3e3c4; border: .06em solid #b89466; border-radius: .1em; }
   .z-brett .z-klotz:not(.mit-bild) .z-laut { left: 50%; top: 50%; transform: translate(-50%, -50%); }
   .z-brett:nth-of-type(1) { grid-row: 2; } .z-brett:nth-of-type(2) { grid-row: 4; } .z-brett:nth-of-type(3) { grid-row: 6; } .z-brett:nth-of-type(4) { grid-row: 8; }
@@ -148,7 +148,9 @@
   .z-teppich { cursor: default; }
   .z-szene:not(.gemalt) .z-teppich { border-radius: 50%; background: radial-gradient(closest-side, #c9886b, #b77559 70%, #a8684d); box-shadow: 0 0 0 .6em #d8a184 inset; }
 
-  .z-tuer { display: flex; flex-direction: column; align-items: center; justify-content: center; filter: drop-shadow(0 .3em .4em rgb(0 0 0 / .18)); }
+  .z-tuer { display: flex; flex-direction: column; align-items: center; justify-content: center; } .z-tuer-bild:not(.blatt) { filter: drop-shadow(0 .3em .4em rgb(0 0 0 / .18)); }
+
+  .z-leuchtet { isolation: isolate; } .z-schein { position: absolute; z-index: -1; inset: calc(var(--weit) * -1.5); border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, var(--schein) 42%, transparent); } .z-schein.vorn { z-index: 2; inset: 0; background: radial-gradient(closest-side, var(--vorn) 62%, transparent); } .z-leuchtet > .z-laut { z-index: 3; }
   .z-tuer-bild { position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: 9% 50%; transition: transform .3s var(--kurve, ease); }
 
   .z-tuer { isolation: isolate; }
@@ -199,7 +201,7 @@
   @keyframes z-atmen { 0%, 100% { scale: 1 1; } 50% { scale: 1.015 .985; } }
   html.ruhig .z-gast > img, html.ruhig .z-gast > svg { animation: none; }
 
-  .z-bord { aspect-ratio: 3 / 1; filter: drop-shadow(0 .4em .5em rgb(0 0 0 / .18)); }
+  .z-bord { aspect-ratio: 3 / 1; } .z-bord-bild { filter: drop-shadow(0 .4em .5em rgb(0 0 0 / .18)); }
   .z-bord-bild { position: absolute; inset: 0; width: 100%; height: 100%; }
 
   .z-bord.gemalt > img.bild.z-bord-bild, .z-bord.gemalt > img.bild.z-bord-vorn { position: absolute; left: -14.3%; top: 11.5%; width: 128.2%; height: 128.2%; max-width: none; pointer-events: none; }
@@ -223,7 +225,7 @@
   .z-buch-deckel > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .z-buch-ruecken { position: absolute; left: 0; top: 0; bottom: 0; width: 9%; border-radius: .15em 0 0 .15em; background: linear-gradient(90deg, rgb(42 37 32 / .4), rgb(42 37 32 / .05)); }
 
-  .z-buch.liegt { position: absolute; left: 7%; bottom: 97%; width: 36%; height: 23%; border-radius: .2em .4em .4em .2em;
+  .z-buch.liegt { position: absolute; z-index: 4; left: 7%; bottom: 97%; width: 36%; height: 23%; border-radius: .2em .4em .4em .2em;
     background: linear-gradient(90deg, transparent 69%, #d9705c 69% 76%, transparent 76%), repeating-linear-gradient(90deg, rgb(42 37 32 / .06) 0 1px, transparent 1px 3px), #c9ad83;
     box-shadow: inset 0 0 0 .08em rgb(42 37 32 / .55), 0 .15em .25em rgb(0 0 0 / .28); }
   .z-bord.gemalt .z-buch.liegt { bottom: 70%; }
@@ -244,7 +246,7 @@
   .z-minikarte.leer::before { display: none; }
   .z-mini-marke-leer { position: absolute; right: .3em; top: .3em; width: 1.3em; height: 1.6em; outline: .1em dotted rgb(138 106 70 / .6); }
 
-  .z-rad { aspect-ratio: 1; filter: drop-shadow(0 .4em .3em rgb(0 0 0 / .22)); }
+  .z-rad { aspect-ratio: 1; border-radius: 50%; box-shadow: 0 .4em .6em rgb(0 0 0 / .22); }
   .z-rad::before { content: ''; position: absolute; left: 50%; top: -.55em; width: .55em; height: .55em; translate: -50% 0; border-radius: 50%; background: #6f5538; box-shadow: 0 .08em .12em rgb(0 0 0 / .35); }
   .z-rad svg { width: 100%; height: 100%; display: block; overflow: visible; }
   .z-rad text, .z-rad-gross text, .z-teil text { font-family: Andika, system-ui, sans-serif; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
@@ -348,6 +350,8 @@
   .z-gelegt .satz, .z-zeilen .satz { justify-content: flex-start; }
 
   @media (orientation: landscape) and (max-height: 520px) {
+
+    .z-figur-wahl { min-height: 0; gap: 12px; } .knopf.z-figur-knopf { width: min(13vw, calc(50 * var(--vh) - 54px)); padding: 6px; }
     .z-ebene.rad, .z-ebene.karte { padding-top: max(12px, env(safe-area-inset-top)); }
     .z-ebene.rad .z-rad-tisch { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) auto; column-gap: 20px; }
     .z-ebene.rad .z-rad-anzeige { grid-row: 1; grid-column: 1; margin-top: 56px; font-size: clamp(56px, calc(22 * var(--vh)), 120px); }
@@ -357,6 +361,7 @@
     .z-ebene.rad .knopf.z-band { min-height: 48px; font-size: 16px; padding: 4px 12px 4px 6px; }
     .z-ebene.rad .knopf.z-band .ort-bild.klein { width: 38px; height: 32px; }
     .z-ebene.karte .z-wortplatz { margin-top: 56px; }
+    @media (max-height: 420px) { .z-ebene.rad .z-rad-anzeige { font-size: 54px; line-height: 1.15; } .z-ebene.rad .z-rad-baender { gap: 5px; } .z-ebene.rad .knopf.z-band { min-height: 38px; padding-block: 0; } .z-ebene.rad .knopf.z-band .ort-bild.klein { height: 26px; } }
     .z-ebene.karte .z-kuehlschrank { padding: 12px; gap: 8px; }
     .z-ebene.karte .z-kartenplatz { gap: 10px; }
     .z-ebene.karte .z-postkarte { width: min(100%, calc((calc(100 * var(--vh)) - 132px) * 1.42)); }
@@ -407,7 +412,7 @@
   .z-szene.neu .z-wand::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5em; background: linear-gradient(#2c1810 0 .15em, #f6dcb0 .15em .42em, #e0b57c .42em 1em, #b98546 1em 1.35em, #2c1810 1.35em); }
   .z-szene.neu .z-boden { background: #b98d59 var(--zb-dielen) 0 0 / 40em auto; box-shadow: inset 0 1em 1.2em rgb(74 44 20 / .22); }
 
-  .z-szene.neu .z-pinnwand { overflow: visible; background: #d6a869 var(--zb-kork) 0 0 / 13em 13em padding-box; border: 1em solid transparent; border-image: var(--zb-pinnwand) 34 / 1em / 0 stretch; border-radius: 0; box-shadow: inset .3em .35em 0 rgb(124 79 36 / .28); filter: drop-shadow(0 .35em .4em rgb(0 0 0 / .18)); }
+  .z-szene.neu .z-pinnwand { overflow: visible; background: #d6a869 var(--zb-kork) 0 0 / 13em 13em padding-box; border: 1em solid transparent; border-image: var(--zb-pinnwand) 34 / 1em / 0 stretch; border-radius: 0; box-shadow: inset .3em .35em 0 rgb(124 79 36 / .28), 0 .35em .8em rgb(0 0 0 / .18); }
   .z-szene.neu .z-minikarte { background: var(--zb-zettel) 0 0 / 100% 100%; box-shadow: none; outline: 0; }
   .z-szene.neu .z-minikarte .z-mini-marke, .z-szene.neu .z-mini-marke-leer { outline: 0; background: #fff; }
   .z-szene.neu .z-minikarte.leer { background: rgb(255 250 240 / .4); outline: .16em dashed #fffaf0; outline-offset: -.16em; }
@@ -425,12 +430,12 @@
 
   .z-szene.neu .z-kalender-blatt { background: var(--zb-kalender) 0 0 / 100% 100%; border-radius: 0; box-shadow: none; overflow: visible; }
   .z-szene.neu .z-kalender-kopf { background: none; }
-  .z-szene.neu .z-kalender { filter: drop-shadow(0 .2em .25em rgb(0 0 0 / .16)); }
+  .z-szene.neu .z-kalender { box-shadow: 0 .2em .5em rgb(0 0 0 / .16); }
   .z-szene.neu .z-kalender .z-kalender-blatt { aspect-ratio: 118 / 112; padding: 0; }
 
   .z-kalender-blatt.gross.neu { width: min(calc(37 * var(--vh)), 60vw); padding: 0; background: none; border-radius: 0; box-shadow: none; overflow: visible; border: solid transparent; border-width: 1.7em .4em .85em; border-image: var(--zb-kalender) 32 8 16 8 fill / 1.7em .4em .85em / 0 stretch; }
   .z-kalender-blatt.gross.neu .z-kalender-kopf { display: none; }
-  .z-szene.neu .z-uhr { filter: drop-shadow(0 .3em .3em rgb(0 0 0 / .2)); }
+  .z-szene.neu .z-uhr { border-radius: 50%; box-shadow: 0 .3em .6em rgb(0 0 0 / .2); }
   .z-szene.neu .z-rad::before { background: #6b625c; box-shadow: 0 0 0 .1em #2c1810; }
 
   .z-szene.neu .z-brett::before { opacity: .75; }

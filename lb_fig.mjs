@@ -6,6 +6,8 @@ import { traegtVon } from './lb_fig_trage.mjs';
 import MITBRINGSEL from './lb_fig_mitbringsel.mjs';
 import { mackenwahl } from './lb_fig_macken.mjs';
 import { ruhig } from './lb_bewegung.mjs';
+import { verdeckt, beiVerdeckt } from './lb_verdeckt.mjs';
+import { imTakt } from './lb_takt.mjs';
 
 const ALIAS = { kind: 'junge', brille: 'ida', locken: 'toni', kopftuch: 'nora', luna: 'eule-luna' };
 export const nameVon = (s) => { const n = String(s || '').replace(/^(bw|fig)-/, '').replace(/-(vorn|seite|hinten)$/, ''), a = ALIAS[n] || n; return KINDER[a] || LEUTE[a] ? a : null; };
@@ -25,9 +27,11 @@ const wach = new Set(); let laeuft = 0, vor = 0;
 const takt = (t) => {
   const ms = Math.min(50, vor ? t - vor : 16); vor = t;
   for (const f of wach) { if (!f.platz.isConnected) { wach.delete(f); continue; } if (!f.pause) f.lebt.weiter(ms); }
-  laeuft = wach.size ? requestAnimationFrame(takt) : 0; if (!laeuft) vor = 0;
+  if (!wach.size || verdeckt()) { laeuft = vor = 0; return; }
+  if ([...wach].every((f) => f.pause || f.lebt.steht)) { laeuft = 1; imTakt(takt); } else laeuft = requestAnimationFrame(takt);
 };
-const los = () => { if (!laeuft && wach.size) { vor = 0; laeuft = requestAnimationFrame(takt); } };
+const los = () => { if (!laeuft && wach.size && !verdeckt()) { vor = 0; laeuft = requestAnimationFrame(takt); } };
+beiVerdeckt(los);
 
 export function figur(platz, s, { fein = true, saat = 1, spielt = false, traegt = [], ...w } = {}) {
   const n = nameVon(s); if (!n) return null;

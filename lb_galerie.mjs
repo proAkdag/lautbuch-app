@@ -231,7 +231,7 @@ export function galerieModul(_A) {
     setTimeout(() => { if (!los) document.addEventListener('pointerdown', abkuerzen, true); }, 150);
     if (window.LB_VORLADEN) window.LB_VORLADEN.starten();
   };
-  const zimmerMitGang = () => { if (_A.imWechsel || document.body.classList.contains('im-zimmer')) return; zumHausGehen(() => zimmer()); };
+  const zimmerMitGang = () => { if (document.body.classList.contains('im-zimmer') || _A.nachWechsel(zimmerMitGang)) return; zumHausGehen(() => zimmer()); };
   function zimmer() {
     leer();
     document.body.classList.add('im-zimmer', 'ohne-unten');
@@ -344,7 +344,7 @@ export function galerieModul(_A) {
     hoere(window, 'resize', () => { clearTimeout(tR); tR = setTimeout(() => { if (land.isConnected) { land.replaceChildren(); wegZeichnen(land, wegStand()); } }, 160); });
   }
   let weltNeu = null;
-  const welt = () => weltNeu ||= weltModul({ WEG, ortVon, perlenVon, bildPool, wegStand, FIGUR_KEY, figurStand, figurVon, figurWahlen, figurBewohner, mbHat, mbId, wiederholenPool, ruhig, nachRegal, buchAuf, zimmerApi,
+  const welt = () => weltNeu ||= weltModul({ unterwegs: _A.unterwegs, WEG, ortVon, perlenVon, bildPool, wegStand, FIGUR_KEY, figurStand, figurVon, figurWahlen, figurBewohner, mbHat, mbId, wiederholenPool, ruhig, nachRegal, buchAuf, zimmerApi,
     zimmerDa: zimmerDa && !!window.LB_ZIMMER, imZimmerNeu: () => !!(window.LB_ZIMMER.neu && window.LB_ZIMMER.neu(zimmerApi())), beimGehen: _A.beimGehen,
     titel, level, schatz, bilderRaum, radio, wiederholen, zimmer: () => zimmer(), finale: () => finale(null), lesezeichenWeiter });
   const weltHeim = () => { const k = weltNeu && weltNeu.karte(); if (!k || !document.body.classList.contains('auf-weg')) return false; k.heim(); return true; };
@@ -730,7 +730,7 @@ export function galerieModul(_A) {
         frei.setze(ks, i, { box: [-18, -12, 22, 14], nah: [52, 140] });
       }
     });
-    if (wiederholenPool().size > 1 && hierI >= 0) {
+    if (wiederholenPool.da() && hierI >= 0) {
       const kr = K.svg.getBoundingClientRect(), masz = kr.width ? Math.min(kr.width / K.lage.w, kr.height / K.lage.h) : 1, seite = Math.max(34, 46 / masz);
       const sp = sv('g', { class: 'feuer-ding ding', role: 'button', 'aria-label': 'Wiederholen' }, [sv('rect', { x: 13 - seite / 2, y: 13 - seite / 2, width: seite, height: seite, class: 'ding-flaeche' }),
         sv('ellipse', { cx: 13, cy: 27, rx: 20, ry: 6, class: 'ding-ring ding-hinweis' }),

@@ -126,15 +126,16 @@ const LB_BUECHER = (() => {
   const bildKomp = (b, i, r, art, papier) => {
     const f = el('div', 'bk-bild'); f.append(seitenBild(b.seiten[i], 'bk-foto', art)); if (r.blick) f.classList.add('blick-' + r.blick); if (!r.alt && !r.papier) f.append(kante(papier, art === 'linie' ? '' : r.kante, i + 1)); return f;
   };
-  const kompSeite = (b, i, form, r) => {
+  const kompSeite = (b, i, form, r, nackt) => {
     const p = b.seiten[i], s = el('div', `buch-seite buch-komp ${r.lage} zier-b bz-${b.id}` + (r.alt ? ' alt' : '') + (r.papier ? ' p-' + r.papier : '') + (b.id.startsWith('b0') ? ' kurz' : b.id === 'b1' ? '' : ' lang')), bf = el('div', 'buch-bildfeld'), t = el('div', 'buch-text'), innen = el('div', 'buch-text-innen');
-    bf.append(bildKomp(b, i, r, 'farbe', papierVon(b))); for (const z of p.satz) innen.append(el('p', 'buch-satz', L().satz(form(z)))); t.append(innen);
+    if (!nackt) bf.append(bildKomp(b, i, r, 'farbe', papierVon(b))); for (const z of p.satz) innen.append(el('p', 'buch-satz', L().satz(form(z)))); t.append(innen);
+    if (nackt) { if (r.l) s.classList.add('mit-l'); s.append(bf, t); return s; }
     s.append(bf, t, zeichnung(r, 'r')); if (r.l) { s.classList.add('mit-l'); s.append(zeichnung(r, 'ganz')); } s.append(seitenzahl(b, i + 1)); return s;
   };
-  const textSeite = (b, i, form) => {
-    const komp = RAND[b.id] && RAND[b.id][i]; if (komp) return kompSeite(b, i, form, komp);
+  const textSeite = (b, i, form, nackt = false) => {
+    const komp = RAND[b.id] && RAND[b.id][i]; if (komp) return kompSeite(b, i, form, komp, nackt);
     const p = b.seiten[i], s = el('div', 'buch-seite buch-zier ' + zierVon(b)), bf = el('div', 'buch-bildfeld'), t = el('div', 'buch-text'), innen = el('div', 'buch-text-innen');
-    bf.append(seitenBild(p, 'buch-bild'));
+    if (!nackt) bf.append(seitenBild(p, 'buch-bild'));
     innen.append(zierband(b));
     for (const z of p.satz) innen.append(el('p', 'buch-satz', L().satz(form(z))));
     if (i === b.seiten.length - 1 && !klein(b.id)) innen.append(vignette(b));
@@ -169,14 +170,13 @@ const LB_BUECHER = (() => {
     const schriftFinden = () => {
       const unten = blatt.clientHeight < 480 ? 16 : blatt.clientWidth < 500 ? 18 : 20, oben = 40;
       const folge = b.seiten.map((p, k) => [k, p.satz.join(' ').length]).sort((x, y) => y[1] - x[1]).map(x => x[0]);
-      const allePassen = (px) => {
-        blatt.style.setProperty('--buch-schrift', px + 'px');
-        for (const k of folge) { blatt.replaceChildren(textSeite(b, k, form)); if (!passt(blatt.firstChild)) return false; }
-        return true;
-      };
+      const misst = (seiten, px) => { koerper.style.setProperty('--buch-schrift', px + 'px'); return seiten.every(passt); };
       const STUFEN = [40, 36, 32, 30, 28, 26, 24, 22, 20, 18, 16].filter(px => px <= oben && px >= unten);
-      const px = STUFEN.find(allePassen) || unten;
-      blatt.style.setProperty('--buch-schrift', px + 'px');
+      const baue = (k) => textSeite(b, k, form, true), lang = folge.slice(0, 3).map(baue); blatt.replaceChildren(...lang);
+      let von = 0, bis = STUFEN.length - 1; while (von < bis) { const m = von + bis >> 1; if (misst(lang, STUFEN[m])) bis = m; else von = m + 1; }
+      const rest = folge.slice(3, 24).map(baue); if (rest.length) { blatt.replaceChildren(...rest); while (von < STUFEN.length - 1 && !misst(rest, STUFEN[von])) von++; }
+      const px = STUFEN[von];
+      koerper.style.setProperty('--buch-schrift', px + 'px');
     };
     const rollHinweis = (s) => {
       const t = s.querySelector('.buch-text'); if (!t || passt(s)) return;
@@ -194,6 +194,7 @@ const LB_BUECHER = (() => {
       const k = knopf('buch-nochmal', 'noch einmal ohne Bögen', () => { huelle.classList.add('zweites-lesen'); i = 1; zeige(-1); });
       (s.querySelector('.buch-text') || s).append(k);
     };
+    let bereit = []; const vorholen = () => { bereit = [i, i - 2].map((k) => b.seiten[k]).filter(Boolean).map((p) => { const d = daten(p.sinnBild ? p.sinnBild.s : p.bild); if (!d || !d.farbe) return null; const im = new Image(); im.src = d.farbe; im.decode().catch(() => {}); return im; }); };
     const zeige = (richtung = 0) => {
       const s = i === 0 ? titelSeite(b, form, () => zeige()) : i === ENDE ? endSeite(b, form, () => schliesse()) : textSeite(b, i - 1, form), alt = blatt.querySelector('.buch-seite');
       nochmal(s);
@@ -201,7 +202,7 @@ const LB_BUECHER = (() => {
       fussZeigen(s);
       rollHinweis(s);
       if (richtung && alt) blaettere(blatt, alt, s, richtung);
-      zur.setAttribute('aria-disabled', String(i === 0));
+      setTimeout(vorholen, 60); zur.setAttribute('aria-disabled', String(i === 0));
       merke(x => { x.seite[id] = i === ENDE ? 0 : i; if (i >= b.seiten.length) (x.gelesen = x.gelesen || {})[id] = true; });
     };
     const gehe = (d) => { if (zuGeht) return; const n = i + d; if (n < 0) return; if (n > ENDE) { schliesse(); return; } i = n; zeige(d); };

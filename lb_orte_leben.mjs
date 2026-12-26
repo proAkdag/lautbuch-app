@@ -1,10 +1,11 @@
 import { lebt, REGEL } from './lb_orte.mjs';
+import { imTakt } from './lb_takt.mjs';
 const spielt = new Map(); let bild = 0, alt = 0;
-const lauf = (jetzt) => { const ms = Math.min(50, jetzt - alt); alt = jetzt; for (const [w, q] of spielt) if (!w.isConnected) haltOrt(w); else { let an = false; for (const L of q.L) an = L.weiter(ms) || an; if (!an) haltOrt(w); } bild = spielt.size ? requestAnimationFrame(lauf) : 0; };
+const lauf = (jetzt) => { const ms = Math.min(50, jetzt - alt); alt = jetzt; for (const [w, q] of spielt) if (!w.isConnected) haltOrt(w); else { let an = false; for (const L of q.L) an = L.weiter(ms) || an; if (!an) haltOrt(w); } if (!spielt.size) bild = 0; else if ([...spielt.values()].every((q) => q.leise)) { bild = 1; imTakt(lauf); } else bild = requestAnimationFrame(lauf); };
 export function haltOrt(w) { const q = spielt.get(w); if (!q) return; spielt.delete(w); for (const L of q.L) { L.halt(); L.g.remove(); } for (const b of q.bilder) b.style.visibility = ''; q.svg.style.overflow = q.rand; q.fertig(true); }
 export function spieleOrt(w, art, wie = 'gross', { ruhig = false } = {}) {
   const bilder = [...w.querySelectorAll('image.ort-farbe')]; if (ruhig || !bilder.length || document.hidden) return Promise.resolve(false); if (spielt.has(w)) { if (wie === 'leise') return Promise.resolve(false); haltOrt(w); }
-  const svg = bilder[0].ownerSVGElement, q = { svg, bilder, rand: svg.style.overflow, L: [] };
+  const svg = bilder[0].ownerSVGElement, q = { svg, bilder, rand: svg.style.overflow, L: [], leise: wie === 'leise' };
   bilder.forEach((b, i) => { const L = lebt(i ? 'voegel' : art, { fein: true }), zahl = (n) => +b.getAttribute(n); L.g.setAttribute('transform', `translate(${zahl('x')} ${zahl('y')}) scale(${zahl('width') / 512} ${zahl('height') / 512})`); L.g.style.pointerEvents = 'none'; b.after(L.g); b.style.visibility = 'hidden'; q.L.push(L); });
   svg.style.overflow = 'visible'; spielt.set(w, q); const p = new Promise((ok) => { q.fertig = ok; }); for (const L of q.L) L[wie](); if (!bild) { alt = performance.now(); bild = requestAnimationFrame(lauf); } return p;
 }

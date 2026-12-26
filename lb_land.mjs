@@ -8,6 +8,7 @@ import { kamera } from './lb_land_fahrt.mjs';
 import { figurBild } from './lb_fig.mjs';
 import { spieleOrt, haltOrt, leiseRegie } from './lb_orte_leben.mjs';
 import { klang, ortKlang, leise } from './lb_klang.mjs';
+import { verdeckt, beiVerdeckt } from './lb_verdeckt.mjs';
 const SCHWELLE = 7;
 const HALTEN = 900;
 const AUSROLLEN = 90;
@@ -120,8 +121,9 @@ export function land(platz, daten, rufe = {}, opt = {}) {
   let wahl = null; const zeigeWahl = () => { if (wahl) { wahl.remove(); wahl = null; } if (D.figur && D.figur.wer || !(D.wahl || []).length) return; wahl = el('div', 'ld-wahl'); for (const f of D.wahl) { const b = el('img'); b.src = figurBild(f.s) || ''; b.alt = ''; b.draggable = false; const k = tippbar(el('button', '', b), () => { melde('Figur · ' + f.s); if (rufe.figur) rufe.figur(f.s); }, f.name); wahl.append(k); } wurzel.append(wahl); };
   const auftritte = (K, verzug = 0) => { if (!K.W) return; const neue = (K.D.bewohner || []).filter(b => b.von && !b.drinnen); neue.filter(b => b.von === 'ort').forEach((b, k) => { const [x, y] = PLATZ[K.ids.indexOf(b.ort)]; K.W.kommtVon(b.s, [x, y - 26], verzug + k * 380); }); K.W.ausDemHaus(neue.filter(b => b.von === 'haus').map(b => b.s), K.imHaus); K.imHaus = false; const g = K.D.figur.neu; if (g) setTimeout(() => { if (K === A) { const [x, y] = PLATZ[Math.max(0, K.ids.indexOf(g.ort))]; K.W.gabe(g.name, [x, y - 40]); } }, ruhig() ? 0 : verzug + 500); };
 
-  let meerAus = null; const meer = () => { const frei = !geschlossen && !pausiert && !document.querySelector('.lb-buch'); if (frei && !meerAus) meerAus = leise('meer', .12); else if (!frei && meerAus) { meerAus(); meerAus = null; } };
-  const deckt = new MutationObserver(meer); deckt.observe(document.body, { childList: true });
+  let meerAus = null; const meer = () => { const frei = !geschlossen && !pausiert; if (frei && !meerAus) meerAus = leise('meer', .12); else if (!frei && meerAus) { meerAus(); meerAus = null; } };
+  let abgeloest = false; const ruheSetzen = () => { const an = abgeloest || verdeckt(); if (geschlossen || !an && !pausiert) return; pausiert = an; meer(); if (!A) return; if (an) A.orte.forEach(haltOrt); if (A.W) A.W.pause(an); A.welt.querySelectorAll('.ld-lebendig').forEach(e => { if (!e.__lebt) return; if (an || !e.classList.contains('ld-sichtbar') || A.windstill) e.__lebt.pause(); else e.__lebt.play(); }); wurzel.classList.toggle('ld-ruht', an); };
+  const deckt = beiVerdeckt(ruheSetzen);
   const ortArt = (id) => WEG.teile.find(t => t.id === id).ort, leiseAus = leiseRegie(() => A ? A.orte.map((e, i) => [e, ortArt(A.ids[i])]).filter(([e]) => !e.matches('.ld-rand, .ld-nebel')) : [], { ruhig, darf: () => !pausiert && !ganz && !!A && !A.kam.faehrt });
   const api = {
     el: wurzel,
@@ -143,8 +145,8 @@ export function land(platz, daten, rufe = {}, opt = {}) {
       if (j !== i) await Promise.race([new Promise(ok => neu.W.gehe(neu.W.platzAm(j), 'lichtung', ok)), warte(12000)]); if (geschlossen || A !== neu) return; neu.W.freue(); spieleOrt(neu.orte[j], ortArt(neu.ids[j]), 'gross', { ruhig: ruhig() }); ortKlang(neu.orte[j], ortArt(neu.ids[j])); melde('angekommen · ' + neu.ids[j]); },
     heim() { if (!A) return; if (ganz) { hinein(null); return; } if (A.W) A.fliege([A.W.P[0], A.W.P[1] - 60]).then(() => A && A.W && A.W.freue()); else A.fliege(A.hierI); },
     zeige(id) { if (!A) return Promise.resolve(); const i = id ? Math.max(0, A.ids.indexOf(id)) : A.hierI; if (ganz) { hinein(i); return warte(ruhig() ? 0 : 950); } return A.fliege(i); },
-    ruhe(an) { pausiert = an; meer(); if (!A) return; if (an) A.orte.forEach(haltOrt); if (A.W) A.W.pause(an); A.welt.querySelectorAll('.ld-lebendig').forEach(e => { if (!e.__lebt) return; if (an || !e.classList.contains('ld-sichtbar')) e.__lebt.pause(); else e.__lebt.play(); }); wurzel.classList.toggle('ld-ruht', an); },
-    zu() { if (geschlossen) return; geschlossen = true; deckt.disconnect(); meer(); leiseAus(); flug = null; clearTimeout(tR); mass.disconnect(); removeEventListener('pointermove', mausZug); removeEventListener('pointerup', mausLos); clearTimeout(tS); removeEventListener('pointermove', ganzZug); removeEventListener('pointerup', ganzLos); removeEventListener('pointercancel', ganzLos); for (const K of [...seiten]) K.schluss(); A = null; wurzel.remove(); },
+    ruhe(an) { abgeloest = !!an; ruheSetzen(); },
+    zu() { if (geschlossen) return; geschlossen = true; deckt(); meer(); leiseAus(); flug = null; clearTimeout(tR); mass.disconnect(); removeEventListener('pointermove', mausZug); removeEventListener('pointerup', mausLos); clearTimeout(tS); removeEventListener('pointermove', ganzZug); removeEventListener('pointerup', ganzLos); removeEventListener('pointercancel', ganzLos); for (const K of [...seiten]) K.schluss(); A = null; wurzel.remove(); },
     get _() { return A; }, _hinaus: hinaus, _hinein: hinein, get _ganz() { return ganz; }, _treffer: treffer
   };
   const mass = new ResizeObserver(() => { if (!A || geschlossen || wurzel.clientWidth === A.breit && wurzel.clientHeight === A.hoch || !wurzel.clientWidth) return; clearTimeout(tR); tR = setTimeout(() => { if (geschlossen || !A) return; const alt = A, fern = ganz; if (fern) hinein(null, true); A = seite(D, { P: alt.W ? [...alt.W.P] : null, davor: alt.box }); alt.schluss(); if (A.W) A.springe([A.W.P[0], A.W.P[1] - 40]); if (fern) hinaus(true); A.zeigeHeim(); }, 160); });

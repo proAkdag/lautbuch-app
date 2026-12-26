@@ -23,7 +23,7 @@ export function weltDaten(a, stand, { neuAm = null, ausgezogen = [], gabe = fals
   });
   const fs = figurStand(), hat = mbHat(), wer = figurVon(fs.wer) ? fs.wer : null, frisch = gabe && wer ? hat.filter((m) => !fs.gezeigt.includes(mbId(m))).pop() : null;
   const ortDer = (m) => (WEG.teile.find((w) => { const o = ortVon(w); return o && o.t.id === m[0] && o.ids.includes(m[1]); }) || {}).id;
-  return { orte, bewohner, feuer: wiederholenPool().size > 1, haus: zimmerDa ? { neu: a.imZimmerNeu() } : null,
+  return { orte, bewohner, feuer: wiederholenPool.da(), haus: zimmerDa ? { neu: a.imZimmerNeu() } : null,
     figur: wer ? { wer, traegt: hat.map((m) => m[2]), neu: frisch ? { name: frisch[2], ort: ortDer(frisch) } : null } : null,
     wahl: wer ? [] : figurWahlen().map((f) => ({ s: f.s, name: f.name })) };
 }
@@ -54,6 +54,7 @@ export function weltModul(a) {
     einziehen: (s) => { const e = window.LB_ZIMMER.einziehen(s, a.zimmerApi()); if (e && e.drin) setTimeout(() => karte && karte.neu(frisch({ ausgezogen: e.raus ? [e.raus] : [] })), 0); return !!(e && e.drin); },
     figur: (s) => { schreib(FIGUR_KEY, { wer: s, gezeigt: mbHat().map(mbId) }); karte.neu(frisch()); },
   };
+  for (const n of ['ort', 'truhe', 'staffelei', 'radio', 'buch', 'kiesel', 'feuer', 'haus']) { const f = rufe[n]; rufe[n] = (...x) => { if (!a.unterwegs()) f(...x); }; }
   function zeichne(platz, neu) {
     const ausgezogen = zimmerDa && window.LB_ZIMMER.auszug ? window.LB_ZIMMER.auszug(a.zimmerApi()) : [];
     const k = karte = land(platz, neu ? weltDaten(a, wegStand(neu.id), { ausgezogen }) : frisch({ ausgezogen, gabe: true }), rufe,

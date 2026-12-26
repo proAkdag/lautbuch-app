@@ -99,12 +99,18 @@
     .knopf.kt-werkzeug-knopf { width: 40px; height: 38px; }
     .kt-werkzeug { top: -50px; right: 60px; max-width: none; flex-wrap: nowrap; }
     .raum.raum-tisch { overflow: visible; }
+    .kt-werkzeug:has(> :nth-child(4)) { max-width: calc(100% - 66px); flex-wrap: wrap; }
+    @media (max-width: 630px) { .kt-werkzeug { max-width: calc(100% - 66px); flex-wrap: wrap; } }
     .kt-platte { padding: 8px; gap: 6px 12px; grid-template-columns: 74px minmax(0, 1fr) 74px; }
     .kt-karte { border-radius: 20px; max-width: 100cqw; }
     .knopf.kt-schale, .knopf.kt-gelesen { height: 48px; font-size: 16px; min-width: 150px; } .kt-schale-bild { width: 52px; height: 32px; }
     .knopf.kt-zurueck { width: 44px; height: 44px; }
     .knopf.schienen-knopf.ding { width: 50px; min-height: 50px; } .schienen-bild { width: 36px; height: 32px; }
   }
+
+  @media (max-height: 500px) and (max-width: 710px) and (orientation: landscape) { body.im-tisch .reiter-tuer:not([aria-pressed="true"]) .mit-symbol > span { display: none; } }
+  @media (max-height: 500px) and (max-width: 655px) and (orientation: landscape) { body.im-tisch .reiter-tuer .mit-symbol > span { display: none; } }
+  @media (max-height: 500px) and (max-width: 600px) and (orientation: landscape) { .kt-kopf .knopf.reiter { padding-inline: 5px; } .raum-tisch > .kt-kopf { gap: 2px; } }
 }
 
 @media (prefers-reduced-motion: reduce) {

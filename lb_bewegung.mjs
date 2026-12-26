@@ -18,6 +18,8 @@ export const GEIST_FARBEN = ['--papier', '--karte', '--blatt', '--tinte', '--tin
 export const geist = (b) => {
   const k = b.cloneNode(true);
   k.classList.add('geist'); k.setAttribute('aria-hidden', 'true'); k.inert = true;
+  const leer = k.querySelectorAll('canvas'); if (leer.length) b.querySelectorAll('canvas').forEach((c, i) => { if (c.width && c.height && leer[i]) leer[i].getContext('2d')?.drawImage(c, 0, 0); });
+  if (leer.length) setTimeout(() => leer.forEach((c) => { c.width = c.height = 0; }), 3000);
   const bs = getComputedStyle(b);
   for (const p of GEIST_FEST) k.style[p] = bs[p];
   for (const v of GEIST_FARBEN) k.style.setProperty(v, bs.getPropertyValue(v));
@@ -32,6 +34,7 @@ export const geist = (b) => {
   const takt = (b.getAnimations ? b.getAnimations({ subtree: true }) : []).filter(a => a.animationName && a.effect && a.effect.target)
     .map(a => [els.indexOf(a.effect.target), a.animationName, a.effect.pseudoElement || '', a.currentTime]);
   if (takt.length) k.__takt = takt;
+  const roll = els.map((e, i) => [i, e.scrollLeft, e.scrollTop]).filter(x => x[1] || x[2]); if (roll.length) k.__roll = roll;
   const kels = [k, ...k.querySelectorAll('*')];
   for (const a of (b.getAnimations ? b.getAnimations({ subtree: true }) : [])) {
     if (!a.transitionProperty || !a.effect || !a.effect.target || a.effect.pseudoElement) continue;
@@ -42,6 +45,7 @@ export const geist = (b) => {
   return k;
 };
 export const geistTakt = (k) => {
+  if (k.__roll) { const alle = [k, ...k.querySelectorAll('*')]; for (const [i, l, o] of k.__roll) { const e = alle[i]; if (!e) continue; e.style.scrollBehavior = 'auto'; e.scrollLeft = l; e.scrollTop = o; } }
   if (!k.__takt || !k.getAnimations) return;
   const els = [k, ...k.querySelectorAll('*')];
   for (const a of k.getAnimations({ subtree: true })) {
