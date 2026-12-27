@@ -6,7 +6,7 @@ import LB_BILDDATEN from './lb_bilder_daten.mjs';
 import LAUTBUCH_FOLGE from './lb_folge.mjs';
 import { ruhig } from './lb_bewegung.mjs';
 import { weich } from './lb_regung.mjs';
-import { knopf } from './lb_knopf.mjs';
+import { platte, dingFeld, nebenKnopf } from './lb_platte.mjs';
 import { klang } from './lb_klang.mjs';
 import { licht, speichern } from './lb_speicher.mjs';
 import WEG from './lb_weg.mjs';
@@ -127,9 +127,7 @@ export function schatzModul(_A) {
     leer();
     document.body.classList.add('ohne-unten', 'auf-schatz');
     if (opt.galerie) galerieKopf('Schatz'); else oben.append(ortChip(ortZu(teil, 'boss'), null));
-    const box = el('div', 'schatz');
-    box.dataset.ort = 'schatz'; box.dataset.haupt = '';
-    const truhe = el('div', 'schatz-truhe'); const tb = WEG.dingBild(ruhig() ? 'truhe-offen' : 'truhe', 84); truhe.append(tb);
+    const tb = WEG.dingBild(ruhig() ? 'truhe-offen' : 'truhe', 84);
     if (!ruhig()) { klang('truhe_auf', 426);
       let t0 = 0; const auf = (t) => { t0 ||= t + 350; const u = Math.min(1, Math.max(0, (t - t0) / 1100)); tb.auf(weich(u)); if (u < 1 && (tb.isConnected || t < t0)) requestAnimationFrame(auf); }; requestAnimationFrame(auf); }
     const buehne = el('div', 'schatz-buehne'), blatt = el('div', 'schatzblatt');
@@ -142,29 +140,23 @@ export function schatzModul(_A) {
       blatt.classList.toggle('gleitet', !!gleiten && !ruhig());
       blatt.style.transform = `translate(-50%, -50%) scale(${(seite / SCHATZ_SEITE).toFixed(4)}) rotate(${griff * 90 + ausgleich}deg)`;
     };
-    const drehen = knopf('schatz-knopf', [sym('drehen'), el('span', null, 'drehen')], () => { griff++; setzen(true); }, 'Blatt drehen');
-    const drucken = knopf('schatz-knopf', 'drucken', () => schatzDrucken(blatt), 'Schatzblatt drucken');
-    const werkzeug = el('div', 'schatz-werkzeug'); werkzeug.append(drehen, drucken);
-    box.append(truhe, buehne, werkzeug);
-    main.append(box);
+    const drehen = nebenKnopf('drehen', () => { griff++; setzen(true); }, sym('drehen'), 'schatz-knopf'); drehen.setAttribute('aria-label', 'Blatt drehen');
+    const drucken = nebenKnopf('drucken', () => schatzDrucken(blatt), undefined, 'schatz-knopf'); drucken.setAttribute('aria-label', 'Schatzblatt drucken');
+    const T = platte({ bereich: 'schatz', ort: 'schatz', links: [dingFeld(tb)], mitte: buehne, offen: true, rechts: [drehen, drucken] });
+    main.append(T.el);
     schatzLegen(blatt, teil);
     const quelle = screen.orientation || window, ereignis = screen.orientation ? 'change' : 'orientationchange';
     const messen = () => {
       if (!blatt.isConnected) return;
-      const cs = getComputedStyle(main), quer = matchMedia(SCHATZ_QUER).matches;
-      const W = main.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      const H = window.innerHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-      const neben = Math.max(truhe.offsetWidth, werkzeug.offsetWidth) + 20, drueber = truhe.offsetHeight + werkzeug.offsetHeight + 28;
-      seite = Math.max(160, Math.floor(quer ? Math.min(H, W - neben) : Math.min(W, H - drueber)));
+      seite = Math.max(160, Math.floor(Math.min(T.karte.clientWidth, T.karte.clientHeight)));
       buehne.style.width = buehne.style.height = seite + 'px';
       setzen(false);
     };
     const ro = new ResizeObserver(messen);
-    messen(); ro.observe(main);
+    messen(); ro.observe(T.karte);
     quelle.addEventListener(ereignis, messen);
     _A.abbau.push(() => { ro.disconnect(); quelle.removeEventListener(ereignis, messen); });
   }
-  const SCHATZ_QUER = '(orientation: landscape) and (min-aspect-ratio: 5/4)';
 
   schatz = sanft(schatz, 'beiTipp');
   return { schatz };

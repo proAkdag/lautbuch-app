@@ -2,7 +2,9 @@ import LB from './lb_schrift.mjs';
 import './lb_symbole.mjs';
 import './lb_bilder.mjs';
 import { ruhig, anim, kommt } from './lb_bewegung.mjs';
-import { knopf, mitSymbol } from './lb_knopf.mjs';
+import { knopf } from './lb_knopf.mjs';
+import { platte, dingFeld, rundKnopf } from './lb_platte.mjs';
+import { ding, brenne } from './lb_dinge.mjs';
 import { schreib } from './lb_speicher.mjs';
 import { schleife } from './lb_ton.mjs';
 import WEG from './lb_weg.mjs';
@@ -23,15 +25,13 @@ export function wiederholenModul(_A) {
     oben.append(titelZeile('Am Feuer'));
     schieneSetzen('feuer');
     const pool = wiederholenPool(), karten = gewichtetZiehen(pool, WIEDERHOLEN_KARTEN);
-    const szene = el('div', 'fe-szene'); szene.dataset.haupt = ''; szene.dataset.ort = 'wiederholen';
-    const schein = el('div', 'fe-schein'), punkte = el('div', 'fe-punkte'), mitte = el('div', 'kt-mitte');
-    schein.setAttribute('aria-hidden', 'true'); punkte.setAttribute('aria-hidden', 'true');
-    karten.forEach(() => punkte.append(el('i', 'fe-punkt')));
-    const gelesenK = knopf('kt-gelesen', mitSymbol('haken', 'gelesen'), () => gelesen(), 'gelesen');
-    const zurueckK = knopf('kt-zurueck', LB.sym('zurueck'), () => zurueck(), 'vorige Karte');
-    const fuss = el('div', 'kt-fuss'); fuss.append(zurueckK, gelesenK);
-    szene.append(schein, punkte, mitte, fuss);
-    main.append(szene);
+    const mitte = el('div', 'kt-mitte'), schein = el('div', 'fe-schein'), feuer = ding('feuer', 'fe-feuer');
+    schein.setAttribute('aria-hidden', 'true');
+    const zurueckK = rundKnopf(LB.sym('zurueck'), () => zurueck(), 'vorige Karte', 'kt-zurueck');
+    const T = platte({ bereich: 'feuer', ort: 'wiederholen', klasse: 'fe-szene', serie: { ziel: karten.length }, links: [dingFeld(feuer)], mitte, offen: true,
+      haupt: { wort: 'gelesen', zeichen: 'haken', tu: () => gelesen(), klasse: 'kt-gelesen' }, neben: [zurueckK] });
+    const szene = T.el; szene.prepend(schein);
+    main.append(szene); brenne(feuer, () => lebt);
 
     let i = 0, k = null, gesperrt = false, lebt = true;
     const feuerAus = schleife('feuer'); _A.abbau.push(() => { lebt = false; feuerAus(); });
@@ -42,7 +42,7 @@ export function wiederholenModul(_A) {
     });
     const passen = () => { if (k && k.isConnected) { textPassen(k); randMessen(k); mittigAlle(k); } };
     const standZeigen = () => {
-      [...punkte.children].forEach((p, n) => { p.classList.toggle('glueht', n < i); p.classList.toggle('jetzt', n === i); });
+      T.serie(karten.map((_, n) => n < i ? 'gold' : n === i ? 'jetzt' : ''));
       szene.style.setProperty('--glut', String(karten.length ? i / karten.length : 1));
       ruhe(zurueckK, i === 0);
     };
@@ -69,13 +69,14 @@ export function wiederholenModul(_A) {
     }
     function ende() {
       schreib(FEUER_KEY, heute());
+      T.neben(); T.haupt({ wort: 'weiterlesen', zeichen: 'vor', tu: () => weiterLesen(), ruht: true }); setTimeout(() => T.haupt({ ruht: false }), ruhig() ? 300 : 900);
       const alt = k; k = null; szene.classList.add('brennt');
       const a = ruhig() ? null : anim(alt, [{ transform: 'none', opacity: 1 }, { transform: 'translate(0, -6%) scale(.96)', opacity: 0 }], { duration: 340, fill: 'forwards' });
       setTimeout(() => { alt.remove(); if (!lebt) return;
         const lz = lesezeichen(), t = lz && TEILE[lz.teil], lv = t && t.level.find(x => x.id === lz.level), o = lv && ortZu(t, lv.id);
         const inhalt = el('span', 'fe-ziel-bild');
         if (o) { const z = el('span', 'fe-ziel-zeichen'); z.append(faerbe(o.w.teil ? o.w.zeichen.join('') : t.zeichen)); inhalt.append(WEG.ortBild(o.w.ort, 'gross', o.w.voegel), z); }
-        const w = knopf('fe-weiter', [inhalt, el('span', 'fe-weiter-wort', mitSymbol('vor', 'weiterlesen'))], () => weiterLesen(), 'weiterlesen');
+        const w = knopf('fe-weiter', inhalt, () => weiterLesen(), 'weiterlesen');
         mitte.append(w); mittigAlle(w); kommt(w, 60, 16, 520);
       }, a ? 360 : 0);
     }

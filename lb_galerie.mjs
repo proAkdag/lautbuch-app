@@ -1,4 +1,6 @@
-import { radioDa, radioLicht } from './lb_radio.mjs';
+import { radioImZimmer, radioLicht, stimme } from './lb_radio.mjs';
+import { aufnahme, fertigStand, festhalten, hatBild, hatSchild, hatTon, istFertig, namensSchild, schreibplatzFrei, tonZeichen } from './lb_fertig.mjs';
+import { hoerModus, schweig, sprich } from './lb_ton.mjs';
 import LB from './lb_schrift.mjs';
 import './lb_symbole.mjs';
 import './lb_bilder.mjs';
@@ -18,7 +20,7 @@ export function galerieModul(_A) {
   const level = (...x) => _A.level(...x);
   const ueben = (...x) => _A.ueben(...x);
   const bilderRaum = (...x) => _A.bilderRaum(...x);
-  const tippenFrei = (...x) => _A.tippenFrei(...x);
+  const schreiben = (...x) => _A.schreiben(...x);
   const ruhe = (...x) => _A.ruhe(...x);
   const wiederholen = (...x) => _A.wiederholen(...x);
   const schatz = (...x) => _A.schatz(...x);
@@ -28,9 +30,9 @@ export function galerieModul(_A) {
   const sammle = (woerter) => {
     const g = lies(GALERIE_KEY, {}) || {}; let neu = false;
     for (const w of woerter) { const k = bildSchluessel(w); if (!g[k]) { g[k] = 1; neu = true; } }
-    if (neu) { schreib(GALERIE_KEY, g); if (window.LB_VORLADEN) setTimeout(window.LB_VORLADEN.starten, 3000); }
+    if (neu) { schreib(GALERIE_KEY, g); festhalten(); if (window.LB_VORLADEN) setTimeout(window.LB_VORLADEN.starten, 3000); }
   };
-  const istGesammelt = (teil, w, g) => !!(licht[teil.id].bilder || licht[teil.id].tippen || g[bildSchluessel(w)]);
+  const istGesammelt = (teil, w, g) => hatBild(teil, w, g);
   const galerieOrte = () => {
     const stand = wegStand(), schon = new Set(), liste = [];
     for (const w of WEG.teile) {
@@ -108,7 +110,12 @@ export function galerieModul(_A) {
     document.body.classList.add('auf-welt', 'in-galerie');
     oben.append(titelZeile('Galerie'));
     schieneSetzen('galerie');
-    const g = lies(GALERIE_KEY, {}) || {};
+    const g = lies(GALERIE_KEY, {}) || {}, fertig_ = fertigStand();
+    const sage = async (t, wort, z) => {
+      const a = aufnahme(t, wort); if (!a) return; hoerModus(true); const d = await sprich(a.ort, a.k, stimme());
+      if (!wand.isConnected) { schweig(); return; } if (d) { z.classList.add('klingt'); setTimeout(() => z.classList.remove('klingt'), d); }
+    };
+    _A.beimGehen(() => hoerModus(false));
     const wand = el('div', 'galerie');
     wand.dataset.haupt = ''; wand.dataset.ort = 'galerie';
     const gewaehlt = galerieWahl, gesammelt = [];
@@ -120,14 +127,17 @@ export function galerieModul(_A) {
       const reihe = el('div', 'galerie-reihe');
       for (const wort of pool) {
         if (istGesammelt(t, wort, g)) {
-          const k = knopf('galerie-bild', bild(bildSchluessel(wort), '', 'farbe', true), () => {
+          const klingt = hatTon(t, wort, fertig_) ? tonZeichen() : null;
+          const k = knopf('galerie-bild' + (istFertig(t, wort, fertig_, g) ? ' golden' : ''), bild(bildSchluessel(wort), '', 'farbe', true), () => {
+            if (klingt) sage(t, wort, klingt);
             const an = !gewaehlt.has(wort);
             if (an) gewaehlt.add(wort); else gewaehlt.delete(wort);
             k.classList.toggle('gewaehlt', an); k.setAttribute('aria-pressed', String(an));
           }, wort);
           k.setAttribute('aria-pressed', String(gewaehlt.has(wort))); k.classList.toggle('gewaehlt', gewaehlt.has(wort));
           k.dataset.wort = wort; k.dataset.teil = t.id;
-          gesammelt.push([wort, t]); reihe.append(k);
+          const stueck = el('div', 'galerie-stueck'); stueck.append(k); if (klingt) stueck.append(klingt); if (hatSchild(t, wort, fertig_)) stueck.append(namensSchild(wort));
+          gesammelt.push([wort, t]); reihe.append(stueck);
         } else { const f = el('div', 'galerie-leer'); f.setAttribute('aria-hidden', 'true'); f.append(el('i', 'galerie-nebel')); reihe.append(f); }
       }
       const szenen = [...t.level, t.boss].filter(Boolean)
@@ -177,8 +187,7 @@ export function galerieModul(_A) {
     const ueben = knopf('galerie-ueben', [sym('bild'), el('span', null, 'Üben')], () => {
       const ws = auswahl().filter(([w]) => !szeneVon.has(w)); if (!ws.length) return;
       const teile = [...new Set(ws.map(([, t]) => t))];
-      bilderRaum(teile[0], { galerie: true, pool: ws.map(([w]) => w), ablenker: [...new Set(teile.flatMap(t => ablenkerWoerter(t)))],
-        tippen: ws.every(([, t]) => tippenFrei(t)) });
+      bilderRaum(teile[0], { galerie: true, pool: ws.map(([w]) => w), ablenker: [...new Set(teile.flatMap(t => ablenkerWoerter(t)))] });
     }, 'Üben');
     const farbig = knopf('galerie-druck', 'farbig drucken', () => { const ws = auswahl(); if (ws.length) druckRaum(ws.map(([w]) => w), 'farbe'); }, 'farbig drucken');
     const malen = knopf('galerie-druck', 'zum Ausmalen', () => { const ws = auswahl(); if (ws.length) druckRaum(ws.map(([w]) => w), 'linie'); }, 'zum Ausmalen');
@@ -242,7 +251,9 @@ export function galerieModul(_A) {
   const buchAuf = (id, zu, von) => window.LB_BUECHER && window.LB_BUECHER.oeffne(id, { zu, von });
   const zimmerApi = () => ({ licht, TEILE, WEG, wegStand, bewohner: bewohnerJetzt(), lies, schreib, ruhig,
     weg: () => weg(), galerieOrte, istGesammelt, schatz: (t) => schatz(t),
-    radio: { orte: () => LAUTBUCH_FOLGE.FOLGE.map(f => TEILE[f.teil]).filter(t => t && radioDa(t) && licht[t.id].boss).map(t => ({ t, w: (ortZu(t, 'boss') || {}).w, licht: radioLicht(t) })), oeffne: (t) => radio(t) },
+    radio: { orte: () => LAUTBUCH_FOLGE.FOLGE.map(f => TEILE[f.teil]).filter(t => t && radioImZimmer(t) && licht[t.id].boss).map(t => ({ t, w: (ortZu(t, 'boss') || {}).w, licht: radioLicht(t) })), oeffne: (t) => radio(t) },
+    bilder: { orte: () => LAUTBUCH_FOLGE.FOLGE.map(f => TEILE[f.teil]).filter(t => t && licht[t.id].boss && bildPool(t).length).map(t => ({ t, w: (ortZu(t, 'boss') || {}).w, licht: licht[t.id].bilder ? 'gold' : licht[t.id].bilderOffen ? '' : 'jetzt' })), oeffne: (t) => bilderRaum(t) },
+    schreiben: () => schreiben(), schreibplatzFrei,
     laute: () => sammlung(), galerie: () => galerie(),
     figur: { wer: () => figurStand().wer, bild: (s) => { const f = figurVon(s); return f ? figurBild(f) : null; },
       wahl: () => figurWahlen().map(f => ({ s: f.s, name: f.name, bild: figurBild(f) })),
@@ -346,7 +357,7 @@ export function galerieModul(_A) {
   let weltNeu = null;
   const welt = () => weltNeu ||= weltModul({ unterwegs: _A.unterwegs, WEG, ortVon, perlenVon, bildPool, wegStand, FIGUR_KEY, figurStand, figurVon, figurWahlen, figurBewohner, mbHat, mbId, wiederholenPool, ruhig, nachRegal, buchAuf, zimmerApi,
     zimmerDa: zimmerDa && !!window.LB_ZIMMER, imZimmerNeu: () => !!(window.LB_ZIMMER.neu && window.LB_ZIMMER.neu(zimmerApi())), beimGehen: _A.beimGehen,
-    titel, level, schatz, bilderRaum, radio, wiederholen, zimmer: () => zimmer(), finale: () => finale(null), lesezeichenWeiter });
+    titel, level, schatz, bilderRaum, radio, schreiben, wiederholen, zimmer: () => zimmer(), finale: () => finale(null), lesezeichenWeiter });
   const weltHeim = () => { const k = weltNeu && weltNeu.karte(); if (!k || !document.body.classList.contains('auf-weg')) return false; k.heim(); return true; };
   const weltVerdeckt = () => { if (weltNeu) weltNeu.verdeckt(); };
   function lesezeichenWeiter(w) {

@@ -1,40 +1,21 @@
 import LB from './lb_schrift.mjs';
-import './lb_symbole.mjs';
-import './lb_bilder.mjs';
 import { kommt, geht } from './lb_bewegung.mjs';
-import { knopf } from './lb_knopf.mjs';
-import { lies, schreib } from './lb_speicher.mjs';
-import './lb_lernweg_daten.mjs';
-const TEILE =  (window).LAUTBUCH_TEILE;
-const { el, sym } = LB;
+import { rundKnopf } from './lb_platte.mjs';
+const { el } = LB;
 
 export function hinweisModul(_A) {
   const { main } = _A;
-  const HINWEIS_KEY = 'lautbuch.hinweis.gesehen.v1';
-  function hinweisKarte(lv, opt = {}) {
-    const gesehen = lies(HINWEIS_KEY, []) || [];
-    const id = Object.keys(TEILE).find(t => TEILE[t].level.includes(lv) || TEILE[t].boss === lv) + '|' + lv.id;
-    const offen = main.querySelector('.hinweis-karte');
-    if (opt.immer && offen) { geht(offen, 10).then(() => offen.remove()); return; }
-    if (offen) return;
-    if (gesehen.includes(id) && !opt.immer) return;
-    const k = el('div', 'hinweis-karte');
-    k.setAttribute('role', 'note'); k.dataset.hid = id;
-    k.append(sym('hinweis'), el('span', null, lv.hinweis), knopf('ikon schliessen', '×', () => {
-      schreib(HINWEIS_KEY, [...gesehen, id]); geht(k, 10).then(() => k.remove());
-    }, 'Hinweis schließen'));
-    main.append(k);
-    const tuer = document.body.classList.contains('im-tisch') && document.querySelector('.ueben-tuer'), r = tuer && tuer.getBoundingClientRect();
-    if (r && k.offsetHeight > r.top + 4 && k.offsetHeight < r.bottom) k.style.minHeight = Math.ceil(r.bottom + 2) + 'px';
-    kommt(k, opt.immer ? 0 : 500, opt.immer ? 8 : 12, opt.immer ? 220 : 420);
+  const offen = () =>  (main.querySelector('.hinweis-karte'));
+  const hinweisZu = () => { const k = offen(); if (k) geht(k, 10).then(() => k.remove()); };
+  function hinweisKarte(lv) {
+    if (offen()) { hinweisZu(); return; }
+    const tuch = main.querySelector('.pl-tuch'); if (!tuch) return;
+    const k = el('div', 'pl-karte hinweis-karte'), kopf = el('div', 'hinweis-kopf'); k.setAttribute('role', 'note');
+    kopf.append(el('span', 'hinweis-i', 'i'), el('span', null, 'Für die Begleitung')); k.append(kopf, el('p', 'hinweis-text', lv.hinweis), rundKnopf('×', hinweisZu, 'Hinweis schließen')); tuch.append(k); passe(k); kommt(k, 0, 10, 260);
   }
-  const hinweisZu = () => {
-    const k = main.querySelector('.hinweis-karte'); if (!k) return;
-    const g = lies(HINWEIS_KEY, []) || [];
-    if (k.dataset.hid && !g.includes(k.dataset.hid)) schreib(HINWEIS_KEY, [...g, k.dataset.hid]);
-    geht(k, 10).then(() => k.remove());
-  };
-
+  function passe(k) { const t =  (k.querySelector('.hinweis-text')); for (let s = 23; s >= 13; s -= .5) { t.style.fontSize = s + 'px'; if (k.scrollHeight <= k.clientHeight + 1 && k.firstElementChild.getBoundingClientRect().top >= k.getBoundingClientRect().top + 14) break; } }
+  addEventListener('resize', () => { const k = offen(); if (k) passe(k); });
+  main.addEventListener('click', (e) => { const k = offen(); if (k && !k.contains( (e.target))) { e.stopImmediatePropagation(); e.preventDefault(); hinweisZu(); } }, true);
 
   return { hinweisKarte, hinweisZu };
 }

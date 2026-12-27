@@ -1,213 +1,56 @@
 
-.radio-raum { --r-schrift: clamp(44px, min(13.2vw, calc(17.6 * var(--vh))), 150px);
-  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; width: 100%; height: calc(100 * var(--vh) - var(--oben-voll, 72px) - var(--schiene-unten, 0px) - env(safe-area-inset-bottom, 0px) - 24px); }
-.radio-raum .r-wahl { display: flex; justify-content: center; gap: 12px; }
-.radio-raum .knopf.r-stufe { padding: 4px 10px; min-width: 76px; min-height: 56px; border-radius: 16px; }
-.radio-raum .r-stufe-bild { width: 64px; height: 44px; }
-.radio-raum .knopf.r-stufe.hier { border-color: var(--tinte-60); box-shadow: 0 0 0 4px var(--tinte-licht); }
-.radio-raum .knopf.r-stufe.gold { border-color: var(--gold); background: var(--gold-grund); }
+.pl .r-blatt { --r-w: calc(min(33cqh, 19cqw, 124px) * var(--s, 1)); gap: calc(6px * var(--s, 1)); }
+@container karte (max-aspect-ratio: 1/1) { .pl .r-blatt { --r-w: calc(min(20cqh, 23cqw, 130px) * var(--s, 1)); } }
 
-body.auf-radio { --r-boden: 24%; --r-kante: 76%; background: linear-gradient(rgb(60 35 15 / .55), rgb(60 35 15 / .55)) 50% var(--r-kante) / 100% 3px no-repeat, linear-gradient(rgb(246 240 228 / .3), rgb(246 240 228 / .3)) 50% 100% / 100% var(--r-boden) no-repeat, linear-gradient(rgb(60 35 15 / .18), rgb(60 35 15 / 0) 30%) 50% 100% / 100% var(--r-boden) no-repeat, url(start/st-holz-oben.jpg) 50% 100% / 100% var(--r-boden) no-repeat,
-  linear-gradient(rgb(246 240 228 / .5), rgb(246 240 228 / .5)), url(start/n-tapete.svg) 50% 0 / clamp(120px, 15vmax, 190px), url(start/st-wand-quer.jpg) 50% 70% / cover no-repeat, #f1e4cc; background-attachment: fixed; }
-.radio-raum .r-buehne { display: grid; grid-template-columns: minmax(200px, 33%) 1fr; align-items: stretch; min-height: 0; gap: clamp(12px, 3vw, 40px); }
-.radio-raum .r-ecke { position: relative; display: flex; flex-direction: column; align-items: center; justify-self: center; align-self: end; width: 100%; }
-.radio-raum .r-oben { position: relative; display: flex; align-items: flex-end; justify-content: center; width: 100%; z-index: 2; }
-.radio-raum .r-stueck { display: block; height: auto; pointer-events: none; -webkit-user-select: none; user-select: none; }
-.radio-raum .r-stueck.vase { position: absolute; right: 0; bottom: 0; width: 15%; }
-.radio-raum .r-stueck.rahmen { position: absolute; left: -2%; top: -16%; width: 26%; z-index: 0; }
-.radio-raum .r-stueck.deckchen { width: 76%; margin-top: -4.5%; z-index: 1; }
-.radio-raum .r-stueck.kommode { width: 100%; margin-top: -8.5%; }
-.radio-raum .r-ecke::before { content: ''; position: absolute; inset: -18% -30% 0; background: radial-gradient(closest-side, rgb(255 226 160 / .55), rgb(255 226 160 / 0)); pointer-events: none; }
-.radio-raum .r-radio { position: relative; width: 66%; max-height: calc(calc(100 * var(--vh)) - var(--oben-voll, 72px) - 280px); aspect-ratio: 180 / 210; z-index: 2; }
-.radio-raum .r-blatt { --r-w: calc(var(--r-schrift) * var(--r-skala, 1)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; max-width: 100%; min-width: min(100%, calc(var(--r-w) * 4.4));
-  padding: clamp(8px, calc(1.6 * var(--vh)), 18px) clamp(14px, 2.6vw, 34px); background: var(--karte); border: 2px solid var(--rand); border-radius: 18px;
-  box-shadow: 4px 7px 0 rgb(42 37 32 / .09), 0 18px 40px -10px rgb(60 35 15 / .22); transform-origin: 0% 50%; }
-.radio-raum .r-blatt[hidden] { display: none; }
-.radio-raum .r-blatt.kommt { animation: r-kommt .65s cubic-bezier(.2, .8, .3, 1) both; }
-@keyframes r-kommt { from { translate: -38% 10%; scale: .35; rotate: -5deg; opacity: 0; } 60% { opacity: 1; } }
-.radio-raum .r-melodie { position: absolute; left: 10%; right: -40%; top: -70%; height: 110%; pointer-events: none; z-index: 3; }
-.radio-raum .r-note { position: absolute; bottom: 0; width: 15%; color: var(--gold); filter: drop-shadow(0 0 5px rgb(246 211 107 / .9)); opacity: 0; animation: r-steigt 2.8s ease-out infinite; }
-.radio-raum .r-note.n0 { left: 6%; --dx: -30%; } .radio-raum .r-note.n1 { left: 30%; --dx: 20%; animation-delay: .4s; } .radio-raum .r-note.n2 { left: 54%; --dx: -15%; animation-delay: .8s; }
-.radio-raum .r-note.n3 { left: 76%; --dx: 35%; animation-delay: 1.2s; } .radio-raum .r-note.n4 { left: 18%; --dx: 10%; animation-delay: 1.6s; } .radio-raum .r-note.n5 { left: 64%; --dx: -25%; animation-delay: 2s; } .radio-raum .r-note.n6 { left: 42%; --dx: 25%; animation-delay: 2.4s; }
-@keyframes r-steigt { 0% { opacity: 0; translate: 0 0; scale: .5; } 15% { opacity: 1; } 100% { opacity: 0; translate: calc(var(--dx) + 60%) -260%; scale: 1.25; rotate: 12deg; } }
-.radio-raum .radio-bild { display: block; width: 100%; height: 100%; }
-.radio-raum .radio-bild .r-glut { transition: opacity .6s ease; }
-.radio-raum .radio-bild.an .r-glut { opacity: .5; }
-.radio-raum .radio-bild .r-lampe { transition: fill .4s ease; }
-.radio-raum .radio-bild.an .r-lampe { fill: #f6d36b; }
-.radio-raum .radio-bild:not(.an) .r-stoff { fill: #cdb88c; }
-.radio-raum .radio-bild.spricht .r-glut { opacity: calc(.42 + var(--pegel, 0) * .55); transition: none; }
-.radio-raum .r-welle { position: absolute; left: 36%; top: 24%; width: 28%; height: 9%; overflow: visible; pointer-events: none; z-index: 3; animation: r-welle 1.1s ease-out forwards; transform: scaleY(-1); }
-.radio-raum .r-welle path { stroke: var(--gold); stroke-width: 9; opacity: .8; }
+.pl .r-radio { position: relative; transform-origin: 50% 100%; } .pl .r-radio > .radio-bild { max-height: none; width: auto; height: min(150px, calc(19 * var(--vh))); max-width: 100%; margin-inline: auto; overflow: visible; }
+.pl .knopf.r-radio-k { position: absolute; inset: 0; width: auto; height: auto; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 40% 40% 8px 8px; background: transparent; box-shadow: none; }
+.radio-bild .r-glut { transition: opacity .6s ease; } .radio-bild.an .r-glut { opacity: .5; } .radio-bild .r-lampe { transition: fill .4s ease; } .radio-bild.an .r-lampe { fill: #f6d36b; }
+.pl .radio-bild:not(.an) .r-stoff { fill: #cdb88c; }
+.radio-bild.spricht .r-glut { opacity: calc(.42 + var(--pegel, 0) * .55); transition: none; } .radio-bild.spricht .r-lampe { filter: drop-shadow(0 0 4px #f6d36b); }
+.pl .r-welle { position: absolute; left: 36%; top: 24%; width: 28%; height: 9%; overflow: visible; pointer-events: none; z-index: 3; animation: r-welle 1.1s ease-out forwards; transform: scaleY(-1); } .r-welle path { stroke: var(--gold); stroke-width: 9; opacity: .8; }
 @keyframes r-welle { from { translate: 0 0; scale: .5; opacity: .9; } to { translate: 0 -260%; scale: 1.6; opacity: 0; } }
-.radio-raum .radio-bild.spricht .r-lampe { filter: drop-shadow(0 0 4px #f6d36b); }
-.radio-raum .radio-bild.singt .r-lampe { filter: drop-shadow(0 0 4px #f6d36b); }
-.radio-raum .radio-bild.singt .r-glut { animation: r-spricht 1.3s ease-in-out infinite; }
-@keyframes r-spricht { 0%, 100% { opacity: .5; } 40% { opacity: .95; } 70% { opacity: .78; } }
+.pl .r-melodie { position: absolute; left: 0; right: -20%; top: -40%; height: 100%; pointer-events: none; z-index: 3; }
+.pl .r-note { position: absolute; bottom: 0; width: 18%; height: auto; max-height: none; color: var(--gold); opacity: 0; animation: r-steigt 2s ease-out both; animation-delay: calc(var(--i, 0) * .12s); } .r-note:nth-child(n + 5) { display: none; }
+.r-note.n0 { left: 6%; --dx: -30%; } .r-note.n1 { left: 30%; --dx: 20%; --i: 1; } .r-note.n2 { left: 54%; --dx: -15%; --i: 2; } .r-note.n3 { left: 76%; --dx: 35%; --i: 3; }
+@keyframes r-steigt { 0% { opacity: 0; translate: 0 0; scale: .5; } 15% { opacity: 1; } 100% { opacity: 0; translate: calc(var(--dx) + 60%) -260%; scale: 1.25; rotate: 12deg; } }
+.pl .r-stimmen { display: flex; gap: 6px; } .pl .knopf.r-stimme { min-width: 60px; min-height: 44px; padding: 2px 6px; border-radius: 14px; font-size: 17px; font-weight: 700; color: var(--tinte-60); }
+.pl .knopf.r-stimme.hier { color: var(--tinte); border-color: var(--tinte-60); box-shadow: 0 0 0 3px var(--tinte-licht); } .pl.ohne-ton .r-stimmen { visibility: hidden; }
 
-.radio-raum .r-tasten { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; justify-items: center; gap: clamp(10px, 2.6vw, 34px); width: 100%; }
-.radio-raum .r-werkzeug { justify-self: end; } .radio-raum .r-pruef { justify-self: start; display: grid; justify-items: start; }
-.radio-raum .r-tasten > [hidden] { display: block; visibility: hidden; }
-.radio-raum.ohne-ton[data-stufe="1"] .r-tasten { display: flex; justify-content: center; } .radio-raum.ohne-ton[data-stufe="1"] .r-pruef { justify-items: center; } .radio-raum.ohne-ton[data-stufe="1"] :is(.knopf.r-hoeren, .r-werkzeug, .knopf.r-radio-k) { display: none; }
-.radio-raum.am-ziel .r-tasten { display: none; }
-.radio-raum .knopf.r-hoeren { --k: clamp(58px, min(18vw, calc(12.4 * var(--vh))), 104px); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; width: calc(var(--k) + 26px); min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; }
-.radio-raum .r-hoeren-bild { box-sizing: border-box; width: var(--k); height: var(--k); padding: 18%; border-radius: 50%; color: #fffaf0; background: #4f7598; border: 3px solid #2c1810; box-shadow: 0 5px 0 #2c1810; transition: translate .12s ease, box-shadow .12s ease; }
-.radio-raum .knopf.r-hoeren:active .r-hoeren-bild { translate: 0 4px; box-shadow: 0 1px 0 #2c1810; }
-.radio-raum .r-hoeren-text { margin-top: 6px; padding: 0 9px; border-radius: 9px; background: rgb(255 250 240 / .86); color: #2c1810; font-size: 16px; font-weight: 700; line-height: 1.35; white-space: nowrap; }
-.radio-raum .knopf.r-hoeren.jetzt .r-hoeren-bild { animation: r-atmen 2.2s ease-in-out infinite; }
-.radio-raum .knopf.r-radio-k { position: absolute; inset: 0; width: auto; height: auto; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 40% 40% 8px 8px; background: transparent; box-shadow: none; }
-@keyframes r-atmen { 0%, 100% { box-shadow: 0 5px 0 #2c1810, 0 0 0 4px rgb(79 117 152 / .4); } 50% { box-shadow: 0 5px 0 #2c1810, 0 0 0 13px rgb(79 117 152 / .2); } }
+.pl .knopf.r-hoeren { width: var(--pl-hoch); height: var(--pl-hoch); min-width: 0; min-height: 0; padding: 0; flex: none; border: 0; border-radius: 50%; background: none; box-shadow: none; }
+.pl .r-hoeren-bild { box-sizing: border-box; width: 100%; height: 100%; padding: 18%; border-radius: 50%; color: #fffaf0; background: #4f7598; border: 4px solid #2c1810; box-shadow: 0 5px 0 rgb(44 24 16 / .45); transition: translate .12s ease, box-shadow .12s ease; }
+.pl .knopf.r-hoeren:active .r-hoeren-bild { translate: 0 4px; box-shadow: 0 1px 0 #2c1810; } .pl .knopf.r-hoeren.jetzt .r-hoeren-bild { animation: r-atmen 2.2s ease-in-out infinite; }
+@keyframes r-atmen { 0%, 100% { box-shadow: 0 5px 0 #2c1810, 0 0 0 4px rgb(79 117 152 / .45); } 50% { box-shadow: 0 5px 0 #2c1810, 0 0 0 13px rgb(79 117 152 / .25); } }
 
-.radio-raum .r-bank { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; gap: clamp(6px, calc(1.6 * var(--vh)), 16px); min-width: 0; min-height: 0; }
-.radio-raum .r-platz { width: 100%; height: 100%; min-width: 0; min-height: 0; display: grid; place-items: center; }
-.radio-raum .r-wort { min-height: calc(var(--r-w) * 1.4); display: flex; align-items: center; justify-content: center; }
-.radio-raum .r-wort:empty, .radio-raum .r-kacheln:empty { display: none; }
-.radio-raum .r-boegen { position: relative; width: 100%; min-height: calc(var(--r-w) * .55); display: flex; justify-content: center; }
+.r-streifen { display: inline-flex; align-items: stretch; font-size: var(--r-w); font-weight: 700; line-height: 1.25; } .r-zeichen { display: inline-flex; align-items: center; }
+.pl .knopf.r-luecke { width: .34em; min-width: 0; min-height: 0; height: auto; padding: 0; margin: 0 -.03em; border: 0; border-radius: 8px; background: transparent; box-shadow: none; position: relative; transition: none; }
+.pl .knopf.r-luecke::before { content: ''; position: absolute; top: -14px; bottom: -14px; left: 50%; width: min(44px, calc(var(--r-w) * .9)); translate: -50% 0; }
+.r-schnitt { display: block; width: 0; height: 46%; margin-top: 27%; border-left: 3px dotted rgb(42 37 32 / .32); }
+.pl .knopf.r-luecke.geschnitten { width: .56em; } .r-luecke.geschnitten .r-schnitt { height: 100%; margin-top: 0; border-left: 5px solid var(--tuch-dunkel); }
+.r-streifen.fertig .r-luecke { pointer-events: none; }
+.r-boegen { position: relative; width: 100%; height: calc(var(--r-w) * .5); }
+.r-bogen-gezeichnet { position: absolute; top: 0; height: calc(var(--r-w) * .45); overflow: visible; }
+.r-bogen-gezeichnet path { stroke: var(--tinte-30); stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset .5s ease, stroke .3s, opacity .4s; } .r-bogen-gezeichnet.wachse path { stroke-dashoffset: 0; }
+.r-bogen-gezeichnet.gold path { stroke: var(--gold); } .r-bogen-gezeichnet.asche path { stroke: var(--asche); stroke-dasharray: 6 5; stroke-dashoffset: 0; }
+.r-fertig { font-size: var(--r-w); font-weight: 700; line-height: 1.25; padding-bottom: .3em; white-space: nowrap; } .r-fertig .silbe::after { border-color: var(--gold); border-width: 4px; } .r-fertig .halt::after { background: var(--gold); }
 
-.radio-raum .r-streifen { display: inline-flex; align-items: stretch; font-size: var(--r-w); font-weight: 700; line-height: 1.25;
-  padding: 0 .1em; }
-.radio-raum .r-zeichen { display: inline-flex; align-items: center; }
-.radio-raum .knopf.r-luecke { width: .36em; min-width: 0; min-height: 0; height: auto; padding: 0; margin: 0 -.04em; border: 0; border-radius: 8px; background: transparent; box-shadow: none; position: relative; }
-.radio-raum .knopf.r-luecke::before { content: ''; position: absolute; inset: -14px -9px; }
-.radio-raum .r-schnitt { display: block; width: 0; height: 46%; margin-top: 27%; border-left: 3px dotted rgb(42 37 32 / .2); }
-.radio-raum .knopf.r-luecke:hover .r-schnitt { border-left-color: var(--tinte-30); }
-.radio-raum .knopf.r-luecke { transition: width .22s cubic-bezier(.3, 1.4, .5, 1); }
-.radio-raum .knopf.r-luecke.geschnitten { width: .62em; }
-.radio-raum .knopf.r-luecke.geschnitten .r-schnitt { height: 100%; margin-top: 0; border-left: 4px solid var(--tinte-70); }
-.radio-raum .r-streifen.fertig .knopf.r-luecke { pointer-events: none; }
+.r-bogenreihe { display: flex; justify-content: center; align-items: flex-end; gap: calc(12px * var(--s, 1)); min-height: calc(var(--r-w) * 1.5); }
+.pl .knopf.r-leer { flex-direction: column-reverse; gap: 2px; min-width: calc(var(--r-w) * 1.4); min-height: calc(var(--r-w) * 1.5); height: auto; padding: 4px 6px; border: 2px dashed transparent; background: transparent; box-shadow: none; transition: none; }
+.r-leer .r-bogen-gezeichnet { position: static; width: 100%; height: calc(var(--r-w) * .4); } .r-leer .r-bogen-gezeichnet path { stroke: var(--tinte-60); }
+.r-bogen-text { display: flex; justify-content: center; align-items: flex-end; min-height: calc(var(--r-w) * 1.05); font-size: var(--r-w); font-weight: 700; line-height: 1.1; }
+.r-leer.gold .r-bogen-gezeichnet path { stroke: var(--gold); } .pl .knopf.r-leer.asche { border-color: var(--asche); background: var(--asche-grund); } .r-leer.asche .r-bogen-gezeichnet path { stroke: var(--asche); stroke-dasharray: 6 5; } .r-leer.fest { cursor: default; }
+.pl .knopf.r-stapel { position: relative; width: 112px; height: var(--pl-hoch); min-width: 0; min-height: 0; padding: 0; flex: none; border: 0; background: transparent; box-shadow: none; } .pl .r-stapel.licht-ruht { opacity: .5; }
+.r-stapel-blatt { position: absolute; inset: 6px 8px; display: grid; place-items: center; background: var(--karte); border: 2px solid var(--rand); border-radius: 12px; box-shadow: 2px 3px 0 rgb(42 37 32 / .1); } .r-stapel-blatt.s0 { translate: -6px 5px; rotate: -5deg; } .r-stapel-blatt.s1 { translate: 4px 3px; rotate: 4deg; }
+.r-stapel .r-bogen-gezeichnet { position: static; width: 64%; height: 38%; } .r-stapel .r-bogen-gezeichnet path { stroke: var(--tinte-60); } .r-stapel:active .r-stapel-blatt.s2 { translate: 0 -6px; }
 
-.radio-raum .r-bogen-gezeichnet { position: absolute; top: 0; height: calc(var(--r-w) * .5); overflow: visible; }
-.radio-raum .r-bogen-gezeichnet path { stroke: var(--tinte-30); stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset .5s ease, stroke .3s, opacity .4s; }
-.radio-raum .r-bogen-gezeichnet.wachse path { stroke-dashoffset: 0; }
-.radio-raum .r-bogen-gezeichnet.gold path { stroke: var(--gold); }
-.radio-raum .r-bogen-gezeichnet.asche path { stroke: var(--asche); stroke-dasharray: 6 5; stroke-dashoffset: 0; }
-.radio-raum .r-fertig { font-size: var(--r-w); font-weight: 700; }
-.radio-raum .r-fertig .silbe::after { border-color: var(--gold); border-width: 4px; }
-.radio-raum .r-fertig .halt::after { background: var(--gold); }
+.r-hinweis { margin: 0; max-width: 30em; padding: 6px 12px; border-radius: 12px; border: 2px dashed var(--rand); font-size: 15px; line-height: 1.35; color: var(--tinte-70); text-align: center; }
+.r-vorlesen { position: absolute; left: 50%; top: 40px; translate: -50% 0; z-index: 30; padding: 10px 22px; border-radius: 14px; background: var(--karte); border: 2px solid var(--tinte-30); box-shadow: 0 10px 30px rgb(42 37 32 / .18); font-size: 26px; }
 
-.radio-raum .r-bogenreihe { display: flex; justify-content: center; align-items: flex-end; gap: clamp(8px, 1.6vw, 18px); min-height: calc(var(--r-w) * 1.5); }
-.radio-raum .knopf.r-leer { flex-direction: column-reverse; gap: 2px; min-width: calc(var(--r-w) * 1.7); min-height: calc(var(--r-w) * 1.6); padding: 6px 8px;
-  border: 2px dashed transparent; background: transparent; box-shadow: none; }
-.radio-raum .r-leer .r-bogen-gezeichnet { position: static; width: 100%; height: calc(var(--r-w) * .42); }
-.radio-raum .r-leer .r-bogen-gezeichnet path { stroke: var(--tinte-60); }
-.radio-raum .r-bogen-text { display: flex; gap: 6px; align-items: flex-end; justify-content: center; min-height: calc(var(--r-w) * 1.05); font-size: var(--r-w); font-weight: 700; line-height: 1.1; }
-.radio-raum .knopf.r-leer.gold .r-bogen-gezeichnet path { stroke: var(--gold); }
-.radio-raum .knopf.r-leer.asche { border-color: var(--asche); background: var(--asche-grund); }
-.radio-raum .knopf.r-leer.asche .r-bogen-gezeichnet path { stroke: var(--asche); stroke-dasharray: 6 5; }
-.radio-raum .knopf.r-leer.fest { cursor: default; }
-.radio-raum .knopf.r-stapel { position: relative; width: clamp(112px, 13vw, 150px); height: clamp(78px, 9vw, 104px); padding: 0; border: 0; background: transparent; box-shadow: none; }
-.radio-raum .r-stapel-blatt { position: absolute; inset: 8px 6px; display: grid; place-items: center; background: var(--karte); border: 2px solid var(--rand); border-radius: 12px; box-shadow: 2px 3px 0 rgb(42 37 32 / .1); }
-.radio-raum .r-stapel-blatt.s0 { translate: -7px 7px; rotate: -6deg; } .radio-raum .r-stapel-blatt.s1 { translate: 4px 3px; rotate: 4deg; }
-.radio-raum .r-stapel .r-bogen-gezeichnet { position: static; width: 64%; height: 38%; } .radio-raum .r-stapel .r-bogen-gezeichnet path { stroke: var(--tinte-60); }
-.radio-raum .knopf.r-stapel:active .r-stapel-blatt.s2 { translate: 0 -6px; }
-
-.radio-raum .tipp-feld.r-feld { display: inline-grid; place-items: center; min-width: 1.15em; height: 1.35em; padding: 0 .06em; font-size: calc(var(--r-w) * .62); line-height: 1;
-  border: 2px solid var(--tinte-30); border-bottom-width: 3px; border-radius: 12px; background: rgb(255 255 255 / .6); }
-.radio-raum .tipp-feld.r-feld.g2 { min-width: 1.6em; } .radio-raum .tipp-feld.r-feld.g3 { min-width: 2em; }
-.radio-raum .tipp-feld.r-feld.anfang { background: var(--anfang-grund); border-color: var(--anfang-rand); }
-.radio-raum .tipp-feld.r-feld.voll { border-color: var(--ueben-dunkel); }
-.radio-raum .tipp-feld.r-feld > .kachel { border: 0; box-shadow: none; background: transparent; font-size: inherit; }
-.radio-raum .kachel-platz { width: clamp(38px, min(6.4vw, calc(11 * var(--vh))), 64px); height: clamp(38px, min(6.4vw, calc(11 * var(--vh))), 64px); }
-.radio-raum .kachel-platz:empty { outline: 2px dashed rgb(42 37 32 / .14); outline-offset: -2px; border-radius: 12px; }
-.radio-raum .kachel-platz.g2 { width: clamp(56px, 8.4vw, 84px); } .radio-raum .kachel-platz.g3 { width: clamp(66px, 10vw, 100px); }
-.radio-raum .kachel-platz > .kachel { font-size: clamp(24px, 3.4vw, 34px); line-height: 1; }
-.radio-raum .tipp-feld.r-feld.gold { border-color: var(--gold); background: var(--gold-grund); }
-.radio-raum .tipp-feld.r-feld.erloschen.voll { border-color: var(--asche); background: var(--asche-grund); border-style: dashed; }
-.radio-raum .r-kacheln { display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 100%; }
-.radio-raum .r-kacheln:empty { display: none; }
-.radio-raum .kachel { cursor: grab; } .radio-raum .kachel.zieht, .radio-raum .tipp-feld.r-feld > .kachel.zieht { background: var(--karte); border-radius: 10px; box-shadow: 0 12px 28px rgb(42 37 32 / .18); }
-.radio-raum .kachel.ruettel { animation: r-ruettel .22s ease; }
-@keyframes r-ruettel { 33% { translate: -4px 0; } 66% { translate: 4px 0; } }
-
-.radio-raum { position: relative; }
-.radio-raum .r-serie .serie-name { color: var(--tinte-70); }
-.radio-raum .r-hoerer { position: relative; aspect-ratio: 1; transform-origin: 50% 100%; animation: r-wiegt 2.4s ease-in-out infinite; }
-.radio-raum .r-hoerer.h1 { animation-delay: -.8s; }
-@keyframes r-wiegt { 0%, 100% { rotate: -3deg; } 50% { rotate: 3deg; } }
-.radio-raum .r-hinweis p { margin: 0 auto; max-width: 34em; padding: 10px 16px; border-radius: 14px; background: var(--karte); border: 2px dashed var(--rand); font-size: 17px; color: var(--tinte-70); text-align: center; }
-.radio-raum .r-vorlesen { position: fixed; left: 50%; top: calc(var(--oben-voll, 72px) + 12px); translate: -50% 0; z-index: 30; padding: 10px 22px; border-radius: 14px;
-  background: var(--karte); border: 2px solid var(--tinte-30); box-shadow: 0 10px 30px rgb(42 37 32 / .18); font-size: 26px; }
-
+.r-funke { position: absolute; width: 9px; height: 9px; margin: -4px; border-radius: 50%; background: radial-gradient(circle, #fff3c4, #f0b93a 60%, var(--gold)); box-shadow: 0 0 8px rgb(246 211 107 / .9); pointer-events: none; z-index: 5; } .r-funke.gross { width: 14px; height: 14px; margin: -7px; border-radius: 3px; rotate: 45deg; }
+.r-licht { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle, #fff8dc, #f6d36b 55%, var(--gold)); box-shadow: 0 0 18px 6px rgb(246 211 107 / .75); pointer-events: none; z-index: 9; }
+.r-blatt.geloest { cursor: pointer; } .r-blatt.geloest .r-leer { animation: r-schaukel 2.8s ease-in-out infinite; transform-origin: 50% 100%; } .r-blatt.geloest .r-leer:nth-child(even) { animation-delay: -1.4s; }
+@keyframes r-schaukel { 0%, 100% { rotate: -1.1deg; translate: 0 0; } 50% { rotate: 1.1deg; translate: 0 -4px; } }
 .knopf.bonus-ding .radio-ding { width: 100%; height: 100%; }
 
-@media (max-aspect-ratio: 1/1) {
-  body.auf-radio { --r-radio-h: clamp(84px, calc(21 * var(--vh)), 260px); --r-kante: calc(var(--oben-voll) + 110px + var(--r-radio-h)); --r-boden: calc(100 * var(--vh) - var(--r-kante)); }
-
-  .radio-raum { --r-schrift: clamp(40px, min(19vw, calc(9 * var(--vh))), 120px); gap: 6px; grid-template-rows: auto minmax(0, 1fr); }
-  .radio-raum .r-buehne { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 26px; }
-
-  .radio-raum .r-tasten { gap: 6px; } .radio-raum .knopf.r-pruefen { min-width: 0; width: min(100%, 168px); padding-inline: 8px; } .radio-raum .r-pruef { width: 100%; }
-  .radio-raum .r-melodie { top: 6%; height: 56%; }
-}
-@media (max-height: 700px) and (min-aspect-ratio: 1/1) {
-  .radio-raum { --r-schrift: clamp(40px, calc(17 * var(--vh)), 130px); gap: 6px; }
-  .radio-raum .knopf.r-stufe { min-height: 48px; }
-
-}
-@media (max-aspect-ratio: 1/1), (max-height: 500px) {
-  .radio-raum .r-ecke { width: min(78vw, calc(var(--r-radio-h) * 1.7)); }
-  .radio-raum .r-radio { width: auto; height: var(--r-radio-h); max-height: none; } .radio-raum .r-stueck:is(.rahmen, .kommode) { display: none; }
-  .radio-raum .r-stueck.vase { width: auto; height: 46%; right: 2%; } .radio-raum .r-stueck.deckchen { width: 62%; margin-top: -4%; }
-  .radio-raum .r-blatt:has(.fest) :is(.r-bogenreihe, .knopf.r-leer, .r-bogen-text) { min-height: 0; } .radio-raum .r-blatt:has(.fest) .knopf.r-leer { min-width: 0; padding: 0 4px; }
-  .radio-raum .r-blatt:has(.fest) .r-kacheln { gap: 8px; }
-  .radio-raum .r-hinweis { position: absolute; left: 0; right: 0; top: calc(var(--r-radio-h) * .55 + 58px); z-index: 4; pointer-events: none; } .radio-raum .r-hinweis p { padding: 6px 10px; font-size: 15px; line-height: 1.3; }
-  .radio-raum .r-ecke::after { content: ''; width: 100%; height: 14px; margin-top: -9px; border-radius: 3px; background: url(start/n-kante.svg) 0 0 / 100% 100% no-repeat, #c08a50; box-shadow: inset 0 0 0 2.5px #2c1810, 3px 6px 0 rgb(42 37 32 / .16); }
-}
-
-@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
-  body.auf-radio { --r-radio-h: clamp(84px, calc(42 * var(--vh)), 200px); }
-  .radio-raum { height: calc(100 * var(--vh) - var(--oben-voll, 52px) - env(safe-area-inset-bottom, 0px) - 14px); grid-template: auto minmax(0, 1fr) / clamp(186px, 27vw, 260px) minmax(0, 1fr); column-gap: 14px; }
-  .radio-raum .r-blatt { padding: 5px 12px; } .radio-raum .kachel-bereich { gap: 5px; } .radio-raum .r-blatt:has(.fest) .r-kacheln { gap: 5px; } .radio-raum .kachel-platz { height: clamp(33px, calc(9.4 * var(--vh)), 48px); } .radio-raum .kachel-platz:not(.g2, .g3) { width: clamp(33px, calc(9.4 * var(--vh)), 48px); }
-  .radio-raum .r-buehne { display: contents; } .radio-raum .r-wahl { grid-area: 1 / 1; gap: 6px; } .radio-raum .knopf.r-stufe { min-width: 0; padding: 2px 6px; }
-  .radio-raum .r-ecke { grid-area: 2 / 1; align-self: center; } .radio-raum .r-bank { grid-area: 1 / 2 / 3 / 3; } .radio-raum .r-hinweis { right: auto; width: clamp(186px, 27vw, 260px); }
-  .radio-raum .r-serie { padding-top: 0; border-top: 0; }
-
-}
-
-@media (max-aspect-ratio: 1/1) and (max-height: 760px) {
-  body.auf-radio { --r-radio-h: clamp(120px, calc(20 * var(--vh)), 150px); --r-kante: calc(var(--oben-voll) + 46px + var(--r-radio-h)); }
-  body.auf-radio main { padding-bottom: calc(var(--schiene-unten) + 4px); }
-  .radio-raum { height: calc(100 * var(--vh) - var(--oben-voll, 62px) - var(--schiene-unten, 0px) - 12px); grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto; column-gap: 10px; row-gap: 20px; }
-  .radio-raum .r-blatt { padding: 6px 10px; } .radio-raum .kachel-bereich { gap: 5px; } .radio-raum .r-blatt:has(.fest) .r-kacheln { gap: 6px; }
-  .radio-raum .r-bank { row-gap: 4px; }
-  .radio-raum .r-buehne { display: contents; } .radio-raum .r-ecke { grid-area: 1 / 1; width: 100%; align-self: end; } .radio-raum .r-bank { grid-area: 2 / 1 / 3 / 3; } .radio-raum .r-hinweis { right: 92px; top: calc(var(--r-radio-h) * .3); }
-  .radio-raum .r-wahl { grid-area: 1 / 2; flex-direction: column; justify-content: space-between; gap: 4px; } .radio-raum .knopf.r-stufe { min-height: 42px; padding: 1px 8px; } .radio-raum .r-stufe-bild { width: 54px; height: 37px; }
-  .radio-raum .r-serie { padding-top: 0; border-top: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .radio-raum .knopf.r-hoeren.jetzt .r-hoeren-bild { animation: none; box-shadow: 0 5px 0 #2c1810, 0 0 0 7px rgb(79 117 152 / .4); }
-  .radio-raum .r-bogen-gezeichnet path { transition: none; }
-  .radio-raum .r-blatt.kommt, .radio-raum .radio-bild .r-glut { animation: none; }
-  .radio-raum .r-note { animation: none; opacity: 1; bottom: 30%; }
-  .radio-raum .r-hoerer, .radio-raum .knopf.r-luecke { animation: none; transition: none; }
-}
-
-.radio-raum .r-stimmen { position: absolute; z-index: 3; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); display: flex; gap: 8px; }
-.radio-raum .knopf.r-stimme { min-width: 72px; min-height: 48px; padding: 2px 12px; border-radius: 16px; font-size: 20px; font-weight: 700; color: var(--tinte-60); }
-.radio-raum .knopf.r-stimme.hier { color: var(--tinte); border-color: var(--tinte-60); box-shadow: 0 0 0 4px var(--tinte-licht); }
-.radio-raum.ohne-ton .r-stimmen { visibility: hidden; }
-@media (max-aspect-ratio: 1/1), (max-height: 500px) {
-  .radio-raum .r-stueck.vase { display: none; }
-  .radio-raum .r-stimmen { left: auto; right: 0; bottom: 4px; transform: none; flex-direction: column; } .radio-raum .knopf.r-stimme { min-width: 58px; min-height: 44px; padding: 2px 8px; font-size: 18px; }
-}
-@media (max-height: 500px) and (min-aspect-ratio: 1/1) { .radio-raum .r-ecke { width: 100%; } .radio-raum .r-oben { padding-right: 62px; } .radio-raum .r-stueck.deckchen { width: 54%; margin-right: 62px; } .radio-raum .r-stimmen { right: 2px; } }
-
-.radio-raum .r-platz { position: relative; } .radio-raum .r-radio { transform-origin: 50% 100%; }
-.radio-raum .r-funke { position: absolute; width: 9px; height: 9px; margin: -4px; border-radius: 50%; background: radial-gradient(circle, #fff3c4, #f0b93a 60%, var(--gold)); box-shadow: 0 0 8px rgb(246 211 107 / .9); pointer-events: none; z-index: 5; }
-.radio-raum .r-funke.gross { width: 14px; height: 14px; margin: -7px; border-radius: 3px; rotate: 45deg; }
-.radio-raum .r-licht { position: fixed; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle, #fff8dc, #f6d36b 55%, var(--gold)); box-shadow: 0 0 18px 6px rgb(246 211 107 / .75); pointer-events: none; z-index: 9; }
-.radio-raum .r-melodie.kurz .r-note { animation-iteration-count: 1; animation-duration: 2s; animation-delay: calc(var(--i, 0) * .12s); } .radio-raum .r-melodie.kurz .r-note:nth-child(n + 5) { display: none; } .radio-raum .r-melodie.kurz .r-note:nth-child(2) { --i: 1; } .radio-raum .r-melodie.kurz .r-note:nth-child(3) { --i: 2; } .radio-raum .r-melodie.kurz .r-note:nth-child(4) { --i: 3; }
-.radio-raum .r-kacheln { transition: opacity .35s; } .radio-raum .r-kacheln.ruht { opacity: 0; pointer-events: none; }
-.radio-raum .r-blatt.geloest { animation: none; cursor: pointer; box-shadow: 0 0 0 3px rgb(200 134 10 / .35), 0 0 26px rgb(246 211 107 / .6), 0 6px 14px rgb(42 37 32 / .14); }
-.radio-raum .r-blatt.geloest .r-leer { animation: r-schaukel 2.8s ease-in-out infinite; transform-origin: 50% 100%; } .radio-raum .r-blatt.geloest .r-leer:nth-child(even) { animation-delay: -1.4s; }
-@keyframes r-schaukel { 0%, 100% { rotate: -1.1deg; translate: 0 0; } 50% { rotate: 1.1deg; translate: 0 -4px; } }
-@media (prefers-reduced-motion: reduce) { .radio-raum .r-blatt.geloest .r-leer, .radio-raum .r-melodie.kurz .r-note { animation: none; } }
-
-.radio-raum .kachel > * { top: -.09em; }
-
-.radio-raum .r-blatt { transition: background-color .7s ease, box-shadow .7s ease; } .radio-raum.golden .r-blatt, .radio-raum.golden .r-blatt.geloest { background-color: var(--gold-grund); box-shadow: 0 0 0 2.5px var(--gold), 0 6px 14px rgb(42 37 32 / .16); } .radio-raum.golden.am-ziel .r-blatt { box-shadow: 0 0 0 3px var(--gold), 0 0 34px 6px rgb(246 211 107 / .75); }
-.radio-raum .r-ende { position: relative; grid-row: 3; width: 100%; min-height: clamp(96px, calc(17 * var(--vh)), 150px); display: flex; align-items: center; justify-content: center; gap: 12px; }
-.radio-raum .r-ende .knopf { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 6px 20px; border-radius: 16px; font-size: 19px; white-space: nowrap; } .radio-raum .r-zum-ort :is(svg, img) { width: 30px; height: 30px; }
-.radio-raum .r-szene { position: absolute; inset: auto 0 0; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; } .radio-raum .r-hoerer { width: clamp(104px, 12vw, 132px); }
-@media (max-aspect-ratio: 1/1) and (max-width: 600px) { .radio-raum.am-ziel .r-platz { place-items: start center; } .radio-raum .r-ende { min-height: 60px; } .radio-raum .r-ende .knopf { padding: 6px 14px; font-size: 17px; } .radio-raum .r-szene { inset: auto 0 calc(100% + 2px); justify-content: center; gap: 24px; } .radio-raum .r-hoerer { width: clamp(60px, calc(11.5 * var(--vh)), 112px); } }
-@media (max-height: 500px) and (min-aspect-ratio: 1/1) { .radio-raum .r-szene { display: none; } .radio-raum .r-ende { min-height: 60px; } }
+@media (orientation: portrait) and (max-width: 699px) { .pl .r-radio > .radio-bild { height: 88px; } .pl .r-stimmen { flex-direction: column; gap: 4px; } .pl .knopf.r-stimme { min-width: 52px; font-size: 15px; } .pl .knopf.r-stapel { width: 84px; } .pl .knopf.at-zumort { padding: 0 12px; } }
+@media (max-height: 500px) and (orientation: landscape) { .pl .r-radio > .radio-bild { height: 82px; } .pl .r-stimmen { flex-direction: column; gap: 4px; } .pl .knopf.r-stimme { min-width: 56px; min-height: 44px; font-size: 15px; } .pl .knopf.r-stapel { width: 88px; } }
+@media (prefers-reduced-motion: reduce) { .pl .knopf.r-hoeren.jetzt .r-hoeren-bild { animation: none; box-shadow: 0 5px 0 #2c1810, 0 0 0 7px rgb(79 117 152 / .4); } .r-bogen-gezeichnet path { transition: none; } .r-blatt.geloest .r-leer, .pl .r-note { animation: none; } }

@@ -1,25 +1,15 @@
 
 @layer schmal {
-  body.im-tisch .raum-huelle { width: min(100%, 1240px); max-height: calc(100 * var(--vh) - var(--oben-voll) - var(--schiene-unten) - 24px); }
-  .raum.raum-tisch { flex: 1; min-height: 0; position: relative; padding: 10px; gap: 8px; display: flex; flex-direction: column; overflow: hidden; }
-  .kt-kopf { flex: none; width: 100%; display: flex; align-items: center; justify-content: center; position: relative; min-height: 46px; padding: 0 56px; }
-  .knopf.kt-werkzeug-knopf { position: absolute; right: 0; top: 0; width: 46px; height: 46px; min-width: 0; min-height: 0; padding: 0; border-radius: 14px; color: var(--tinte-70); }
-  .kt-werkzeug-knopf .sym { font-size: 26px; }
-  .kt-werkzeug { position: absolute; z-index: 9; right: 10px; top: 58px; max-width: calc(100% - 20px); display: flex; flex-flow: row wrap; gap: 6px 10px; justify-content: flex-end; padding: 5px;
+
+  .kt-werkzeug { position: absolute; z-index: 9; left: 10px; right: 10px; top: 5px; width: fit-content; max-width: calc(100% - 20px); margin: 0 auto; display: flex; flex-flow: row wrap; gap: 6px 10px; justify-content: center; padding: 5px;
     border-radius: 18px; background: var(--karte); border: 2px solid var(--rand); box-shadow: 0 12px 30px rgb(42 37 32 / .18); }
+  .kt-werkzeug .knopf { min-height: 44px; }
+  @media (max-width: 500px) { .kt-werkzeug { gap: 3px; padding: 4px; } }
 
-  @media (max-width: 500px) { .kt-werkzeug { gap: 3px; padding: 4px; } .kt-werkzeug .knopf { min-height: 38px; } }
-  .kt-platte { flex: 1; width: 100%; min-height: 0; position: relative; display: grid; gap: 10px clamp(12px, 2.4vw, 30px); padding: clamp(12px, 2.2vw, 24px);
-    grid-template: "stapel mitte gold" minmax(0, 1fr) "fuss fuss fuss" auto / clamp(92px, 13vw, 150px) minmax(0, 1fr) clamp(92px, 13vw, 150px);
-    border-radius: 18px; overflow: hidden; border: 1px solid rgb(120 84 40 / .22);
-    background: linear-gradient(rgb(251 241 222 / .8), rgb(243 226 196 / .74)), url(start/st-holz-oben.jpg) center / 1400px 420px;
-    box-shadow: inset 0 2px 10px rgb(120 84 40 / .12); }
-  .kt-platte > .stolper-leer { grid-area: mitte; align-self: center; }
-
-  .kt-mitte { grid-area: mitte; position: relative; min-width: 0; min-height: 0; touch-action: none; display: grid; place-items: center; z-index: 2; container-type: size; }
-  .kt-karte { grid-area: 1 / 1; position: relative; width: min(100cqw, 820px); height: min(100cqh, 566px, calc(100cqw / 1.45)); max-width: calc(100cqh * 1.45);
-    display: grid; place-items: center; border-radius: 34px;
-    background: var(--karte); box-shadow: 0 1px 0 rgb(255 255 255 / .9) inset, 0 2px 3px rgb(84 56 22 / .16), 0 16px 30px -8px rgb(84 56 22 / .3); will-change: transform; }
+  .kt-mitte { position: relative; width: 100%; height: 100%; min-width: 0; min-height: 0; touch-action: none; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; container-type: size; }
+  .kt-karte { grid-area: 1 / 1; position: relative; width: 100%; height: 100%;
+    display: grid; place-items: center; border-radius: 28px;
+    background: var(--karte); box-shadow: 0 1px 0 rgb(255 255 255 / .9) inset, 0 2px 3px rgb(84 56 22 / .2), 0 16px 30px -8px rgb(84 56 22 / .42); will-change: transform; }
   .kt-karte.geht { z-index: -1; }
   .kt-rand { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .kt-linie { fill: none; stroke: rgb(42 37 32 / .13); stroke-width: 2; }
@@ -32,37 +22,27 @@
   .kt-rueck { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
   .kt-karte .herkunft { position: absolute; left: 18px; top: 14px; }
 
-  .knopf.kt-stapel, .kt-gold { position: relative; align-self: center; justify-self: center; width: 82%; aspect-ratio: 1.45; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 12px; background: transparent; box-shadow: none; }
-  .knopf.kt-stapel { grid-area: stapel; z-index: 3; }
-  .kt-gold { grid-area: gold; z-index: 1; }
+  .knopf.kt-stapel, .kt-gold { position: relative; width: 113px; max-width: 100%; aspect-ratio: 1.45; height: auto; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 12px; background: transparent; box-shadow: none; }
   .kt-ablage { position: absolute; left: -11%; top: -14%; width: 122%; height: 128%; pointer-events: none; }
   .kt-lagen, .kt-lage { position: absolute; inset: 0; }
   .kt-lage { transition: transform .25s; } .kt-lage svg, .kt-rueck svg { display: block; width: 100%; height: 100%; }
 
-  .kt-fuss { grid-area: fuss; display: grid; grid-template-columns: 1fr auto auto 1fr; align-items: center; gap: clamp(14px, 3vw, 40px); z-index: 3; }
-  .knopf.kt-zurueck { justify-self: start; width: 56px; height: 56px; min-width: 0; padding: 0; border-radius: 50%; }
-  .kt-zurueck .sym { font-size: 26px; }
-  .knopf.kt-schale { min-width: 190px; height: 84px; padding: 0 18px 0 12px; display: flex; align-items: center; gap: 12px; border-radius: 22px; font-size: 18px; color: var(--tinte-70); }
-  .kt-schale-bild { width: 96px; height: 60px; overflow: visible; flex: none; }
-  .knopf.kt-gelesen { min-width: 210px; height: 84px; border-radius: 22px; font-size: 24px; font-weight: 700; border-color: var(--gold); background: var(--gold-grund); }
-  .kt-gelesen .sym { font-size: 32px; color: var(--gold); }
+  .kt-schale-bild { overflow: visible; }
+  .knopf.kt-weiter { display: none; }
 
-  .kt-platte::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .9s; background: radial-gradient(circle at 50% 42%, rgb(255 226 140 / .75), transparent 62%); }
-  .kt-platte.alles-gold::after { opacity: 1; }
-  .kt-platte.alles-gold .kt-schale, .kt-platte.alles-gold .kt-gelesen { visibility: hidden; }
-  .kt-gold-ruhe { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; gap: 30px; z-index: 2; }
-  .kt-gold-ruhe > .sym { font-size: clamp(90px, calc(22 * var(--vh)), 170px); color: var(--gold); fill: #ffe9ad; }
-  .kt-gold-knoepfe { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
-  .kt-gold-knoepfe .knopf { min-height: 60px; font-size: 20px; padding: 0 24px; }
-  .knopf.kt-folgt { border-color: var(--gold); background: var(--karte); font-weight: 700; }
+  .kt-platte .pl-tuch::after { content: ""; position: absolute; inset: 0; border-radius: 20px; pointer-events: none; opacity: 0; transition: opacity .9s; background: radial-gradient(circle at 50% 46%, rgb(255 226 140 / .8), transparent 62%); }
+  .kt-platte.alles-gold .pl-tuch::after { opacity: 1; }
+  .kt-platte.alles-gold .kt-schale { display: none; } .kt-platte.alles-gold:not(.nur-steine) .kt-weiter { display: inline-flex; }
+  .kt-gold-ruhe, .kt-leer { grid-area: 1 / 1; width: 100%; height: 100%; display: grid; place-items: center; border-radius: 28px; box-shadow: 0 2px 3px rgb(84 56 22 / .2), 0 16px 30px -8px rgb(84 56 22 / .42); }
+  .kt-gold-ruhe { background: var(--gold-grund); border: 7px solid var(--gold); outline: 5px solid var(--gold-grund); outline-offset: -1px; }
+  .kt-gold-ruhe > .sym { font-size: min(46cqh, 40cqw); color: var(--gold); fill: #ffe9ad; }
+  .kt-leer { background: var(--karte); padding: 24px; font-size: clamp(18px, 4.4cqw, 26px); font-weight: 700; text-align: center; text-wrap: balance; color: var(--tinte-70); }
 
-  .kt-uebersicht { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px; background: rgb(250 243 229 / .97); }
+  .kt-uebersicht { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; padding: 14px; border-radius: 20px; background: #faf3e5; }
+  .kt-platte.mit-uebersicht :is(.pl-neben, .pl-extra) { visibility: hidden; }
   .kt-uebersicht-feld { flex: 1; min-height: 0; width: 100%; display: flex; justify-content: center; align-items: flex-start; padding: 8px; overflow: hidden; }
-  .kt-uebersicht .knopf.kt-zu { flex: none; min-height: 56px; }
   .kt-zelle.stufe-1 { box-shadow: inset 0 -4px 0 rgb(200 134 10 / .35); } .kt-zelle.stufe-2 { box-shadow: inset 0 -4px 0 var(--gold); }
   .kt-zelle.stufe-3 { border-color: var(--gold); background: var(--gold-grund); }
-
-  :is(body.im-tisch, body.im-zeigen, body.boss) .hinweis-karte { top: 0; bottom: auto; height: auto; min-height: var(--oben-voll); max-height: 40%; border-top: 0; border-bottom: 2px solid rgb(138 171 204 / .7); box-shadow: 0 8px 20px rgb(42 37 32 / .1); padding-top: calc(6px + env(safe-area-inset-top)); padding-bottom: 6px; }
 
   .knopf.schienen-knopf.ding { width: 70px; min-height: 84px; font-size: 12.5px; color: var(--tinte); }
   .schienen-bild { width: 52px; height: 48px; overflow: visible; }
@@ -70,8 +50,6 @@
   .knopf.schienen-knopf[data-ziel="mehr"] { min-height: 52px; color: var(--tinte-60); font-size: 11.5px; }
   .kopf-hinweis { margin-left: auto; }
   .kruemel { width: 100%; }
-  .knopf.kopf-hinweis { width: 48px; height: 48px; min-width: 0; min-height: 0; padding: 0; border-radius: 14px; color: var(--ueben-dunkel); }
-  .kopf-hinweis .sym { font-size: 26px; }
 
   .szene-platz { position: relative; display: grid; }
   .knopf.szene-lupe { position: absolute; right: 6px; bottom: 6px; width: 44px; height: 44px; min-width: 0; min-height: 0; padding: 0; border-radius: 50%; background: rgb(255 250 240 / .94); }
@@ -79,82 +57,57 @@
   .knopf.z-galerie { min-width: 0; min-height: 44px; padding: 0 12px; }
 
   @media (orientation: portrait) and (max-width: 699px) {
-    .kt-platte { grid-template: "stapel gold" 88px "mitte mitte" minmax(0, 1fr) "fuss fuss" auto / 1fr 1fr; padding: 14px 10px 10px; }
-    .knopf.kt-stapel, .kt-gold { width: 84px; align-self: center; }
-    .knopf.kt-stapel { justify-self: start; margin-left: 14px; } .kt-gold { justify-self: end; margin-right: 14px; }
-    .kt-fuss { grid-template-columns: auto 1fr 1.2fr; gap: 8px; }
-    .knopf.kt-zurueck { width: 48px; height: 48px; }
-    .knopf.kt-schale { min-width: 0; height: 72px; padding: 0 6px; flex-direction: column; gap: 0; justify-content: center; font-size: 13px; }
-    .kt-schale-bild { width: 62px; height: 38px; }
-    .knopf.kt-gelesen { min-width: 0; height: 72px; font-size: 20px; padding: 0 8px; }
-    .kt-kopf { padding: 0 50px 0 0; justify-content: flex-start; }
-    .kt-kopf .stolper-reiter .reiter-wort { display: none; }
-    .kt-kopf .blattwahl { flex-wrap: nowrap; } .kt-kopf .knopf.reiter { padding: 0 11px; font-size: 16px; }
+    .knopf.kt-stapel, .kt-gold { width: 84px; }
+    .kt-karte, .kt-gold-ruhe, .kt-leer { border-radius: 22px; }
     .knopf.schienen-knopf.ding { min-height: 60px; width: auto; max-width: 90px; } .schienen-bild { width: 34px; height: 30px; }
   }
   @media (max-height: 500px) and (orientation: landscape) {
-    .raum.raum-tisch { padding: 4px; }
-    .raum-tisch > .kt-kopf { position: absolute; top: -40px; right: 14px; width: auto; min-height: 0; padding: 0 50px 0 0; }
-    .kt-kopf .stolper-reiter .reiter-wort { display: none; }
-    .knopf.kt-werkzeug-knopf { width: 40px; height: 38px; }
-    .kt-werkzeug { top: -50px; right: 60px; max-width: none; flex-wrap: nowrap; }
-    .raum.raum-tisch { overflow: visible; }
-    .kt-werkzeug:has(> :nth-child(4)) { max-width: calc(100% - 66px); flex-wrap: wrap; }
-    @media (max-width: 630px) { .kt-werkzeug { max-width: calc(100% - 66px); flex-wrap: wrap; } }
-    .kt-platte { padding: 8px; gap: 6px 12px; grid-template-columns: 74px minmax(0, 1fr) 74px; }
-    .kt-karte { border-radius: 20px; max-width: 100cqw; }
-    .knopf.kt-schale, .knopf.kt-gelesen { height: 48px; font-size: 16px; min-width: 150px; } .kt-schale-bild { width: 52px; height: 32px; }
-    .knopf.kt-zurueck { width: 44px; height: 44px; }
+    .knopf.kt-stapel, .kt-gold { width: 66px; }
+    .kt-karte, .kt-gold-ruhe, .kt-leer { border-radius: 20px; }
+    .kt-gold-ruhe { border-width: 5px; }
     .knopf.schienen-knopf.ding { width: 50px; min-height: 50px; } .schienen-bild { width: 36px; height: 32px; }
   }
-
-  @media (max-height: 500px) and (max-width: 710px) and (orientation: landscape) { body.im-tisch .reiter-tuer:not([aria-pressed="true"]) .mit-symbol > span { display: none; } }
-  @media (max-height: 500px) and (max-width: 655px) and (orientation: landscape) { body.im-tisch .reiter-tuer .mit-symbol > span { display: none; } }
-  @media (max-height: 500px) and (max-width: 600px) and (orientation: landscape) { .kt-kopf .knopf.reiter { padding-inline: 5px; } .raum-tisch > .kt-kopf { gap: 2px; } }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kt-text, .kt-text *, .kt-tafel, .kt-tafel *, .kt-rand * { transition-property: none !important; }
+  .kt-text, .kt-text *, .kt-tafel, .kt-tafel *, .kt-rand *, .lauf-tisch :is(.zeile, .zeile *, .sinn, .sinn *, .szene, .szene *) { transition-property: none !important; }
 }
 
 @layer schmal {
-  body.im-zeigen .raum-zeigen { position: relative; overflow: hidden; background: linear-gradient(rgb(253 244 224 / .8), rgb(246 229 194 / .72)), url(start/st-holz-oben.jpg) center / 1400px 420px; box-shadow: inset 0 2px 10px rgb(120 84 40 / .12); }
-  body.im-zeigen .raum .seite.einzeln { width: min(100%, 860px); max-height: 100%; min-height: 0;  }
-  body.im-zeigen .raum .seite.einzeln > .zeile, body.im-zeigen .raum .seite.einzeln > .zeile:is(.jetzt, .gold, .erloschen) { position: relative; isolation: isolate; border-color: transparent; background: none; box-shadow: none; }
-  body.im-zeigen .raum .seite.einzeln > .zeile::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; translate: -50% -50%; box-sizing: border-box;
-    width: min(calc(1 * var(--sb, 800px)), 820px, calc(1.45 * var(--sh, 480px))); height: min(calc(1 * var(--sh, 480px)), 566px, calc(.69 * var(--sb, 800px))); min-height: 100%; border-radius: 34px; background: var(--karte); border: 2px solid rgb(42 37 32 / .1); outline: 2px solid rgb(42 37 32 / .1); outline-offset: -13px;
-    box-shadow: 0 2px 3px rgb(84 56 22 / .16), 0 16px 30px -8px rgb(84 56 22 / .3); transition: background-color .4s ease, border-color .4s ease; }
-  body.im-zeigen .raum .seite.einzeln > .zeile.gold::before { background: var(--gold-grund); border: 6px solid var(--gold); outline-color: transparent; }
-  body.im-zeigen .raum .seite.einzeln > .zeile.erloschen::before { background: var(--asche-grund); border: 3px dashed var(--asche); outline-color: transparent; }
-  body.im-zeigen .raum .seite.einzeln > .zeile:not(.ist-satz) { padding-inline: .45em; max-width: min(100%, 812px, calc(1.45 * var(--sh, 480px) - 8px)); font-size: clamp(40px, min(calc(0.16 * var(--sb, 800px)), calc(0.3 * var(--sh, 480px))), 140px); }
-  body.im-zeigen .raum .seite.einzeln > .zeile.anlauf { font-size: clamp(30px, min(calc(0.09 * var(--sb, 800px)), calc(0.2 * var(--sh, 480px))), 84px); }
-  body.im-zeigen .raum .seite.einzeln > .zeile.ist-satz { font-size: clamp(26px, min(calc(0.08 * var(--sb, 800px)), calc(0.13 * var(--sh, 480px))), 68px); max-width: min(calc(0.92 * var(--sb, 800px)), 760px, calc(1.32 * var(--sh, 480px))); }
-  body.im-zeigen .leiste-unten:has(.ende) { height: auto; min-height: var(--unten); padding-block: 8px; }
-  body.im-zeigen .lauf-punkt { background: rgb(120 84 40 / .28); }
-  body.im-zeigen .lauf-punkt.gold { background: var(--gold); } body.im-zeigen .lauf-punkt.jetzt { background: var(--tinte-60); }
-  body.im-zeigen .raum .eingang { padding: clamp(18px, calc(4 * var(--vh)), 44px) clamp(24px, 6vw, 80px); border-radius: 34px; background: var(--karte); box-shadow: 0 2px 3px rgb(84 56 22 / .16), 0 16px 30px -8px rgb(84 56 22 / .3); }
-  :is(body.im-zeigen, body.boss) .leiste-unten { background: none; border-top: 0; box-shadow: none; }
-  .antwort.am-tisch .knopf.gelesen.zaehlt { border-color: var(--gold); background: var(--gold-grund); }
-  .leiste-unten .ende .knopf { white-space: nowrap; flex: none; }
-  .antwort.am-tisch { margin: 0 auto; gap: clamp(14px, 3vw, 40px); }
-}
-@media (min-width: 700px) and (min-height: 620px) { @layer schmal {
-  :is(body.im-zeigen, body.boss) { --unten: 112px; }
-  .antwort.am-tisch .knopf { min-width: 190px; height: 84px; border-radius: 22px; font-size: 18px; color: var(--tinte-70); }
-  .antwort.am-tisch .knopf.gelesen { min-width: 210px; font-size: 24px; font-weight: 700; color: var(--tinte); }
-} }
+  .la-mitte { position: relative; width: 100%; height: 100%; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; transition: opacity .8s ease; }
+  .la-mitte.ruht { opacity: .22; }
+  .lauf-tisch .seite.einzeln { grid-area: 1 / 1; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; width: 100%; height: 100%; max-height: none; padding: 0; gap: 0; overflow: visible; }
+  .lauf-tisch .seite.einzeln > .zeile { grid-area: 1 / 1; max-width: 100%; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; gap: .1em .5em; line-height: 1.15; opacity: 0; visibility: hidden;
+    transition: opacity .3s ease, visibility 0s linear .3s; }
+  .lauf-tisch .seite.einzeln > .zeile:is(.jetzt, .nachklang) { opacity: 1; visibility: visible; transition: opacity .3s ease, visibility 0s; }
+  .lauf-tisch .zeile > * { position: relative; top: var(--ruck, 0px); }
+  .lauf-tisch .zeile:not(.ist-satz) .silbe::after { border-width: 3px; }
+  .lauf-tisch .zeile.ist-satz { text-wrap: balance; line-height: 1.25; }
+  .lauf-tisch.vor-start .pl-serie { visibility: hidden; }
+  .lauf-tisch .stern-gross { z-index: 2; } .lauf-tisch .stern-gross .sym.s-stern { font-size: clamp(100px, calc(26 * var(--vh)), 220px); }
+  .lauf-tisch .eingang { grid-area: 1 / 1; gap: clamp(4px, calc(1.6 * var(--vh)), 14px); } .lauf-tisch .eingang .sym.gross { font-size: clamp(34px, calc(8.5 * var(--vh)), 76px); }
+  .lauf-tisch .eingang h2 { font-size: clamp(30px, calc(6.6 * var(--vh)), 58px); line-height: 1.15; } .lauf-tisch .eingang p { font-size: clamp(16px, calc(2.4 * var(--vh)), 20px); }
 
-@media (max-height: 520px) { @layer schmal {
-  body.im-zeigen .raum .seite.einzeln > .zeile::before { width: min(calc(1 * var(--sb, 800px)), 620px); }
-  body.im-zeigen .raum .seite.einzeln > .zeile.ist-satz { max-width: min(calc(0.92 * var(--sb, 800px)), 560px); }
-  body.im-zeigen .raum .seite.einzeln > .zeile:not(.ist-satz) { max-width: min(100%, 612px); }
-  body.im-zeigen .raum .eingang { padding: 6px 40px; gap: 4px; border-radius: 20px; } body.im-zeigen .raum .eingang .sym.gross { display: none; }
-} }
-@media (max-width: 699px) { @layer schmal {
-  .leiste-unten .ende { flex-wrap: wrap; justify-content: center; gap: 8px 10px; }
-  .leiste-unten .ende .frage-begleitung { flex: 1 0 100%; max-width: none; margin: 0; justify-content: center; }
-  :is(body.im-zeigen, body.boss) .leiste-unten:has(.ende) { height: auto; min-height: var(--unten); padding-block: 8px; background: var(--papier); }
-} }
+  .pl-wahl > .frage-begleitung { margin: 0; padding: 4px 16px; max-width: 100%; display: flex; align-items: center; gap: 8px; border-radius: 16px; background: rgb(255 250 240 / .88); color: var(--tinte-70); font-size: 17px; line-height: 1.25; font-style: italic; text-wrap: balance; } .pl-wahl > .frage-begleitung .sym { flex: none; font-size: 1.3em; }
+
+  .lauf-tisch.breit .pl-karte { grid-area: 1 / 1 / -1 / -1; max-width: none; } .lauf-tisch.breit .pl-seite { visibility: hidden; }
+  .lauf-tisch :is(.sinn, .szene) { grid-area: 1 / 1; width: 100%; padding: 0; gap: calc(22px * var(--zs, 1)); }
+  .lauf-tisch .sinn-satz { font-size: calc(46px * var(--zs, 1)); font-weight: 700; text-wrap: balance; } .lauf-tisch .sinn-wahl { width: calc(min(100%, 840px) * min(1, var(--zs, 1))); gap: calc(20px * var(--zs, 1)); }
+  .lauf-tisch .szene-frage { font-size: calc(56px * var(--zs, 1)); font-weight: 700; } .lauf-tisch .szene-frage .szene-vorlage { width: calc(130px * var(--zs, 1)); }
+  .lauf-tisch .szene-wahl { gap: calc(24px * var(--zs, 1)); } .lauf-tisch .knopf.szene-bild { width: calc(170px * var(--zs, 1)); min-width: 0; min-height: 0; }
+  .lauf-tisch .knopf.sinn-bild { min-width: 0; min-height: 0; }
+  @media (orientation: portrait) and (max-width: 699px) { .pl-wahl > .frage-begleitung { font-size: 14px; padding: 3px 10px; gap: 6px; } .lauf-tisch .sinn-satz { font-size: calc(34px * var(--zs, 1)); } }
+  @media (max-height: 500px) and (orientation: landscape) { .pl-wahl > .frage-begleitung { font-size: 14px; padding: 2px 12px; } .lauf-tisch .sinn-satz { font-size: calc(30px * var(--zs, 1)); } .lauf-tisch .sinn { gap: calc(10px * var(--zs, 1)); } .lauf-tisch .sinn-wahl { width: calc(520px * min(1, var(--zs, 1))); max-width: 100%; } }
+}
+
+@layer schmal {
+  .pl[data-bereich="schatz"] > .pl-tuch { grid-row: 2 / -1; margin-bottom: 14px; padding: 14px 14px 14px; gap: 10px; grid-template-columns: 128px minmax(0, 1fr) 128px; } .pl[data-bereich="schatz"] > .pl-fuss { display: none; }
+  .pl[data-bereich="schatz"] .pl-karte { max-width: none; max-height: none; }
+  .knopf.schatz-knopf { height: 56px; padding: 0 12px; font-size: 17px; border-radius: 28px; }
+  @media (orientation: portrait) { .pl[data-bereich="schatz"] > .pl-tuch { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-top: 24px; } .pl[data-bereich="schatz"] .schatz-knopf .pl-wort { display: inline; } }
+  @media (orientation: portrait) and (max-width: 699px) { .pl[data-bereich="schatz"] > .pl-tuch { margin-bottom: 8px; padding: 12px 10px; } .knopf.schatz-knopf { height: 48px; padding: 0 11px; font-size: 15px; gap: 5px; } }
+  @media (max-height: 500px) and (orientation: landscape) { .pl[data-bereich="schatz"] { --pl-wahl: 8px; } .pl[data-bereich="schatz"] > .pl-tuch { grid-column: 1 / -1; grid-template-columns: 116px minmax(0, 1fr) 116px; margin: 0 10px 8px; padding: 10px; } .knopf.schatz-knopf { height: 46px; padding: 0 8px; font-size: 15px; gap: 5px; } }
+}
 
 @layer schmal {
   .titel-schwelle .boss-feld.boss-tor { width: clamp(170px, 22vw, 270px); overflow: visible; }
@@ -168,19 +121,9 @@
   .titel-schwelle .feld.trittstein.jetzt { border-color: #2c1810; box-shadow: 0 0 0 6px var(--tinte-licht), 3px 5px 0 rgb(42 37 32 / .18); }
   .titel-schwelle .feld.trittstein.gold { border-color: var(--gold); box-shadow: 0 0 20px rgb(200 134 10 / .2), 3px 5px 0 rgb(200 134 10 / .28); }
   .trittsteine::before { border-top: 4px dotted rgb(120 84 40 / .4); }
-  .schatz-truhe .ding-bild { width: 120px; height: 120px; }
 }
-@media (max-width: 699px), (max-height: 520px) { @layer schmal { .schatz-truhe .ding-bild { width: 76px; height: 76px; } } }
 
 @layer schmal { .schienen-knopf.nimmt { background: var(--gold-grund); box-shadow: inset 0 0 0 3px var(--gold); } }
-
-@layer schmal {
-  .raum.raum-bilder { background: linear-gradient(rgb(251 241 222 / .8), rgb(243 226 196 / .74)), url(start/st-holz-oben.jpg) center / 1400px 420px; box-shadow: inset 0 2px 10px rgb(120 84 40 / .12); }
-  .raum-bilder .serien-fall { background-color: var(--karte); border-color: rgb(42 37 32 / .1); border-radius: 30px; box-shadow: 0 2px 3px rgb(84 56 22 / .16), 0 16px 30px -8px rgb(84 56 22 / .3); }
-  .raum-bilder .serien-fall:is(.golden, .freude) { background-color: var(--gold-grund); border-color: var(--gold); }
-  .raum-bilder .serie-punkt:not(.an) { background: rgb(120 84 40 / .28); }
-  .raum-bilder .knopf.pruefen-knopf { border-radius: 22px; font-weight: 700; border-color: var(--gold); background: var(--gold-grund); }
-}
 
 @layer schmal { .kt-steinflug { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 5; } }
 

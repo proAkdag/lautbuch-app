@@ -2,6 +2,8 @@ import { radioDing } from './lb_radio_bild.mjs';
 import { figur as lebend, figurBild, macke } from './lb_fig.mjs';
 import LB_BILDDATEN from './lb_bilder_daten.mjs';
 import { schattenMalen } from './lb_schatten.mjs';
+import { ding as gezeichnet } from './lb_dinge.mjs';
+import { schreibplatzFrei, platzStand } from './lb_fertig.mjs';
 
 (() => {
   'use strict';
@@ -324,18 +326,28 @@ import { schattenMalen } from './lb_schatten.mjs';
     stapeln();
     if (window.ResizeObserver) new ResizeObserver(() => stapeln()).observe(regal);
 
-    const sender = A.radio ? A.radio.orte() : [];
-    if (sender.length) {
-      const rd = el('div', 'z-ding z-radio' + (sender.some(x => x.licht === 'jetzt') ? ' neu' : ''), radioDing(96));
-      rd.setAttribute('role', 'button'); rd.setAttribute('aria-label', 'Radio');
-      tipp(rd, () => {
-        if (sender.length === 1) { A.radio.oeffne(sender[0].t); return; }
-        zeige(rd, [el('div', 'z-blaetter z-sender', sender.map(({ t, w, licht }) => {
+    const ortsDing = (cls, bild, name, quelle, wort) => {
+      const orte = quelle ? quelle.orte() : []; if (!orte.length) return;
+      const d = el('div', 'z-ding ' + cls + (orte.some(x => x.licht === 'jetzt') ? ' neu' : ''), bild);
+      d.setAttribute('role', 'button'); d.setAttribute('aria-label', name);
+      tipp(d, () => {
+        if (orte.length === 1) { quelle.oeffne(orte[0].t); return; }
+        zeige(d, [el('div', 'z-blaetter z-sender', orte.map(({ t, w, licht }) => {
           const z = el('span', 'z-mini-zeichen'); z.append(LB().faerbe(w ? w.zeichen.join(' ').trim() || t.zeichen || '' : t.zeichen || ''));
-          return knopf('z-sender-knopf' + (licht === 'gold' ? ' gold' : licht === 'jetzt' ? ' jetzt' : ''), [w ? A.WEG.ortBild(w.ort, 'klein', w.voegel) : null, z].filter(Boolean), () => A.radio.oeffne(t), 'Sender ' + (t.zeichen || 'Leuchtturm'));
+          return knopf('z-sender-knopf' + (licht === 'gold' ? ' gold' : licht === 'jetzt' ? ' jetzt' : ''), [w ? A.WEG.ortBild(w.ort, 'klein', w.voegel) : null, z].filter(Boolean), () => quelle.oeffne(t), wort + ' ' + (t.zeichen || 'Leuchtturm'));
         }))], 'sender');
       });
-      szene.append(rd);
+      szene.append(d);
+    };
+    ortsDing('z-radio', radioDing(96), 'Radio', A.radio, 'Sender');
+    ortsDing('z-staffelei', A.WEG.dingBild('staffelei', 128), 'Staffelei', A.bilder, 'Bilder');
+
+    if (A.schreiben && schreibplatzFrei()) {
+      szene.classList.add('mit-pult');
+      const pult = el('div', 'z-ding z-pult' + (platzStand(1).besucht ? '' : ' neu'), gezeichnet('pult'));
+      pult.setAttribute('role', 'button'); pult.setAttribute('aria-label', 'Schreibplatz');
+      tipp(pult, () => A.schreiben());
+      szene.append(pult);
     }
 
     const offen = offeneSchaetze();

@@ -7,6 +7,7 @@ import LAUTBUCH_FOLGE from './lb_folge.mjs';
 import { ruhig, kommt, geht } from './lb_bewegung.mjs';
 import { knopf, mitSymbol } from './lb_knopf.mjs';
 import { GAST_KEY } from './lb_gast.mjs';
+import { fertigLoeschen } from './lb_fertig.mjs';
 import { tonAn, tonSchalten } from './lb_ton.mjs';
 import { PROFIL, PK, lies, schreib, licht, speichern, EINST_KEY, einst, boegenZeigen } from './lb_speicher.mjs';
 const { el, sym, bildSchluessel, bildPool } = LB;
@@ -135,10 +136,10 @@ export function begleitung(A) {
   };
 
   const LOESCH_UMFANG = [
-    ['lichter', 'Lichter und Boss', false, true],
+    ['lichter', 'Lichter und Station', false, true],
     ['haken', 'Goldene Karten am Kartentisch und alte Haken', false, true],
     ['steine', 'Stolpersteine', false, true],
-    ['gold', 'Gold der Bilder- und Abtipp-Aufgaben, Schatz', false, true],
+    ['gold', 'Gold von Bildern, Radio und Schreiben, Stimmen, Namensschilder, Schatz', false, true],
     ['galerie', 'Galerie', false, false],
     ['mitbringsel', 'Mitbringsel und Bewohner-Plätze', false, false],
     ['figur', 'Gewählte Figur', true, false],
@@ -174,6 +175,7 @@ export function begleitung(A) {
       const r = lies(LOESCH_KEYS.radio, null);
       if (!ab) entferne(LOESCH_KEYS.radio); else if (r && typeof r === 'object') { for (const t of F) if (teilWeg(t)) delete r[t.id]; schreib(LOESCH_KEYS.radio, r); }
     }
+    fertigLoeschen(ab ? F.filter(teilWeg) : null, { lohn: !!umfang.gold, bild: !!umfang.galerie });
     if (umfang.haken) {
       const k = lies(LOESCH_KEYS.tisch, null);
       if (!ab) entferne(LOESCH_KEYS.tisch);

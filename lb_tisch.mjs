@@ -1,12 +1,13 @@
 import LB from './lb_schrift.mjs';
 import './lb_symbole.mjs';
 import { ruhig, anim, fertigVon, kommt, geht, tausche } from './lb_bewegung.mjs';
-import { knopf, mitSymbol } from './lb_knopf.mjs';
+import { knopf } from './lb_knopf.mjs';
 import { licht, speichern, einst, einstSpeichern, boegenZeigen, lies, schreib } from './lb_speicher.mjs';
 import WEG from './lb_weg.mjs';
 import { ding, rege, halte } from './lb_dinge.mjs';
 import { wirdStein } from './lb_stein.mjs';
 import { klang } from './lb_klang.mjs';
+import { platte as tischplatte, nebenKnopf, rundKnopf, zeichen } from './lb_platte.mjs';
 import { gastDran, zieheGast, gastFach, gastReihe, gastMerken } from './lb_gast.mjs';
 const { el, faerbe, wort, sym } = LB;
 const TEILE =  (window).LAUTBUCH_TEILE;
@@ -36,9 +37,10 @@ export function zieheKarte(pool, art, gezogen, zuletzt, zufall = Math.random) {
   return topf[topf.length - 1];
 }
 
+const rueckBild = (name) => { const d = ding(name); d.setAttribute('preserveAspectRatio', 'none'); return d; };
 export const karteForm = (knoten) => {
   const k = el('div', 'kt-karte'), t = el('div', 'kt-text'); t.append(knoten);
-  k.append(sv('svg', { class: 'kt-rand', 'aria-hidden': 'true' }, [sv('rect', { class: 'kt-linie' }), sv('rect', { class: 'kt-goldlinie leer' })]), t, el('div', 'kt-rueck', ding('rueckenblau_fein')));
+  k.append(sv('svg', { class: 'kt-rand', 'aria-hidden': 'true' }, [sv('rect', { class: 'kt-linie' }), sv('rect', { class: 'kt-goldlinie leer' })]), t, el('div', 'kt-rueck', rueckBild('rueckenblau_fein')));
   return k;
 };
 export const randMessen = (k) => {
@@ -77,14 +79,13 @@ export const gesten = (mitte, { links, rechts, tipp }) => {
 };
 
 export function tischModul(_A) {
-  const { hoere, ortZu, einpassen, hinweisKarte, inForm, schreibSchalter, gruppe, setzeLesezeichen, stolper } = _A;
+  const { hoere, main, ortZu, einpassen, inForm, schreibSchalter, gruppe, setzeLesezeichen, stolper } = _A;
   const ruhe = (...x) => _A.ruhe(...x);
   const mittigAlle = (...x) => _A.mittigAlle(...x);
   const level = (...x) => _A.level(...x);
 
-  function tisch(teil, lv, raum, startBlatt) {
+  function tisch(teil, lv, schalter, startBlatt) {
     document.body.classList.add('im-tisch', 'ohne-unten');
-    raum.classList.add('raum-tisch');
     const steine = stolper(teil, lv);
     const blaetter = (lv.blaetter || teil.blaetter).concat([['stolper', 'Stolpersteine']]);
     let art = blaetter.some(b => b[0] === startBlatt) ? startBlatt : blaetter[0][0];
@@ -117,26 +118,27 @@ export function tischModul(_A) {
     const formVon = (s) => inForm(s, art === 'stolper' ? (teil.art === 'prolog' ? 'buchstaben' : 'woerter') : art, true);
     const setzen = (f) => istWort() ? wort(f) : faerbe(f);
 
-    const kopf = el('div', 'kt-kopf'), wahl = el('div', 'blattwahl');
-    const wahlKnoepfe = blaetter.map(([k, name]) => {
-      const b = knopf('reiter' + (k === 'stolper' ? ' stolper-reiter' : ''), k === 'stolper' ? [sym('stein'), el('span', 'reiter-wort', name)] : name,
-        () => { if (k !== art || uebersicht) { art = k; blatt(); } }, name);
-      wahl.append(b); return [k, b];
-    });
-    const werkzeugK = knopf('kt-werkzeug-knopf', sym('fall'), () => werkzeugAuf(), 'Schrift');
-    werkzeugK.setAttribute('aria-expanded', 'false');
-    kopf.append(wahl, werkzeugK);
-    const platte = el('div', 'kt-platte');
-    raum.append(kopf, platte);
-
     const stapel = knopf('kt-stapel', [ding('ablage_fein', 'kt-ablage'), el('span', 'kt-lagen')], () => tafelAuf(), 'alle Karten ansehen');
     const gold = el('div', 'kt-gold'); gold.append(ding('ablage_fein', 'kt-ablage'), el('span', 'kt-lagen')); gold.setAttribute('aria-hidden', 'true');
     const mitte = el('div', 'kt-mitte');
     const schaleB = ding('schale', 'kt-schale-bild');
-    const schale = knopf('kt-schale', [schaleB, el('span', 'kt-wort', 'gestolpert')], () => gestolpert(), 'gestolpert');
-    const gelesenK = knopf('kt-gelesen', mitSymbol('haken', 'gelesen'), () => gelesen(), 'gelesen');
-    const zurueckK = knopf('kt-zurueck', sym('zurueck'), () => zurueck(), 'vorige Karte');
-    const fuss = el('div', 'kt-fuss'); fuss.append(zurueckK, schale, gelesenK);
+    const schale = nebenKnopf('gestolpert', () => gestolpert(), schaleB, 'kt-schale');
+    const zurueckK = rundKnopf(sym('zurueck'), () => zurueck(), 'vorige Karte', 'kt-zurueck');
+    const weiterK = nebenKnopf('Weiter üben', () => { weiterUeben = true; ruheAus(); naechste(); }, sym('stapel'), 'kt-weiter');
+    const werkzeugK = rundKnopf(sym('fall'), () => werkzeugAuf(), 'Schrift', 'kt-werkzeug-knopf');
+    werkzeugK.setAttribute('aria-expanded', 'false');
+    const BILD = { tafel: 'silben', ketten: 'ketten', gemischt: 'ketten', woerter: 'woerter', stolper: 'stein' };
+    const LESEN = { wort: 'gelesen', zeichen: 'haken', tu: () => gelesen(), ruht: false };
+    const T = tischplatte({ bereich: 'lesen', ort: teil.id + '|' + lv.id, klasse: 'kt-platte', schalter,
+      auswahl: blaetter.map(([k, name]) => ({ id: k, zeichen: BILD[k] || 'silben', wort: name, klasse: k === 'stolper' ? 'stolper-reiter' : '' })), wahl: art,
+      beiWahl: (k) => { if (k !== art || uebersicht) { art = k; blatt(); } },
+      links: [stapel], mitte, offen: true, rechts: [gold], haupt: { ...LESEN, klasse: 'kt-gelesen' }, neben: [zurueckK, schale, weiterK], extra: [werkzeugK] });
+    const platte = T.el;
+    main.append(platte);
+    let hauptUhr = 0;
+    const hauptWechsel = (h) => { clearTimeout(hauptUhr); T.haupt({ ...h, ruht: true }); hauptUhr = setTimeout(() => T.haupt({ ruht: false }), ruhig() ? 300 : 700); };
+    const lesenAn = (da = true) => { clearTimeout(hauptUhr); T.haupt({ ...LESEN, ruht: !da }); };
+    const ruheAus = () => { platte.classList.remove('alles-gold'); mitte.querySelectorAll('.kt-gold-ruhe').forEach(x => x.remove()); lesenAn(); };
 
     const karteBauen = (s, f, gast) => {
       const k = karteForm(setzen(f));
@@ -174,13 +176,19 @@ export function tischModul(_A) {
       const liegt = pool.filter(s => !jetzt || jetzt.gast || s !== jetzt.s), fertig = liegt.filter(s => sorte(s) === 'gold').length;
       lagen(stapel, liegt.length - fertig, pool.length, 'rueckenblau'); lagen(gold, fertig, pool.length, 'rueckengold');
       halte(schaleB, steinZahl());
-      ruhe(zurueckK, !verlauf.length);
-      const t = raum.parentElement && raum.parentElement.querySelector('.ueben-tuer .tuer-stein'); if (t) t.classList.toggle('aus', !steine.length);
+      ruhe(zurueckK, !verlauf.length); T.reiterGold(blattGold);
+      const t = document.querySelector('.leiste .ueben-tuer .tuer-stein'); if (t) t.classList.toggle('aus', !steine.length);
+    };
+
+    const blattGold = (k) => {
+      if (k === 'stolper' || !lv[k]) return false;
+      const karten = [...new Set(lv[k].flat().map(s => teil.festerFall ? s.toLowerCase() : s))], vor = [teil.id, lv.id, k, ''].join('|');
+      return Object.keys(alles).some(f => f.startsWith(vor) && karten.every(s => (alles[f][s] || 0) >= GANZ));
     };
 
     const lage = (von, k) => {
-      const a = von.getBoundingClientRect(), b = k.getBoundingClientRect(), m = b.width ? a.width / b.width : .2;
-      return `translate(${(a.left + a.width / 2 - b.left - b.width / 2).toFixed(1)}px, ${(a.top + a.height / 2 - b.top - b.height / 2).toFixed(1)}px) scale(${m.toFixed(3)})`;
+      const a = von.getBoundingClientRect(), b = k.getBoundingClientRect(), mx = b.width ? a.width / b.width : .2, my = b.height ? a.height / b.height : .2;
+      return `translate(${(a.left + a.width / 2 - b.left - b.width / 2).toFixed(1)}px, ${(a.top + a.height / 2 - b.top - b.height / 2).toFixed(1)}px) scale(${mx.toFixed(3)}, ${my.toFixed(3)})`;
     };
     const fliegt = (k, ziel, dauer = 360) => {
       k.classList.add('geht');
@@ -191,7 +199,7 @@ export function tischModul(_A) {
       if (ruhig() || !von) return kommt(k, 0, 0, 160);
       klang('karte_zieht', 460);
       const l = lage(von.querySelector('.kt-lagen') || von, k), rueck = k.querySelector('.kt-rueck');
-      if (von === gold) rueck.replaceChildren(ding('rueckengold_fein'));
+      if (von === gold) rueck.replaceChildren(rueckBild('rueckengold_fein'));
       anim(rueck, [{ opacity: 1 }, { opacity: 1, offset: .5 }, { opacity: 0, offset: .501 }, { opacity: 0 }], { duration: 460, easing: 'linear' });
       return anim(k, [{ transform: l }, { transform: 'translate(-22%, -3%) scale(.02, .72)', offset: .5 }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.3,.1,.3,1)' });
     };
@@ -252,7 +260,7 @@ export function tischModul(_A) {
         if (gast) gastMerken(art, gastReihe(art).slice(0, -1)); else { gezogen.set(s, gezogen.get(s) - 1); zuletzt.pop(); }
         jetzt = null; fliegt(k, stapel, 240);
       }
-      mitte.querySelectorAll('.kt-gold-ruhe').forEach(x => x.remove()); platte.classList.remove('alles-gold');
+      if (platte.classList.contains('alles-gold')) ruheAus();
       if (v.gast) { gastStein(v.gast, v.s, v.stein); gastSteine[v.schale ? 'add' : 'delete'](v.gast + '|' + v.s); }
       else if (art === 'stolper') { heil.delete(v.s); steinRein(v.s); }
       else { setzeStufe(v.s, v.vor); if (v.stein) steinRein(v.s); else steinRaus(v.s); }
@@ -262,12 +270,10 @@ export function tischModul(_A) {
     function allesGold() {
       platte.classList.add('alles-gold');
       const i = blaetter.findIndex(b => b[0] === art), folgt = blaetter[i + 1] && blaetter[i + 1][0] !== 'stolper' && art !== 'stolper' ? blaetter[i + 1] : null;
-      const r = el('div', 'kt-gold-ruhe');
-      r.append(sym('haken', 'gross'));
-      const kn = el('div', 'kt-gold-knoepfe');
-      if (art !== 'stolper') kn.append(knopf('', mitSymbol('stapel', 'Weiter üben'), () => { weiterUeben = true; platte.classList.remove('alles-gold'); r.remove(); naechste(); }));
-      kn.append(folgt ? knopf('kt-folgt', mitSymbol('vor', folgt[1]), () => { art = folgt[0]; blatt(); }) : knopf('kt-folgt', mitSymbol('raute', 'Zeigen'), () => level(teil, lv, 'zeigen')));
-      r.append(kn); mitte.append(r); mengenZeigen(); kommt(r, 60, 10, 460);
+      const r = el('div', 'kt-gold-ruhe'); r.append(sym('haken', 'gross'));
+      hauptWechsel(folgt ? { wort: folgt[1], zeichen: zeichen(BILD[folgt[0]] || 'silben'), tu: () => { art = folgt[0]; blatt(); } } : { wort: 'Zeigen', zeichen: 'raute', tu: () => level(teil, lv, 'zeigen') });
+      platte.classList.toggle('nur-steine', art === 'stolper');
+      mitte.append(r); mengenZeigen(); kommt(r, 60, 10, 460);
     }
 
     function tafelAuf() {
@@ -286,16 +292,17 @@ export function tischModul(_A) {
         t.append(zeile);
       }
       const u = el('div', 'kt-uebersicht'), feld = el('div', 'kt-uebersicht-feld'); feld.append(t);
-      u.append(feld, knopf('kt-zu', mitSymbol('stapel', 'zum Tisch'), () => tafelZu()));
-      platte.append(u); einpassen(t); mittigAlle(t); kommt(u, 0, 12, 320);
+      u.append(feld); hauptWechsel({ wort: 'zum Tisch', zeichen: 'stapel', tu: () => tafelZu() });
+      T.tuch.append(u); einpassen(t); mittigAlle(t); kommt(u, 0, 12, 320);
     }
     function tafelZu() {
       const u = platte.querySelector('.kt-uebersicht'); uebersicht = false; platte.classList.remove('mit-uebersicht');
+      if (platte.classList.contains('alles-gold')) { const r = mitte.querySelector('.kt-gold-ruhe'); if (r) r.remove(); allesGold(); } else lesenAn();
       if (u) geht(u, 10, 200).then(() => u.remove());
     }
 
     const werkzeugAuf = () => {
-      const offen = raum.querySelector('.kt-werkzeug');
+      const offen = platte.querySelector('.kt-werkzeug');
       werkzeugK.setAttribute('aria-expanded', String(!offen));
       if (offen) { geht(offen, -6, 160).then(() => offen.remove()); return; }
       const w = el('div', 'kt-werkzeug');
@@ -303,24 +310,22 @@ export function tischModul(_A) {
       w.append(gruppe('Silbenbögen', [['an', 'mit Bögen'], ['aus', 'ohne Bögen']], einst.boegen === false ? 'aus' : 'an', (x) => { einst.boegen = x === 'an'; einstSpeichern(); boegenZeigen(); }));
       w.append(gruppe('Farben', [['an', 'mit Farben'], ['aus', 'ohne Farben']], einst.farben === false ? 'aus' : 'an', (x) => { einst.farben = x === 'an'; einstSpeichern(); boegenZeigen(); }));
       if (art === 'stolper' && alleSteine().length) w.append(gruppe('Stolpersteine', [['lektion', 'diese Lektion'], ['alle', 'alle Lektionen']], umfang, (x) => { umfang = x; blatt(); }));
-      raum.append(w); kommt(w, 0, -8, 220);
+      platte.append(w); kommt(w, 0, -8, 220);
     };
-    hoere(document, 'pointerdown', (e) => { if (raum.querySelector('.kt-werkzeug') && e.target.closest && !e.target.closest('.kt-werkzeug, .kt-werkzeug-knopf')) werkzeugAuf(); });
+    hoere(document, 'pointerdown', (e) => { if (platte.querySelector('.kt-werkzeug') && e.target.closest && !e.target.closest('.kt-werkzeug, .kt-werkzeug-knopf')) werkzeugAuf(); });
 
     function blatt() {
       durchgang++; fluege.forEach(f => f.weg()); fluege.clear(); jetzt = null; verlauf = []; gezogen = new Map(); zuletzt = []; heil = new Set(); weiterUeben = false; uebersicht = false; gesperrt = false; seitGast = 0; gastSteine = new Set();
-      wahlKnoepfe.forEach(([k, b]) => b.setAttribute('aria-pressed', String(k === art)));
+      T.waehle(art);
       pool = poolBauen();
       gaeste = art === 'stolper' ? new Map() : gastFach(TEILE, teil, lv, art, pool);
-      tausche(platte, () => {
-        platte.classList.remove('alles-gold', 'mit-uebersicht'); mitte.replaceChildren();
-        if (!pool.length) {
-          const l = el('div', 'stolper-leer');
-          l.append(el('p', 'stolper-leer-kopf', 'Hier sammeln sich die Stolpersteine.'));
-          platte.replaceChildren(l); return;
-        }
-        platte.replaceChildren(stapel, mitte, gold, fuss);
+      const u = platte.querySelector('.kt-uebersicht'); if (u) geht(u, 0, 200).then(() => u.remove());
+      tausche(mitte, () => {
+        platte.classList.remove('alles-gold', 'mit-uebersicht', 'nur-steine'); mitte.replaceChildren();
+        if (!pool.length) mitte.append(el('div', 'kt-leer', 'Hier sammeln sich die Stolpersteine.'));
       }, { ruhend: true });
+      lesenAn(!!pool.length); for (const b of [schale, stapel]) ruhe(b, !pool.length);
+      if (!pool.length) mengenZeigen();
       if (!pool.length) return;
       mengenZeigen();
       const d = durchgang;
@@ -340,7 +345,6 @@ export function tischModul(_A) {
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (jetzt) passen(jetzt.k); });
     _A.abbau.push(() => { durchgang++; });
     blatt();
-    if (lv.hinweis) hinweisKarte(lv);
   }
   return { tisch };
 }

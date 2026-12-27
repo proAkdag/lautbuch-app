@@ -1,66 +1,56 @@
 import LB from './lb_schrift.mjs';
 import './lb_symbole.mjs';
 import './lb_bilder.mjs';
-import LAUTBUCH_FOLGE from './lb_folge.mjs';
-import { ruhig, anim, fertigVon, tausche } from './lb_bewegung.mjs';
+import { ruhig, anim, fertigVon } from './lb_bewegung.mjs';
 import { knopf, ziehbar } from './lb_knopf.mjs';
-import { licht } from './lb_speicher.mjs';
-import WELT from './lb_welt.mjs';
-const { el, faerbe, wort, satz, mische, fall, bild, bildSchluessel } = LB;
+const { el, wort, satz, mische, bild, bildSchluessel } = LB;
+
+export function fliege(c, ziel, vor = c.getBoundingClientRect()) {
+  c.style.transform = ''; ziel.append(c);
+  const nach = c.getBoundingClientRect(); if (ruhig() || !nach.width || !vor.width) return Promise.resolve();
+  c.classList.add('fliegt');
+  return fertigVon(anim(c, [{ transform: `translate(${(vor.left + vor.width / 2) - (nach.left + nach.width / 2)}px,${(vor.top + vor.height / 2) - (nach.top + nach.height / 2)}px) scale(${vor.width / nach.width})` },
+    { transform: 'translate(0px,0px) scale(1)' }], { duration: 420 }), 420).then(() => { c.classList.remove('fliegt'); });
+}
+export function gleiteZurueck(c) { const t = c.style.transform; c.style.transform = ''; if (t && !ruhig()) anim(c, [{ transform: t }, { transform: 'translate(0px, 0px)' }], { duration: 300 }); }
+
+export function passend(box) {
+  const w = box.clientWidth, h = box.clientHeight; if (w < 40 || h < 40 || !box.firstElementChild) return 1;
+  const passt = () => {
+    const b = box.getBoundingClientRect();
+    for (const e of box.querySelectorAll('*')) {
+      if (!(e instanceof HTMLElement) || e.closest('.zieht, .fliegt, .sr-bild')) continue;
+      const r = e.getBoundingClientRect(); if (r.width && (r.left < b.left - 1 || r.right > b.right + 1 || r.top < b.top - 1 || r.bottom > b.bottom + 1)) return false;
+    }
+    return true;
+  };
+  let s = 1; for (; s > .36; s -= .04) { box.style.setProperty('--s', s.toFixed(2)); if (passt()) break; }
+  return s;
+}
+export function haltePassend(box, abbau) {
+  const los = () => { if (box.isConnected) passend(box); };
+  if (window.ResizeObserver) { const ro = new ResizeObserver(los); ro.observe(box); abbau(() => ro.disconnect()); }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(los);
+}
+
+export const RUHE = 900, SALVE = 500;
+export function hauptRegie(T, abbau) {
+  let will = false, bis = 0, uhr = 0;
+  const zeige = () => T.haupt({ ruht: !will || performance.now() < bis });
+  const ruhen = (ms) => { bis = Math.max(bis, performance.now() + ms); clearTimeout(uhr); uhr = window.setTimeout(() => { bis = 0; zeige(); }, bis - performance.now()); };
+  T.el.addEventListener('pointerdown', (e) => { if (performance.now() < bis &&  (e.target).closest('.pl-mittefuss')) ruhen(SALVE); }, true);
+  abbau(() => clearTimeout(uhr));
+  return {
+    setze(wort, tu, wach) { will = wach; bis = 0; ruhen(RUHE); T.haupt({ wort, tu: () => { will = false; zeige(); tu(); }, ruht: true }); },
+    wach(an) { will = an; zeige(); }
+  };
+}
+
+document.addEventListener('click', (e) => { const z =  (e.target), k = z.closest && z.closest('.licht-ruht'); if (k) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 
 export function bilderSpielModul(_A) {
-  const { ziehung, unten, sammle, sammleSzene } = _A;
-  const mittigAlle = (...x) => _A.mittigAlle(...x);
-  const tippenFrei = (teil) => !!(teil.abtippen && licht[teil.id][teil.abtippen]);
-  const fliege = (c, ziel, vorne = false, vor = c.getBoundingClientRect()) => {
-    c.style.transform = '';
-    if (vorne) ziel.prepend(c); else ziel.append(c);
-    mittigAlle(c);
-    const nach = c.getBoundingClientRect();
-    if (ruhig() || !nach.width || !vor.width) return Promise.resolve();
-    c.classList.add('fliegt');
-    return fertigVon(anim(c, [{ transform: `translate(${(vor.left + vor.width / 2) - (nach.left + nach.width / 2)}px,${(vor.top + vor.height / 2) - (nach.top + nach.height / 2)}px) scale(${vor.width / nach.width})` },
-      { transform: 'translate(0px,0px) scale(1)' }], { duration: 420 }), 420).then(() => { c.classList.remove('fliegt'); mittigAlle(c); });
-  };
-  const passe = (c) => {
-    c.style.fontSize = '';
-    const a = c.parentElement;
-    if (!a || !a.classList.contains('ablage')) return;
-    const breit = a.clientWidth - 10, hoch = a.clientHeight - 2;
-    for (let k = 0; k < 3; k++) {
-      const f = Math.min(1, breit / Math.max(1, c.offsetWidth), hoch / Math.max(1, c.offsetHeight));
-      if (f > .995) break;
-      c.style.fontSize = (parseFloat(getComputedStyle(c).fontSize) * f).toFixed(1) + 'px';
-    }
-  };
-  const reihenGleich = (box) => {
-    box.style.maxWidth = '';
-    const k = [...box.children]; if (k.length < 2) return;
-    const reihen = new Set(k.map(x => x.offsetTop)).size; if (reihen < 2) return;
-    const lueke = parseFloat(getComputedStyle(box).columnGap) || 0, b = k.map(x => x.getBoundingClientRect().width);
-    const zaehle = (W) => { let r = 1, x = 0; for (const w of b) { if (x && x + lueke + w > W) { r++; x = w; } else x += (x ? lueke : 0) + w; } return r; };
-    let lo = Math.max(...b), hi = box.clientWidth;
-    while (hi - lo > .5) { const m = (lo + hi) / 2; if (zaehle(m) <= reihen) hi = m; else lo = m; }
-    box.style.maxWidth = Math.ceil(hi + 2) + 'px';
-    if (new Set(k.map(x => x.offsetTop)).size > reihen) box.style.maxWidth = '';
-  };
-  const felderPassen = (feld, zeile) => {
-    const fs = [...zeile.children];
-    zeile.style.removeProperty('--feld'); fs.forEach(x => { x.style.fontSize = ''; });
-    const platz = feld.clientWidth - 8, breit = zeile.scrollWidth;
-    if (!fs.length || breit <= platz) return;
-    const f = platz / breit, hoch = fs[0].offsetHeight, schrift = parseFloat(getComputedStyle(fs[0]).fontSize) * f;
-    zeile.style.setProperty('--feld', (hoch * f).toFixed(1) + 'px');
-    fs.forEach(x => { x.style.fontSize = schrift.toFixed(1) + 'px'; });
-  };
-  document.addEventListener('click', (e) => { const k = e.target.closest && e.target.closest('.licht-ruht'); if (k) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  const { sammle, sammleSzene } = _A;
   const ruhe = (k, an) => { k.classList.toggle('licht-ruht', an); if (an) k.setAttribute('aria-disabled', 'true'); else k.removeAttribute('aria-disabled'); };
-  const pruefKnopf = (platz, fn) => {
-    const k = knopf('pruefen-knopf', 'Prüfen', () => fn(), 'Prüfen');
-    ruhe(k, true);
-    if (platz) platz.replaceChildren(k);
-    return { zeigen: (an) => ruhe(k, !an), weg: () => k.remove(), k };
-  };
 
   const geschichteZiel = new Map();
   const zielVon = (sn) => {
@@ -68,237 +58,82 @@ export function bilderSpielModul(_A) {
     const frei = moeglich.length > 1 ? moeglich.filter(b => b.s !== letztes) : moeglich;
     const b = frei[Math.floor(Math.random() * frei.length)];
     geschichteZiel.set(sn.richtig, b.s);
-    return { s: b.s, satz: b.s === sn.richtig ? sn.satz : b.satz };
+    return { b, satz: b.s === sn.richtig ? sn.satz : b.satz };
   };
-  function geschichte(teil, buehne, ctx = {}) {
-    const sn = ctx.zieh(), ziel = zielVon(sn), fall = el('div', 'serien-fall'), feld = el('div', 'sinn geschichte');
-    const wahl = el('div', 'sinn-wahl');
-    let fehler = false, fertig = false;
+  function geschichte(ctx) {
+    const sn = ctx.sn, ziel = zielVon(sn), feld = el('div', 'at-in at-geschichte'), wahl = el('div', 'at-szenen');
+    let fehler = false, fest = false, gewaehlt = null;
     for (const b of mische(sn.wahl.slice())) {
-      const kn = knopf('sinn-bild', LB.szeneBild(b, '', true), () => {
-        if (fertig || kn.classList.contains('erloschen')) return;
-        if (b.s !== ziel.s) { kn.classList.add('erloschen'); kn.setAttribute('aria-disabled', 'true'); fehler = true; if (ctx.fehler) ctx.fehler(); return; }
-        fertig = true; kn.classList.add('gold'); wahl.classList.add('entschieden'); sammleSzene(ziel.s);
-        setTimeout(() => { if (fall.isConnected && ctx.fertig) ctx.fertig(fall, !fehler); }, ruhig() ? 0 : 700);
+      const kn = knopf('at-szene', LB.szeneBild(b, '', true), () => {
+        if (fest) return;
+        gewaehlt = gewaehlt === kn ? null : kn;
+        wahl.querySelectorAll('.at-szene').forEach(x => { x.classList.toggle('gewaehlt', x === gewaehlt); x.setAttribute('aria-pressed', String(x === gewaehlt)); });
+        ctx.bereit(!!gewaehlt);
       });
-      kn.dataset.s = b.s; kn.setAttribute('aria-label', 'Bild ' + (wahl.children.length + 1));
-      wahl.append(kn);
+      kn.dataset.s = b.s; kn.setAttribute('aria-label', 'Bild ' + (wahl.children.length + 1)); kn.setAttribute('aria-pressed', 'false'); wahl.append(kn);
     }
-    feld.append(el('div', 'sinn-satz', satz(ziel.satz)), wahl);
-    feld.dataset.ziel = ziel.s;
-    fall.append(feld);
-    buehne.replaceChildren(fall);
-    passeLauf(buehne);
-    return fall;
-  }
-  const passeLauf = (buehne) => {
-    buehne.style.removeProperty('--zs');
-    const fall = buehne.querySelector('.serien-fall');
-    const istGeschichte = !!(fall && fall.querySelector('.sinn.geschichte'));
-    if (!fall || !(fall.querySelector('.zuordnen') || fall.classList.contains('abtippen') || istGeschichte)) return;
-    const cs = getComputedStyle(buehne);
-    const hoch = buehne.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-    const breit = buehne.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    if (hoch < 60 || breit < 60) return;
-    if (istGeschichte) {
-      for (let s = 1; s > .5; s -= .04) {
-        if (s < 1) buehne.style.setProperty('--zs', s.toFixed(2));
-        if (fall.getBoundingClientRect().height <= hoch + .5 && Math.max(fall.offsetWidth, fall.scrollWidth) <= breit + .5) break;
-      }
-      return;
-    }
-    let zs = 1;
-    for (let k = 0; k < 8 && zs > .5; k++) {
-      const r = fall.getBoundingClientRect(), unten = Math.max(r.bottom, ...[...fall.querySelectorAll('*')].map(e => e.getBoundingClientRect().bottom));
-      const noetig = (unten - r.top) + (unten > r.bottom ? parseFloat(getComputedStyle(fall).paddingBottom) + parseFloat(getComputedStyle(fall).borderBottomWidth) : 0);
-      const f = Math.min(hoch / noetig, breit / Math.max(fall.offsetWidth, fall.scrollWidth));
-      if (f >= .999) break;
-      zs = Math.max(.5, zs * f * .995);
-      buehne.style.setProperty('--zs', zs.toFixed(3));
-    }
-  };
-  function zuordnen(teil, lv, buehne, ctx = {}) {
-    const treffer = ctx.treffer || mische(lv.bilder).slice(0, 4);
-    let fehler = false;
-    const bilder = mische(treffer.map(bildSchluessel));
-    const woerter = mische([...treffer, ...mische(lv.ablenkerWoerter || []).slice(0, 2)]);
-    const fall = el('div', 'serien-fall');
-    const feld = el('div', 'zuordnen');
-    const bildReihe = el('div', 'bild-reihe'), wortReihe = el('div', 'wort-reihe');
-    for (const b of bilder) { const k = el('div', 'bild-karte'); k.dataset.b = b; k.append(LB.weichEin(bild(b)), el('div', 'ablage')); bildReihe.append(k); }
-    let gewaehlt = null;
-    const heim = new Map();
-    const karten = [];
-    const wahl = (c) => { if (gewaehlt) gewaehlt.classList.remove('gewaehlt'); gewaehlt = c; if (c) c.classList.add('gewaehlt'); };
-    const liegtAuf = (c) => c.closest('.bild-karte');
-    const stand = () => {
-      bildReihe.querySelectorAll('.bild-karte').forEach(k => k.classList.toggle('belegt', !!k.querySelector('.wort-karte')));
-      pruef.zeigen(![...bildReihe.querySelectorAll('.bild-karte')].some(k => !k.querySelector('.wort-karte')));
+    const pause = (ms) => new Promise(ok => setTimeout(ok, ruhig() ? 0 : ms));
+    const neuMischen = async () => {
+      const alt =  ([...wahl.children]); let neu = mische(alt.slice());
+      for (let i = 0; i < 20 && alt.length > 1 && neu.some((x, n) => x === alt[n]); i++) neu = mische(alt.slice());
+      const zurMitte = (x) => { const w = wahl.getBoundingClientRect(), r = x.getBoundingClientRect(); return `translate(${w.left + w.width / 2 - r.left - r.width / 2}px,${w.top + w.height / 2 - r.top - r.height / 2}px)`; };
+      wahl.classList.add('verdeckt'); await pause(280); alt.forEach(x => x.classList.remove('erloschen'));
+      if (!ruhig()) await Promise.all(alt.map(x => fertigVon(anim(x, [{ transform: 'translate(0px,0px)' }, { transform: zurMitte(x) }], { duration: 340, fill: 'forwards' }), 340)));
+      alt.forEach(x => x.getAnimations().forEach(a => a.cancel())); wahl.append(...neu); neu.forEach((x, n) => x.setAttribute('aria-label', 'Bild ' + (n + 1)));
+      if (!ruhig()) await Promise.all(neu.map(x => fertigVon(anim(x, [{ transform: zurMitte(x) }, { transform: 'translate(0px,0px)' }], { duration: 380 }), 380)));
+      wahl.classList.remove('verdeckt'); await pause(260);
     };
-    const nachHause = (c) => { const vor = c.getBoundingClientRect(); c.classList.remove('liegt'); c.style.fontSize = ''; heim.get(c).classList.remove('leer'); const p = fliege(c, heim.get(c), false, vor); stand(); return p.then(stand); };
-    const verlasse = (c) => { const h = heim.get(c); if (c.parentElement !== h) return; const r = h.getBoundingClientRect(); h.style.width = r.width + 'px'; h.style.height = r.height + 'px'; h.classList.add('leer'); };
-    const legen = (c, ziel) => {
-      const alt = ziel.querySelector('.ablage .wort-karte');
-      const von = liegtAuf(c);
-      if (alt && alt !== c) { if (von) { alt.classList.add('liegt'); fliege(alt, von.querySelector('.ablage')); } else nachHause(alt); }
-      const vor = c.getBoundingClientRect();
-      verlasse(c); c.classList.add('liegt'); wahl(null);
-      const ablage = ziel.querySelector('.ablage');
-      c.style.transform = ''; ablage.append(c); passe(c);
-      fliege(c, ablage, false, vor).then(stand); stand();
-    };
-    const tippen = (c) => {
-      if (liegtAuf(c)) { wahl(null); nachHause(c); return; }
-      wahl(gewaehlt === c ? null : c);
-    };
-    const abgelegt = (c, unter) => {
-      const ziel = unter && unter.closest('.bild-karte');
-      if (ziel && fall.contains(ziel)) legen(c, ziel);
-      else if (liegtAuf(c)) nachHause(c);
-      else { const t = c.style.transform; c.style.transform = ''; if (t && !ruhig()) anim(c, [{ transform: t }, { transform: 'translate(0px, 0px)' }], { duration: 300 }); }
-    };
-    const pruef = pruefKnopf(ctx.pruefPlatz, () => {
-      const alle = [...bildReihe.querySelectorAll('.bild-karte')];
-      const gut = alle.every(k => { const c = k.querySelector('.wort-karte'); return c && c.dataset.b === k.dataset.b; });
-      pruef.zeigen(false);
-      if (gut) {
-        alle.forEach(k => k.classList.add('richtig')); karten.forEach(c => c.classList.add('fest'));
-        feld.classList.add('fertig');
-        sammle(treffer);
-        setTimeout(() => { if (fall.isConnected && ctx.fertig) ctx.fertig(fall, !fehler); }, ruhig() ? 0 : 520);
-      } else {
-        fehler = true; if (ctx.fehler) ctx.fehler();
-        fall.classList.add('erloschen');
-        setTimeout(() => {
-          if (!fall.isConnected) return;
-          Promise.all(karten.filter(liegtAuf).map(nachHause)).then(() => fall.classList.remove('erloschen'));
-        }, ruhig() ? 200 : 750);
-      }
-    });
-    for (const w of woerter) {
-      const c = el('div', 'wort-karte'); c.dataset.b = bildSchluessel(w);
-      c.append(wort(w));
-      const h = el('div', 'wort-heim'); h.append(c); heim.set(c, h); karten.push(c);
-      ziehbar(c, tippen, abgelegt);
-      wortReihe.append(h);
-    }
-    if (window.ResizeObserver) new ResizeObserver(() => karten.filter(liegtAuf).forEach(passe)).observe(bildReihe);
-    bildReihe.addEventListener('click', (e) => { const z = e.target.closest('.bild-karte'); if (z && gewaehlt && !e.target.closest('.wort-karte')) legen(gewaehlt, z); });
-    feld.append(bildReihe, wortReihe);
-    fall.append(feld);
-    buehne.replaceChildren(fall);
-    passeLauf(buehne);
-    return fall;
-  }
-  const FOLGE = LAUTBUCH_FOLGE.TASTEN.flat();
-  const zerlege = LAUTBUCH_FOLGE.zerlege, AEHNLICH = LAUTBUCH_FOLGE.AEHNLICH;
-  const ZUSATZ = 3;
-  function abtippen(teil, lv, buehne, ctx = {}) {
-    const naechstes = ziehung(lv.bilder);
-    const feld = el('div', 'abtippen serien-fall');
-    let fehler = false;
-    const vorlage = el('div', 'tipp-vorlage');
-    const ablage = el('div', 'tipp-kacheln');
-    feld.append(vorlage, ablage);
-    buehne.replaceChildren(feld);
-    let ziel = [], felder = [], kacheln = [], heim = new Map(), nomen = false, restBox = null, zeileJetzt = null, wortJetzt = null;
-    const ordnen = () => { if (!feld.isConnected || !zeileJetzt) return; felderPassen(feld, zeileJetzt); if (restBox) reihenGleich(restBox); };
-    if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (!feld.isConnected && !buehne.isConnected) ro.disconnect(); else ordnen(); }); ro.observe(feld); }
-    const zeichne = (c) => {
-      const g = c.dataset.g;
-      c.replaceChildren(faerbe(c.dataset.k === 'G' ? g[0].toUpperCase() + g.slice(1) : g));
-    };
-    const passtIn = (c, f) => (c.dataset.b === 'anfang') === (f === felder[0]);
-    const stand = () => {
-      felder.forEach(f => f.classList.toggle('voll', !!f.firstElementChild));
-      heim.forEach((platz, c) => platz.classList.toggle('leer', c.parentElement !== platz));
-      pruef.zeigen(felder.every(f => f.firstElementChild));
-    };
-    const imFeld = (c) => felder.includes(c.parentElement);
-    const nachHause = (c) => { const p = fliege(c, heim.get(c)); stand(); return p.then(stand); };
-    const setzen = (c, f) => {
-      const alt = f.firstElementChild, von = imFeld(c) ? c.parentElement : null;
-      if (alt && alt !== c) { if (von) fliege(alt, von); else nachHause(alt); }
-      fliege(c, f).then(stand); stand();
-    };
-    const tippen = (c) => {
-      if (imFeld(c)) { nachHause(c); return; }
-      const frei = felder.find(f => !f.firstElementChild && passtIn(c, f));
-      if (frei) setzen(c, frei);
-      else if (!ruhig()) anim(c, [{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }], { duration: 220 });
-    };
-    const abgelegt = (c, unter) => {
-      const f = unter && unter.closest('.tipp-feld');
-      if (f && felder.includes(f) && passtIn(c, f)) setzen(c, f);
-      else if (imFeld(c)) nachHause(c);
-      else { const t = c.style.transform; c.style.transform = ''; if (t && !ruhig()) anim(c, [{ transform: t }, { transform: 'translate(0px, 0px)' }], { duration: 300 }); }
-    };
-    const pruef = pruefKnopf(ctx.pruefPlatz, () => {
-      const erste = felder[0].firstElementChild;
-      const anfangRichtig = erste.dataset.g === ziel[0].toLowerCase() && erste.dataset.k === (nomen ? 'G' : 'k');
-      const restRichtig = felder.slice(1).map(f => f.firstElementChild.dataset.g).join('') === ziel.slice(1).join('').toLowerCase();
-      pruef.zeigen(false);
-      if (anfangRichtig && restRichtig) {
-        kacheln.forEach(c => c.classList.add('fest'));
-        vorlage.classList.add('fertig');
-        if (wortJetzt) sammle([wortJetzt]);
-        if (ctx.fertig) setTimeout(() => { if (feld.isConnected) ctx.fertig(feld, !fehler); }, ruhig() ? 0 : 520);
-        else setTimeout(() => { if (feld.isConnected) tausche([vorlage, ablage], rundeBauen); }, ruhig() ? 600 : 1600);
-      } else {
-        fehler = true; if (ctx.fehler) ctx.fehler();
-        vorlage.classList.add('erloschen');
-        setTimeout(() => {
-          if (!feld.isConnected) return;
-          Promise.all(kacheln.filter(imFeld).map(nachHause)).then(() => vorlage.classList.remove('erloschen'));
-        }, ruhig() ? 200 : 750);
-      }
-    });
-    const rundeBauen = () => {
-      vorlage.classList.remove('fertig', 'erloschen');
-      const roh = naechstes();
-      wortJetzt = roh;
-      ziel = zerlege(roh);
-      nomen = /^[A-ZÄÖÜ]/.test(ziel[0]) && !/^[A-ZÄÖÜ]{2}/.test(ziel.join(''));
-      vorlage.dataset.wort = roh;
-      const zeile = el('div', 'tipp-felder');
-      const breite = (g) => ' g' + Math.min(3, g.length);
-      felder = ziel.map((g, k) => { const f = el('span', 'tipp-feld' + (k === 0 ? ' anfang' : '') + breite(g)); zeile.append(f); return f; });
-      vorlage.replaceChildren(LB.weichEin(bild(bildSchluessel(roh), 'tipp-bild')), zeile);
-      const frei = new Set();
-      for (const z of WELT.zonen) for (const l of z.laute) if (WELT.stand(l, licht) !== 'nebel') frei.add(l.k);
-      const g0 = ziel[0].toLowerCase();
-      const art = (g) => /^([aeiouäöü]|ie|ei|au|eu|äu)$/.test(g);
-      const nah = (AEHNLICH[g0] || []).filter(x => frei.has(x) && x !== g0);
-      const andere = FOLGE.filter(k => frei.has(k) && k !== g0 && art(k) === art(g0));
-      const sonst = FOLGE.filter(k => frei.has(k) && k !== g0);
-      const aehn = nah.length ? mische(nah.slice(0, 2))[0] : mische(andere.length ? andere : sonst.length ? sonst : (AEHNLICH[g0] || ['a', 'o'].filter(k => k !== g0)).slice(0, 1))[0];
-      const brauch = ziel.slice(1).map(g => g.toLowerCase());
-      const mehr = mische(FOLGE.filter(k => frei.has(k) && !brauch.includes(k))).slice(0, ZUSATZ);
-      const rest = [...brauch, ...mehr].sort((x, y) => FOLGE.indexOf(x) - FOLGE.indexOf(y));
-      heim = new Map(); kacheln = [];
-      const kachel = (g, k, bereich) => {
-        const platz = el('span', 'kachel-platz' + breite(g));
-        const c = el('span', 'kachel'); c.dataset.g = g; c.dataset.k = k; c.dataset.b = bereich;
-        c.setAttribute('role', 'button'); c.setAttribute('aria-label', (k === 'G' ? 'groß ' : 'klein ') + g);
-        platz.append(c); heim.set(c, platz); kacheln.push(c); zeichne(c);
-        ziehbar(c, tippen, abgelegt);
-        return platz;
-      };
-      const anfangBox = el('div', 'kachel-bereich anfang');
-      anfangBox.setAttribute('role', 'group'); anfangBox.setAttribute('aria-label', 'Anfangsbuchstabe');
-      anfangBox.append(...mische([[g0, 'G'], [g0, 'k'], [aehn, 'G'], [aehn, 'k']]).map(([g, k]) => kachel(g, k, 'anfang')));
-      restBox = el('div', 'kachel-bereich rest');
-      restBox.setAttribute('role', 'group'); restBox.setAttribute('aria-label', 'weitere Buchstaben');
-      restBox.append(...rest.map(g => kachel(g, 'k', 'rest')));
-      ablage.replaceChildren(anfangBox, restBox);
-      stand();
-      zeileJetzt = zeile;
-      passeLauf(buehne);
-      requestAnimationFrame(ordnen);
-    };
-    rundeBauen();
-    return feld;
+    feld.append(el('div', 'at-satz', satz(ziel.satz)), wahl); feld.dataset.ziel = ziel.b.s;
+    return { el: feld, pruefen() {
+      if (!gewaehlt || fest) return; const k = gewaehlt; gewaehlt = null; k.classList.remove('gewaehlt'); k.setAttribute('aria-pressed', 'false'); ctx.bereit(false); fest = true;
+      if (k.dataset.s !== ziel.b.s) { fehler = true; k.classList.add('erloschen'); ctx.fehler(); setTimeout(() => { if (feld.isConnected) neuMischen().then(() => { fest = false; }); }, ruhig() ? 200 : 900); return; }
+      k.classList.add('richtig'); wahl.classList.add('entschieden'); sammleSzene(ziel.b.s); ctx.fertig(!fehler, [LB.szeneBild(ziel.b)]);
+    } };
   }
 
-  return { tippenFrei, ruhe, geschichte, passeLauf, zuordnen, abtippen };
+  function zuordnen(ctx) {
+    const treffer = ctx.treffer, feld = el('div', 'at-in at-zuordnen'), bildReihe = el('div', 'at-bilder'), wortReihe = el('div', 'at-worte');
+    let fehler = false, fest = false, gewaehlt = null;
+    const heim = new Map(), karten = [];
+    for (const b of mische(treffer.map(bildSchluessel))) { const k = el('div', 'at-bild'); k.dataset.b = b; k.append(LB.weichEin(bild(b)), el('div', 'at-ablage')); bildReihe.append(k); }
+    const plaetze = () => [...bildReihe.querySelectorAll('.at-bild')], karteAuf = (k) =>  (k.querySelector('.at-wort'));
+    const waehle = (c) => { if (gewaehlt) gewaehlt.classList.remove('gewaehlt'); gewaehlt = c; if (c) c.classList.add('gewaehlt'); };
+    const liegtAuf = (c) => c.closest('.at-bild');
+    const stand = () => { plaetze().forEach(k => k.classList.toggle('belegt', !!karteAuf(k))); ctx.bereit(!fest && plaetze().every(karteAuf)); };
+    const passeWort = (c) => {
+      c.style.removeProperty('--w'); const a = c.parentElement; if (!a || !a.classList.contains('at-ablage')) return;
+      const f = Math.min(1, (a.clientWidth - 4) / Math.max(1, c.scrollWidth, c.offsetWidth)); if (f < .995) c.style.setProperty('--w', (f * .97).toFixed(3));
+    };
+    const nachHause = (c) => {
+      const vor = c.getBoundingClientRect(), h = heim.get(c); c.classList.remove('liegt'); c.style.removeProperty('--w');
+      const p = fliege(c, h, vor); h.classList.remove('leer'); h.style.width = h.style.height = ''; stand(); return p;
+    };
+    const verlasse = (c) => { const h = heim.get(c); if (c.parentElement !== h) return; h.style.width = h.offsetWidth + 'px'; h.style.height = h.offsetHeight + 'px'; h.classList.add('leer'); };
+    const aufLegen = (c, k, vor) => { c.classList.add('liegt'); const a = k.querySelector('.at-ablage'); c.style.transform = ''; a.append(c); passeWort(c); fliege(c, a, vor); };
+    const legen = (c, ziel) => {
+      const alt = karteAuf(ziel), von = liegtAuf(c), vor = c.getBoundingClientRect(); waehle(null); if (alt === c) { gleiteZurueck(c); return; }
+      verlasse(c); if (alt) { if (von) aufLegen(alt, von, alt.getBoundingClientRect()); else nachHause(alt); }
+      aufLegen(c, ziel, vor); stand();
+    };
+    const sperre = (an) => { fest = an; waehle(null); karten.forEach(c => c.classList.toggle('fest', an)); };
+    const tippen = (c) => { if (fest) return; if (liegtAuf(c)) { waehle(null); nachHause(c); return; } waehle(gewaehlt === c ? null : c); };
+    const abgelegt = (c, unter) => { const ziel = unter && unter.closest('.at-bild'); if (fest) gleiteZurueck(c); else if (ziel && feld.contains(ziel)) legen(c, ziel); else if (liegtAuf(c)) nachHause(c); else gleiteZurueck(c); };
+    for (const w of mische([...treffer, ...mische(ctx.ablenker).slice(0, 2)])) {
+      const c = el('div', 'at-wort', wort(w)), h = el('div', 'at-heim'); c.dataset.b = bildSchluessel(w); c.setAttribute('role', 'button'); c.setAttribute('aria-label', w.replace(/-/g, ''));
+      h.append(c); heim.set(c, h); karten.push(c); ziehbar(c, tippen, abgelegt); wortReihe.append(h);
+    }
+    bildReihe.addEventListener('click', (e) => { const t =  (e.target), z = t.closest('.at-bild'); if (z && gewaehlt && !fest && !t.closest('.at-wort')) legen(gewaehlt, z); });
+    feld.append(bildReihe, wortReihe);
+    return { el: feld, pruefen() {
+      const gut = plaetze().every(k => { const c = karteAuf(k); return c && c.dataset.b === k.dataset.b; });
+      if (gut) {
+        sperre(true); stand(); plaetze().forEach(k => k.classList.add('richtig')); feld.classList.add('fertig');
+        sammle(treffer); ctx.fertig(!fehler, treffer.map(w => bild(bildSchluessel(w), '', 'farbe', true)));
+      } else {
+        fehler = true; sperre(true); ctx.bereit(false); ctx.fehler(); feld.classList.add('erloschen');
+        setTimeout(() => { if (feld.isConnected) Promise.all(karten.filter(liegtAuf).map(nachHause)).then(() => { feld.classList.remove('erloschen'); sperre(false); stand(); }); }, ruhig() ? 200 : 750);
+      }
+    } };
+  }
+  return { ruhe, geschichte, zuordnen };
 }

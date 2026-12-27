@@ -3,8 +3,9 @@ import { blattVon } from './lb_falz.mjs';
 import { schreib, licht } from './lb_speicher.mjs';
 import { klang } from './lb_klang.mjs';
 import { radioDa, radioLicht } from './lb_radio.mjs';
+import { schreibplatzFrei, weitester, platzStand } from './lb_fertig.mjs';
 
-export function weltDaten(a, stand, { neuAm = null, ausgezogen = [], gabe = false } = {}) {
+export function weltDaten(a, stand, { neuAm = null, vor = null, ausgezogen = [], gabe = false } = {}) {
   const { WEG, ortVon, perlenVon, bildPool, figurStand, figurVon, figurWahlen, figurBewohner, mbHat, mbId, wiederholenPool, zimmerDa } = a;
   const imHaus = new Set(zimmerDa ? window.LB_ZIMMER.drinnen() : []), bewohner = [], selbst = figurBewohner(), auf = (s) => s !== 'nebel' && s !== 'rand';
   const orte = WEG.teile.map((w) => {
@@ -24,6 +25,7 @@ export function weltDaten(a, stand, { neuAm = null, ausgezogen = [], gabe = fals
   const fs = figurStand(), hat = mbHat(), wer = figurVon(fs.wer) ? fs.wer : null, frisch = gabe && wer ? hat.filter((m) => !fs.gezeigt.includes(mbId(m))).pop() : null;
   const ortDer = (m) => (WEG.teile.find((w) => { const o = ortVon(w); return o && o.t.id === m[0] && o.ids.includes(m[1]); }) || {}).id;
   return { orte, bewohner, feuer: wiederholenPool.da(), haus: zimmerDa ? { neu: a.imZimmerNeu() } : null,
+    schreiben: a.schreiben && schreibplatzFrei() && !(vor === 'ei' && weitester() === 'ei') ? { neu: !platzStand(1).besucht } : null,
     figur: wer ? { wer, traegt: hat.map((m) => m[2]), neu: frisch ? { name: frisch[2], ort: ortDer(frisch) } : null } : null,
     wahl: wer ? [] : figurWahlen().map((f) => ({ s: f.s, name: f.name })) };
 }
@@ -40,7 +42,7 @@ export function flach(k, an) {
 
 export function weltModul(a) {
   const { WEG, ortVon, wegStand, FIGUR_KEY, figurStand, mbHat, mbId, zimmerDa } = a;
-  let karte = null;
+  let karte = null, vomSchreiben = false;
   const gezeigt = () => { const fs = figurStand(); if (fs.wer) schreib(FIGUR_KEY, Object.assign(fs, { gezeigt: mbHat().map(mbId) })); };
   const frisch = (w = {}) => { const d = weltDaten(a, wegStand(), w); if (w.gabe) gezeigt(); return d; };
   const teil = (id) => ortVon(WEG.teile.find((w) => w.id === id));
@@ -51,14 +53,15 @@ export function weltModul(a) {
     buch: (_, id) => { window.LB_BUECHER.aufheben(id); a.buchAuf(id, () => karte && karte.neu(frisch())); },
     kiesel: (id) => { const o = teil(id), lv = o.lv.find((l) => ((licht[o.t.id].stolper || {})[l.id] || []).length); if (lv) { tipp(id, `.ld-kiesel-ding[data-am="${id}"]`); a.level(o.t, lv, 'ueben', 'stolper'); } },
     feuer: () => a.wiederholen(), haus: () => a.zimmer(),
+    schreiben: () => { tipp(null, '.ld-schreib-ding'); vomSchreiben = true; a.schreiben(); },
     einziehen: (s) => { const e = window.LB_ZIMMER.einziehen(s, a.zimmerApi()); if (e && e.drin) setTimeout(() => karte && karte.neu(frisch({ ausgezogen: e.raus ? [e.raus] : [] })), 0); return !!(e && e.drin); },
     figur: (s) => { schreib(FIGUR_KEY, { wer: s, gezeigt: mbHat().map(mbId) }); karte.neu(frisch()); },
   };
-  for (const n of ['ort', 'truhe', 'staffelei', 'radio', 'buch', 'kiesel', 'feuer', 'haus']) { const f = rufe[n]; rufe[n] = (...x) => { if (!a.unterwegs()) f(...x); }; }
+  for (const n of ['ort', 'truhe', 'staffelei', 'radio', 'buch', 'kiesel', 'feuer', 'haus', 'schreiben']) { const f = rufe[n]; rufe[n] = (...x) => { if (!a.unterwegs()) f(...x); }; }
   function zeichne(platz, neu) {
     const ausgezogen = zimmerDa && window.LB_ZIMMER.auszug ? window.LB_ZIMMER.auszug(a.zimmerApi()) : [];
-    const k = karte = land(platz, neu ? weltDaten(a, wegStand(neu.id), { ausgezogen }) : frisch({ ausgezogen, gabe: true }), rufe,
-      { zimmer: document.querySelector('.schienen-knopf[data-ziel=zimmer]'), ab: blattVon.ort || undefined });
+    const k = karte = land(platz, neu ? weltDaten(a, wegStand(neu.id), { ausgezogen, vor: neu.id }) : frisch({ ausgezogen, gabe: true }), rufe,
+      { zimmer: document.querySelector('.schienen-knopf[data-ziel=zimmer]'), ab: blattVon.ort || (vomSchreiben && 'schreiben') || undefined }); vomSchreiben = false;
     blattVon.karte = k; a.beimGehen(() => { k.zu(); if (karte === k) karte = null; if (blattVon.karte === k) blattVon.karte = null; });
     if (neu) { a.lesezeichenWeiter(neu); a.nachRegal(() => setTimeout(() => a.nachRegal(async () => { if (karte !== k) return; await k.aufgehen(neu.id, frisch({ neuAm: neu.id, gabe: true })); if (karte === k && neu.ziel) a.finale(); }), a.ruhig() ? 0 : 700)); }
     setTimeout(verdeckt, 0);

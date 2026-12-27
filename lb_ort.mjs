@@ -39,7 +39,7 @@ export function ortModul(_A) {
       if (ruhig() || k.classList.contains('gold')) { bossRaum(teil); return; }
       k.classList.add('oeffnet');
       setTimeout(() => bossRaum(teil), 420);
-    }, 'Boss');
+    }, 'Station');
     return k;
   };
   function einzeilig(kopf, g) {
@@ -97,9 +97,9 @@ export function ortModul(_A) {
     if (ids.includes('boss')) steine.append(feld(bossTor(teil, w), 'boss'));
     const bonus = el('div', 'bonus-reihe');
     if (ids.includes('boss') && licht[teil.id].boss) {
-      if (teil.schatz) { const tr = knopf('bonus-ding truhe-knopf ' + (licht[teil.id].schatz ? 'gold' : 'jetzt'), WEG.dingBild('truhe', 84), () => schatz(teil), 'Schatz'); tr.dataset.ort = 'schatz'; bonus.append(tr); }
-      if (bildPool(teil).length) { const bk = knopf('bonus-ding bonus-bilder ' + (licht[teil.id].bilder ? 'gold' : licht[teil.id].bilderOffen ? '' : 'jetzt'), WEG.dingBild('staffelei', 84), () => bilderRaum(teil), 'Bilder'); bk.dataset.ort = teil.id + '|bilder'; bonus.append(bk); }
-      if (radioDa(teil)) { const rk = knopf('bonus-ding bonus-radio ' + radioLicht(teil), radioDing(84), () => radio(teil), 'Radio'); rk.dataset.ort = 'radio'; bonus.append(rk); }
+      if (teil.schatz) { const tr = knopf('bonus-ding oz-zeichen truhe-knopf ' + (licht[teil.id].schatz ? 'gold' : 'jetzt'), WEG.dingBild('truhe', 84), () => schatz(teil), 'Schatz'); tr.dataset.ort = 'schatz'; bonus.append(tr); }
+      if (bildPool(teil).length) { const bk = knopf('bonus-ding oz-zeichen bonus-bilder ' + (licht[teil.id].bilder ? 'gold' : licht[teil.id].bilderOffen ? '' : 'jetzt'), WEG.dingBild('staffelei', 84), () => bilderRaum(teil), 'Bilder'); bk.dataset.ort = teil.id + '|bilder'; bonus.append(bk); }
+      if (radioDa(teil)) { const rk = knopf('bonus-ding oz-zeichen bonus-radio ' + radioLicht(teil), radioDing(84), () => radio(teil), 'Radio'); rk.dataset.ort = 'radio'; bonus.append(rk); }
     }
     if (bonus.childElementCount) { box.append(kopf, steine, bonus); main.append(box); return; }
     box.append(kopf, steine);

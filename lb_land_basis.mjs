@@ -1,4 +1,6 @@
 import { ding, brenne } from './lb_dinge.mjs';
+import DINGE_BILD from './lb_dinge_daten.mjs';
+import { radioDing } from './lb_radio_bild.mjs';
 import WEG from './lb_weg.mjs';
 import LB_BILDDATEN from './lb_bilder_daten.mjs';
 import { ruhig, KURVE } from './lb_bewegung.mjs';
@@ -26,7 +28,8 @@ const img = (src, cls) => { const b = el('img', cls); b.src = src; b.alt = ''; b
 const schnitt = (d) => el('span', 'ld-schnitt', d ? [dunkel(d) ? img(dunkel(d), 'ld-schnitt-schatten') : null, img(d)] : []);
 export const ausgeschnitten = (k) => schnitt((LB_BILDDATEN[k] || {}).farbe);
 const dinge = new Map();
-export const dingVom = (art) => { if (!dinge.has(art)) { const q = WEG.dingBild(art, 256); q.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); dinge.set(art, 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(q))); } return schnitt(dinge.get(art)); };
+export const zeichenVom = (art) => { if (!dinge.has(art)) { const q = art === 'radio' ? radioDing(128) : WEG.dingBild(art, 128); q.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); dinge.set(art, 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(q))); } return el('span', 'ld-rund', img(dinge.get(art))); };
+export const schreibhausBild = () => el('span', 'ld-schnitt', img('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(DINGE_BILD.schreibhaus)));
 export const feuerSvg = () => { const f = ding('feuer', 'ld-feuerbild'); f.setAttribute('aria-hidden', 'true'); f.removeAttribute('role'); brenne(f, () => { const b = f.closest('.ld-feuer-ding'); return !!b && b.classList.contains('ld-sichtbar') && !f.closest('.ld-ruht, .ld-windstill'); }); return f; };
 export const kieselSvg = (n = 3) => s('svg', { viewBox: '-18 -10 40 24', width: 44, height: 26, 'aria-hidden': 'true' }, [[0, 0, 7, 5], [10, 3, 5.5, 4], [-8, 4, 5, 3.6]].slice(0, Math.max(1, Math.min(3, n))).flatMap(([cx, cy, rx, ry]) => [s('ellipse', { cx, cy, rx, ry, class: 'ld-kiesel' }), s('ellipse', { cx: cx - rx * .3, cy: cy - ry * .35, rx: rx * .35, ry: ry * .25, class: 'ld-kiesel-glanz' })]));
 

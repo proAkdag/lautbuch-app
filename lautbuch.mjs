@@ -25,6 +25,7 @@ import { tischModul } from './lb_tisch.mjs';
 import { bossModul } from './lb_boss.mjs';
 import { schatzModul } from './lb_schatz.mjs';
 import { radioModul } from './lb_radio.mjs';
+import * as SCHREIBEN from './lb_schreiben.mjs';
 import { ortModul } from './lb_ort.mjs';
 import { raumModul } from './lb_raum.mjs';
 import { galerieModul } from './lb_galerie.mjs';
@@ -127,7 +128,7 @@ import { lauteModul } from './lb_laute.mjs';
       const ziel = !amOrt && !ruhig() && ort ? main.querySelector('[data-ort="' + ort + '"]') : null;
       const fliegt = !!(ziel && rahmenFlug(von, vs, ziel));
       for (const b of [oben, unten]) for (const c of b.children) if (!c.classList.contains('geist')) kommt(c, 60, 0);
-      for (const c of main.children) if (getComputedStyle(c).position !== 'fixed') kommt(c, fliegt ? 260 : 80, amOrt ? 0 : 14);
+      for (const c of main.children) if (getComputedStyle(c).position !== 'fixed' && !c.classList.contains('pl')) kommt(c, fliegt ? 260 : 80, amOrt ? 0 : 14);
     };
     if (frueh) {
       for (const [b, k] of geister) { b.after(k); geistTakt(k); geht(k, b === main ? -10 : 0).then(() => k.remove()); b.replaceChildren(); }
@@ -368,9 +369,9 @@ import { lauteModul } from './lb_laute.mjs';
   const kopfLeiste = (teil, id, lv) => {
     const o = ortZu(teil, id);
     const z = teil.level.findIndex(l => l.id === id);
-    const name = id === 'bilder' ? 'Bilder' : id === 'boss' ? 'Boss' : z >= 0 ? probeVon(teil, z).join(' ') : '';
+    const name = id === 'bilder' ? 'Bilder' : id === 'boss' ? 'Station' : z >= 0 ? probeVon(teil, z).join(' ') : '';
     const kr = el('div', 'kruemel'); kr.append(ortChip(o, id), el('span', 'krume', '›'), el('span', 'lektion-titel', name));
-    if (lv && lv.hinweis) kr.append(knopf('kopf-hinweis', sym('hinweis'), () => hinweisKarte(lv, { immer: true }), 'Hinweis'));
+    if (lv && lv.hinweis) kr.append(knopf('kopf-hinweis', 'i', () => hinweisKarte(lv), 'Hinweis für die Begleitung'));
     oben.append(kr);
     schieneSetzen(null, lv, teil);
   };
@@ -413,35 +414,37 @@ import { lauteModul } from './lb_laute.mjs';
   };
   const { sammlung } = lauteModul({ leer, schieneSetzen, titelZeile, el, faerbe, WELT, WEG, TEILE, main, oben, sanft, oeffne: (...x) => oeffne(...x) });
 
-  const { GALERIE_KEY, sammle, istGesammelt, galerieOrte, sinne, sinnDa, waehleSinn, sinnVorladen, bilderVorladen, sammleSzene, galerie, bewohnerJetzt, zimmerMitGang, zimmer, galerieKopf, oeffne, weg, FIGUR_KEY, figurStand, FIGUR_BILD, FIGUR_SEITE, druckRaum, weltVerdeckt, weltHeim } = galerieModul({ beimGehen: (f) => abbau.push(f), hoere, leer, ortVon, ortZu, zumOrt, schieneSetzen, weiterLesen, zimmerDa, titelZeile, gruppe, lesezeichen, setzeLesezeichen, wiederholenPool, WEG_KEY, sv, pf, wegStand, WEG, TEILE, perlenVon, main, oben, unten, VERSUCH, sanft, titel: (...x) => titel(...x), level: (...x) => level(...x), sammlung: (...x) => sammlung(...x), ueben: (...x) => ueben(...x), bilderRaum: (...x) => bilderRaum(...x), tippenFrei: (...x) => tippenFrei(...x), ruhe: (...x) => ruhe(...x), wiederholen: (...x) => wiederholen(...x), schatz: (...x) => schatz(...x), radio: (...x) => radio(...x), schublade: (...x) => schublade(...x), nachWechsel, unterwegs: () => faltet });
+  const { GALERIE_KEY, sammle, istGesammelt, galerieOrte, sinne, sinnDa, waehleSinn, sinnVorladen, bilderVorladen, sammleSzene, galerie, bewohnerJetzt, zimmerMitGang, zimmer, galerieKopf, oeffne, weg, FIGUR_KEY, figurStand, FIGUR_BILD, FIGUR_SEITE, druckRaum, weltVerdeckt, weltHeim } = galerieModul({ beimGehen: (f) => abbau.push(f), hoere, leer, ortVon, ortZu, zumOrt, schieneSetzen, weiterLesen, zimmerDa, titelZeile, gruppe, lesezeichen, setzeLesezeichen, wiederholenPool, WEG_KEY, sv, pf, wegStand, WEG, TEILE, perlenVon, main, oben, unten, VERSUCH, sanft, titel: (...x) => titel(...x), level: (...x) => level(...x), sammlung: (...x) => sammlung(...x), ueben: (...x) => ueben(...x), bilderRaum: (...x) => bilderRaum(...x), ruhe: (...x) => ruhe(...x), wiederholen: (...x) => wiederholen(...x), schatz: (...x) => schatz(...x), radio: (...x) => radio(...x), schreiben: (...x) => schreiben(...x), schublade: (...x) => schublade(...x), nachWechsel, unterwegs: () => faltet });
 
   const { titel } = ortModul({ leer, wegTeil, ortVon, ortZu, ortMeister, probeVon, liegtHier, sv, main, VERSUCH, bilderVorladen, kameraHinein, sanft, bilderRaum: (...x) => bilderRaum(...x), bossRaum: (...x) => bossRaum(...x), schatz: (...x) => schatz(...x), radio: (...x) => radio(...x), level: (...x) => level(...x) });
 
-  const { raumHuelle, level } = raumModul({ leer, stolper, kopfLeiste, main, sinnVorladen, sanft, ueben: (...x) => ueben(...x), lauf: (...x) => lauf(...x) });
+  const { level } = raumModul({ leer, stolper, kopfLeiste, sinnVorladen, sanft, ueben: (...x) => ueben(...x), lauf: (...x) => lauf(...x) });
 
   const { einpassen } = tafelModul({  });
 
   const { hinweisKarte, hinweisZu } = hinweisModul({ main });
 
-  const { tisch: ueben } = tischModul({ hoere, ortZu, einpassen, hinweisKarte, inForm, schreibSchalter, gruppe, setzeLesezeichen, stolper, ruhe: (...x) => ruhe(...x), mittigAlle: (...x) => mittigAlle(...x), level: (...x) => level(...x), get abbau() { return abbau; } });
+  const { tisch: ueben } = tischModul({ hoere, main, ortZu, einpassen, inForm, schreibSchalter, gruppe, setzeLesezeichen, stolper, ruhe: (...x) => ruhe(...x), mittigAlle: (...x) => mittigAlle(...x), level: (...x) => level(...x), get abbau() { return abbau; } });
 
-  const { bilderRaum } = bilderFeldModul({ leer, ortZu, raumHuelle, gruppe, ziehung, kopfLeiste, sinne, sinnDa, bilderVorladen, galerieKopf, sanft, tippenFrei: (...x) => tippenFrei(...x), ruhe: (...x) => ruhe(...x), geschichte: (...x) => geschichte(...x), passeLauf: (...x) => passeLauf(...x), zuordnen: (...x) => zuordnen(...x), abtippen: (...x) => abtippen(...x), titel: (...x) => titel(...x), lauf: (...x) => lauf(...x), get abbau() { return abbau; } });
+  const { bilderRaum } = bilderFeldModul({ leer, ortZu, gruppe, ziehung, kopfLeiste, sinne, sinnDa, bilderVorladen, galerieKopf, sanft, ruhe: (...x) => ruhe(...x), geschichte: (...x) => geschichte(...x), zuordnen: (...x) => zuordnen(...x), titel: (...x) => titel(...x), lauf: (...x) => lauf(...x), get abbau() { return abbau; } });
 
-  const { tippenFrei, ruhe, geschichte, passeLauf, zuordnen, abtippen } = bilderSpielModul({ ziehung, unten, sammle, sammleSzene, mittigAlle: (...x) => mittigAlle(...x) });
+  const { ruhe, geschichte, zuordnen } = bilderSpielModul({ ziehung, unten, sammle, sammleSzene, mittigAlle: (...x) => mittigAlle(...x) });
 
   const { wiederholen } = wiederholenModul({ hoere, leer, weiterLesen, titelZeile, mischForm, wiederholenPool, gewichtetZiehen, oben, main, lesezeichen, ortZu, TEILE, schieneSetzen, sanft, ruhe: (...x) => ruhe(...x), mittigAlle: (...x) => mittigAlle(...x), get abbau() { return abbau; } });
 
-  const { bossRaum, lauf } = bossModul({ hoere, leer, setzeLesezeichen, ortZu, raumHuelle, hinweisKarte, hinweisZu, stolper, herkunft, steinFlug, zeilenSteine, kopfLeiste, unten, waehleSinn, sinnVorladen, sammleSzene, sanft, titel: (...x) => titel(...x), level: (...x) => level(...x), weg: (...x) => weg(...x), get abbau() { return abbau; }, set abbau(v) { abbau = v; } });
+  const { bossRaum, lauf } = bossModul({ hoere, leer, main, setzeLesezeichen, ortZu, hinweisZu, stolper, herkunft, steinFlug, zeilenSteine, kopfLeiste, waehleSinn, sinnVorladen, sammleSzene, sanft, mittigAlle: (...x) => mittigAlle(...x), titel: (...x) => titel(...x), level: (...x) => level(...x), weg: (...x) => weg(...x), get abbau() { return abbau; }, set abbau(v) { abbau = v; } });
 
   const { radio } = radioModul({ leer, ortZu, ortChip, main, oben, sanft, get abbau() { return abbau; } });
+
+  const { schreiben } = SCHREIBEN.schreibenModul ? SCHREIBEN.schreibenModul({ hoere, leer, titelZeile, main, oben, schieneSetzen, gruppe, sanft, ruhe: (...x) => ruhe(...x), mittigAlle: (...x) => mittigAlle(...x), galerie: (...x) => galerie(...x), weg: (...x) => weg(...x), bilderRaum: (...x) => bilderRaum(...x), radio: (...x) => radio(...x), get abbau() { return abbau; } }) : { schreiben: () => {} };
 
   const { schatz } = schatzModul({ leer, ortZu, ortChip, main, oben, galerieKopf, sanft, get abbau() { return abbau; } });
 
   const { schublade, handreichung } = begleitung({ vollbildDa, imVollbild, vollbildUmschalten, gruppe, LESEZEICHEN_KEY, GALERIE_KEY, FIGUR_KEY, figurStand,
     weg: (...x) => weg(...x), startZeigen: (...x) => startZeigen(...x) });
 
-  const MITTIG = '.zelle, .wort-karte, .kachel, .kt-karte';
-  const rahmenVon = (b) => b.closest('.tipp-feld, .ablage') || b;
+  const MITTIG = '.zelle, .wort-karte, .kachel, .kt-karte, .pl-karte .zeile';
+  const rahmenVon = (b) => b.closest('.tipp-feld, .ablage') || (b.classList.contains('zeile') && b.closest('.pl-karte')) || b;
   const messStift = document.createElement('canvas').getContext('2d');
   const schriftbild = (box) => {
     let oben = Infinity, unten = -Infinity, k = 1;
