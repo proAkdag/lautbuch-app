@@ -97,8 +97,11 @@
 .buch-pfeil-zeichen { font-size: 34px; color: #fffaf0; }
 .buch-leiste [aria-disabled="true"] { opacity: .3; pointer-events: none; }
 .buch-mitte { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.buch-druck-wahl:not([hidden]) { display: flex; gap: 8px; }
-.knopf.buch-druck, .knopf.buch-druck-art { min-height: 44px; font-size: 16px; }
+.buch-mitte { position: relative; }
+.buch-druck-wahl:not([hidden]) { display: grid; gap: 10px; position: absolute; z-index: 5; bottom: calc(100% + 10px); left: 50%; translate: -50% 0; width: min(440px, calc(100vw - 24px)); padding: 16px 18px; border-radius: 20px; background: var(--papier); color: var(--tinte); box-shadow: 0 8px 28px rgb(42 37 32 / .4); }
+.buch-druck-zeile { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 16px; } .buch-druck-paar { display: grid; grid-template-columns: 1fr 1fr; flex: none; width: 270px; }
+.knopf.buch-druck { min-height: 44px; font-size: 16px; } .knopf.buch-druck-art { min-height: 44px; padding: 0 8px; font-size: 16px; white-space: nowrap; border-radius: 0 14px 14px 0; } .knopf.buch-druck-art:first-child { border-radius: 14px 0 0 14px; border-right-width: 0; }
+.knopf.buch-druck-art[aria-pressed="true"] { background: var(--tinte-licht); font-weight: 700; } .knopf.buch-druck-los { min-height: 48px; font-size: 17px; justify-self: center; padding: 0 28px; }
 .lb-buch > .knopf.buch-zu { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 16px; }
 
 @media (max-height: 560px) and (orientation: landscape) {
@@ -110,6 +113,7 @@
   .buch-pfeil, .buch-pfeil-bild { width: 60px; height: 36px; }
   .buch-mitte { position: absolute; left: max(8px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top)); z-index: 1; }
   .knopf.buch-druck { min-height: 40px; font-size: 14px; padding: 0 10px; }
+  .buch-druck-wahl:not([hidden]) { bottom: auto; top: calc(100% + 6px); left: 0; translate: none; gap: 6px; padding: 10px 14px; }
   .lb-buch > .knopf.buch-zu { right: max(10px, env(safe-area-inset-right)); }
   .buch-seite { padding: 10px 12px 12px; gap: 8px; }
   .buch-zier .buch-text { padding: 14px 18px 42px 22px; }
@@ -217,12 +221,18 @@
   .buch-seite > .buch-seitenzahl { bottom: 4px; left: calc(25% - 15px); } .buch-titel .buch-text-innen:not(:empty) { padding: 12px 20px; } .buch-weglegen-wort { font-size: 17px; padding: 5px 16px; } .lb-buch .knopf.buch-weglegen { width: min(56%, 230px); gap: 10px; }
 }
 
-.lb-buch.zweites-lesen :is(.silbe, .halt)::after { opacity: 0; }
+.buch-titel .buch-text-innen { min-width: 0; max-width: 100%; box-sizing: border-box; } .buch-name { width: 100%; min-width: 0; } .buch-name-text { min-width: 0; } .buch-name-feld { width: 100%; min-width: 0; box-sizing: border-box; }
+.buch-sicht { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin-top: 14px; padding-top: 12px; border-top: 1.5px solid color-mix(in srgb, var(--zier) 45%, transparent); }
+.buch-sicht:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.lb-buch .knopf.buch-schalter { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; width: auto; padding: 0 6px; border: 0; background: none; box-shadow: none; font-size: 17px; font-weight: 400; color: #2a2520; white-space: nowrap; }
+.buch-schieber { flex: none; position: relative; width: 52px; height: 30px; border: 2px solid rgb(42 37 32 / .45); border-radius: 999px; background: #fff; transition: background-color .2s, border-color .2s; }
+.buch-schieber::after { content: ''; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: rgb(42 37 32 / .45); transition: translate .2s, background-color .2s; }
+.buch-schalter[aria-checked="true"] .buch-schieber { background: var(--zier); border-color: var(--zier); } .buch-schalter[aria-checked="true"] .buch-schieber::after { translate: 22px 0; background: #fff; }
 .buch-ende .buch-text:has(.buch-nochmal) { align-content: center; gap: clamp(6px, 2cqh, 18px); } .buch-ende .buch-text:has(.buch-nochmal) .buch-kranz { width: min(78%, 340px); }
 .lb-buch .knopf.buch-nochmal { justify-self: center; align-self: center; flex: none; width: auto; height: auto; aspect-ratio: auto; min-height: 44px; box-shadow: none; padding: 6px 20px; white-space: nowrap; border-radius: 999px; font-size: 18px; background: var(--papier); color: #2a2520; border: 2px solid var(--zier); }
 @media (max-height: 700px) { .buch-ende .buch-text:has(.buch-nochmal) .buch-kranz { width: min(56%, 190px); } .buch-ende .buch-text:has(.buch-nochmal) .buch-ende-wort { font-size: 30px; } .lb-buch .knopf.buch-nochmal { font-size: 16px; padding: 4px 14px; } }
 
-@media (max-width: 500px) { .buch-mitte { position: relative; } .buch-druck-wahl:not([hidden]) { position: absolute; z-index: 5; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); flex-direction: column; padding: 8px; border-radius: 16px; background: var(--papier); box-shadow: 0 6px 20px rgb(42 37 32 / .35); } .buch-druck-wahl .knopf { white-space: nowrap; } }
+@media (max-width: 500px) { .buch-titel .buch-text-innen:not(:empty) { padding: 16px 14px; } .buch-name-text { flex-basis: 100%; } .buch-druck-paar { width: 228px; } .knopf.buch-druck-art { font-size: 15px; padding: 0 4px; } }
 @media (max-height: 500px) and (orientation: landscape) { .buch-mitte { align-items: flex-start; } }
 
 .lb-pdf-seite .buch-pdf.buch-pdf-aussen, .lb-pdf-seite .buch-pdf.buch-pdf-vorsatz, .lb-pdf-seite .buch-pdf.buch-pdf-ende { padding: 0; align-items: center; justify-content: center; }

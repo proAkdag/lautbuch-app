@@ -226,7 +226,7 @@ export function begleitung(A) {
     if (umfang.buecher || umfang.name) {
       const bs = lies(LOESCH_KEYS.buecher, null);
       if (bs && typeof bs === 'object') {
-        if (umfang.buecher) for (const f of ['gefunden', 'seite', 'gelesen']) {
+        if (umfang.buecher) for (const f of ['gefunden', 'seite', 'gelesen', 'sicht']) {
           if (!bs[f]) continue;
           if (!ab) delete bs[f];
           else for (const id of Object.keys(bs[f])) {

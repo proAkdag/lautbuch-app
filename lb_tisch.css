@@ -147,4 +147,5 @@
 
 .silbe::after, .halt::after { transition: opacity .3s, border-color .2s; }
 html.ohne-boegen .silbe:not(.licht)::after, html.ohne-boegen .halt::after { opacity: 0; }
+.blatt-ohne-boegen :is(.silbe, .halt)::after { opacity: 0; } html .mit-boegen :is(.silbe, .halt):not(.x)::after { opacity: 1; }
 html.ohne-boegen :is(.hinweis-karte, .radio-raum) :is(.silbe, .halt)::after { opacity: 1; }

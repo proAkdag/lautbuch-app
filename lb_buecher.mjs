@@ -86,15 +86,25 @@ const LB_BUECHER = (() => {
     return p;
   };
 
-  const titelSeite = (b, form, neu) => {
+  const sichtVon = (id) => { const k = document.documentElement.classList; return { boegen: k.contains('ohne-boegen') ? 'ohne' : 'mit', farben: k.contains('ohne-farben') ? 'ohne' : 'mit', ...((stand().sicht || {})[id] || {}) }; };
+  const sichtSetzen = (e, s) => { for (const k of ['boegen', 'farben']) { e.classList.toggle('mit-' + k, s[k] === 'mit'); e.classList.toggle('blatt-ohne-' + k, s[k] === 'ohne'); } };
+  const sichtSchalter = (sicht, um) => {
+    const box = el('div', 'buch-sicht');
+    for (const [k, text] of [['boegen', 'Silbenbögen'], ['farben', 'Lautfarben']]) {
+      const x = knopf('buch-schalter', null, () => { um(k); x.setAttribute('aria-checked', String(sicht[k] === 'mit')); }); x.setAttribute('role', 'switch'); x.setAttribute('aria-checked', String(sicht[k] === 'mit')); x.dataset.sicht = k;
+      x.append(el('span', null, text), el('span', 'buch-schieber')); box.append(x);
+    }
+    return box;
+  };
+  const titelSeite = (b, form, neu, schalter) => {
     const s = rahmen(el('div', 'buch-seite buch-titel ' + zierVon(b))), bf = el('div', 'buch-bildfeld'), t = el('div', 'buch-text'), innen = el('div', 'buch-text-innen');
     const zeile = el('div', 'buch-titelzeile', L().satz(form(b.titel)));
     if (daten('buch-umschlag-' + b.id)) { const r = el('div', 'buch-umschlag-rahmen'), schild = el('div', 'buch-schild'); schild.append(zeile); r.append(umschlag(b, 'buch-bild'), schild); bf.append(r); }
     else { bf.append(umschlag(b, 'buch-bild')); innen.append(zeile); }
     t.append(innen); s.append(bf, t);
     const n = name();
-    if (n) { innen.append(el('div', 'buch-fuer', L().satz(form('Für ' + L().silbiere(n))))); return s; }
-    if (stand().ohneName) return s;
+    if (n) { innen.append(el('div', 'buch-fuer', L().satz(form('Für ' + L().silbiere(n)))), schalter); return s; }
+    if (stand().ohneName) { innen.append(schalter); return s; }
     const f = el('form', 'buch-name');
     const lab = el('label', 'buch-name-text', 'Für wen ist das Buch? (Name des Kindes, bleibt nur auf diesem Gerät)');
     const inp = el('input', 'buch-name-feld'); inp.type = 'text'; inp.autocomplete = 'off'; inp.maxLength = 24; inp.setAttribute('enterkeyhint', 'done');
@@ -103,7 +113,7 @@ const LB_BUECHER = (() => {
     const ohne = knopf('buch-name-ohne', 'Ohne Namen', () => { merke(x => { x.ohneName = true; }); neu(); });
     f.append(lab, ok, ohne);
     f.addEventListener('submit', (e) => { e.preventDefault(); const v = inp.value.trim(); if (v) { schreib(NAME_KEY, v); neu(); } });
-    innen.append(f);
+    innen.append(f, schalter);
     return s;
   };
   const zierBild = (k, e) => { const d = daten(k); if (d && d.farbe) { e.style.backgroundImage = 'url("' + d.farbe + '")'; e.classList.add('gemalt'); } return e; };
@@ -158,11 +168,8 @@ const LB_BUECHER = (() => {
     const vor = knopf('buch-vor', pfeil(false), () => gehe(1), 'Weiter blättern');
     const zur = knopf('buch-zurueck', pfeil(true), () => gehe(-1), 'Zurück blättern');
     const zu = knopf('ikon schliessen buch-zu', '×', () => schliesse(), 'Buch schließen');
-    const wahl = el('div', 'buch-druck-wahl'); wahl.hidden = true;
-    wahl.append(knopf('buch-druck-art', 'farbig', () => { wahl.hidden = true; drucken(b, form, 'farbe'); }),
-      knopf('buch-druck-art', 'zum Ausmalen', () => { wahl.hidden = true; drucken(b, form, 'linie'); }));
-    if (id !== 'reise') wahl.append(knopf('buch-druck-art', 'als Faltheft', () => { wahl.hidden = true; drucken(b, form, 'farbe', true); }));
-    const druck = knopf('buch-druck', 'Drucken', () => { wahl.hidden = !wahl.hidden; }, 'Buch als PDF');
+    const sicht = sichtVon(id), wahl = druckWahl(b, form, sicht), druck = knopf('buch-druck', 'Drucken', () => { if (wahl.hidden) wahl.dispatchEvent(new Event('auf')); wahl.hidden = !wahl.hidden; druck.setAttribute('aria-expanded', String(!wahl.hidden)); }, 'Buch als PDF');
+    druck.setAttribute('aria-expanded', 'false'); wahl.addEventListener('zu', () => { wahl.hidden = true; druck.setAttribute('aria-expanded', 'false'); });
     const mitte = el('div', 'buch-mitte'); mitte.append(druck, wahl);
     leiste.append(zur, mitte, vor);
     huelle.append(koerper, leiste, zu);
@@ -189,14 +196,16 @@ const LB_BUECHER = (() => {
       const frei = t.clientHeight - parseFloat(getComputedStyle(t).paddingTop) - parseFloat(getComputedStyle(t).paddingBottom) - innen.offsetHeight; if (frei < 124 || t.querySelector('.buch-vignette')) return;
       innen.style.marginBottom = '0'; const f = el('div', 'buch-fuss'); f.setAttribute('aria-hidden', 'true'); t.append(f);
     };
+    sichtSetzen(huelle, sicht);
+    const umschalten = (k) => { sicht[k] = sicht[k] === 'mit' ? 'ohne' : 'mit'; delete gewaehlt[k]; merke((x) => { ((x.sicht = x.sicht || {})[id] = x.sicht[id] || {})[k] = sicht[k]; }); sichtSetzen(huelle, sicht); };
     const nochmal = (s) => {
-      if (document.documentElement.classList.contains('ohne-boegen') || !(i === ENDE || (i === 0 && (stand().gelesen || {})[id]))) return;
-      const k = knopf('buch-nochmal', 'noch einmal ohne Bögen', () => { huelle.classList.add('zweites-lesen'); i = 1; zeige(-1); });
+      if (sicht.boegen === 'ohne' || i !== ENDE) return;
+      const k = knopf('buch-nochmal', 'noch einmal ohne Bögen', () => { sicht.boegen = 'ohne'; sichtSetzen(huelle, sicht); i = 1; zeige(-1); });
       (s.querySelector('.buch-text') || s).append(k);
     };
     let bereit = []; const vorholen = () => { bereit = [i, i - 2].map((k) => b.seiten[k]).filter(Boolean).map((p) => { const d = daten(p.sinnBild ? p.sinnBild.s : p.bild); if (!d || !d.farbe) return null; const im = new Image(); im.src = d.farbe; im.decode().catch(() => {}); return im; }); };
     const zeige = (richtung = 0) => {
-      const s = i === 0 ? titelSeite(b, form, () => zeige()) : i === ENDE ? endSeite(b, form, () => schliesse()) : textSeite(b, i - 1, form), alt = blatt.querySelector('.buch-seite');
+      const s = i === 0 ? titelSeite(b, form, () => zeige(), sichtSchalter(sicht, umschalten)) : i === ENDE ? endSeite(b, form, () => schliesse()) : textSeite(b, i - 1, form), alt = blatt.querySelector('.buch-seite');
       nochmal(s);
       blatt.replaceChildren(s);
       fussZeigen(s);
@@ -288,8 +297,20 @@ const LB_BUECHER = (() => {
       sv('path', { d: 'M7 41l3-11L33 7l8 8-23 23z', fill: art === 'linie' ? '#fff' : '#f2c14e' }), sv('path', { d: 'M10 30l8 8M28 12l8 8' }), sv('path', { d: 'M7 41l1.4-5 3.6 3.6z', fill: '#2c1810' })]), L().satz(form(MALFRAGE[b.id])));
     s.append(kopf, el('div', 'bl-malrahmen')); return s;
   };
+  const gewaehlt =  ({});
+  function druckWahl(b, form, sicht) {
+    const box = el('div', 'buch-druck-wahl'); box.hidden = true; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Drucken');
+    const ZEILEN = [['form', 'Größe', [['seite', 'ganze Seiten'], ['falt', 'Faltheft']]], ['bild', 'Bilder', [['farbe', 'farbig'], ['linie', 'zum Ausmalen']]],
+      ['boegen', 'Silbenbögen', [['mit', 'mit'], ['ohne', 'ohne']]], ['farben', 'Lautfarben', [['mit', 'mit'], ['ohne', 'ohne']]]].filter(([k]) => k !== 'form' || b.id !== 'reise');
+    const jetzt = () => ({ form: 'seite', bild: 'farbe', boegen: sicht.boegen, farben: sicht.farben, ...gewaehlt, ...(b.id === 'reise' ? { form: 'seite' } : {}) });
+    const knoepfe = ZEILEN.flatMap(([k, , w]) => w.map(([wert, text]) => { const x = knopf('buch-druck-art', text, () => { gewaehlt[k] = wert; zeig(); }); x.dataset.druck = k + ':' + wert; return x; }));
+    const zeig = () => { const j = jetzt(); knoepfe.forEach((x) => { const [k, w] = x.dataset.druck.split(':'); x.setAttribute('aria-pressed', String(j[k] === w)); }); };
+    for (const [k, text] of ZEILEN) { const g = el('div', 'buch-druck-paar'), z = el('div', 'buch-druck-zeile'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', text); g.append(...knoepfe.filter((x) => x.dataset.druck.startsWith(k + ':'))); z.append(el('span', null, text), g); box.append(z); }
+    box.append(knopf('buch-druck-los', 'PDF erstellen', () => { const j = jetzt(); box.dispatchEvent(new Event('zu')); drucken(b, form, j.bild, j.form === 'falt', j); }));
+    box.addEventListener('auf', zeig); return box;
+  }
   let druckt = false;
-  async function drucken(b, form, art, falt = false) {
+  async function drucken(b, form, art, falt = false, { boegen = 'mit', farben = 'mit' } = {}) {
     if (druckt) return; druckt = true; let vorn = null, hinten = null, muster = null;
     try { vorn = await deckelBild(b, art, false); hinten = await deckelBild(b, art, true); muster = await musterBild(b); } finally { druckt = false; }
     const seite = (inhalt) => { const s = el('div', 'buch-pdf'); s.append(inhalt); return s; };
@@ -325,8 +346,10 @@ const LB_BUECHER = (() => {
       } else seiten.push(schlussblatt());
       seiten.push(aussen(hinten, kranzBild(b)));
     }
+    for (const s of seiten) sichtSetzen(s, { boegen, farben });
     passeDruck(komps);
-    LB_AUSGABE.pdf(seiten, b.titel.replace(/-/g, '') + (art === 'linie' ? ' zum Ausmalen' : falt ? ' Faltheft' : '') + '.pdf', { falt });
+    const zusatz = [falt && 'Faltheft', art === 'linie' && 'zum Ausmalen', boegen === 'ohne' && 'ohne Bögen', farben === 'ohne' && 'ohne Lautfarben'].filter(Boolean).join(', ');
+    LB_AUSGABE.pdf(seiten, b.titel.replace(/-/g, '') + (zusatz ? ' ' + zusatz : '') + '.pdf', { falt });
   }
 
   return {
