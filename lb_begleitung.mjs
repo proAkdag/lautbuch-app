@@ -8,6 +8,7 @@ import { ruhig, kommt, geht } from './lb_bewegung.mjs';
 import { knopf, mitSymbol } from './lb_knopf.mjs';
 import { GAST_KEY } from './lb_gast.mjs';
 import { fertigLoeschen } from './lb_fertig.mjs';
+import { FREI_KEY, freieOrteOhne, freischaltenDialog } from './lb_freischalten.mjs';
 import { tonAn, tonSchalten } from './lb_ton.mjs';
 import { menueBauen, seitenKopf } from './lb_menue.mjs';
 import { POST_KEY, schreibSeite } from './lb_post.mjs';
@@ -183,6 +184,7 @@ export function begleitung(A) {
       if (!ab) entferne(LOESCH_KEYS.tisch);
       else if (k && typeof k === 'object') { for (const f of Object.keys(k)) { const [t, l] = f.split('|'); if (!behalte(TEILE[t], l)) delete k[f]; } schreib(LOESCH_KEYS.tisch, k); }
     }
+    if (umfang.lichter) { if (!ab) entferne(FREI_KEY); else freieOrteOhne((id) => { const i = F.findIndex((t) => t.id === id); return i > start.ti || (i === start.ti && !start.li); }); }
     if (umfang.lichter && !ab) { entferne(LOESCH_KEYS.feuer); entferne(GAST_KEY); }
     if (umfang.lichter || umfang.haken || umfang.steine || umfang.gold) {
       if (!ab) entferne(LESEZEICHEN_KEY);
@@ -451,7 +453,10 @@ export function begleitung(A) {
     const vonVorn = el('section', 'mn-blatt mn-abstand'), vt = el('div');
     vt.append(el('h3', null, 'Von vorn beginnen'), el('p', 'meldung', 'Löscht Gelesenes im aufgeschlagenen Buch, alles oder ab einer Lektion. Vorher am besten sichern.'));
     vonVorn.append(vt, knopf('leise', 'Lichter löschen', () => loeschenDialog(d)));
-    const sichernSeite = el('div'), spalten = el('div', 'mn-spalten'); spalten.append(sicher, el('section', 'mn-blatt mn-app-platz')); sichernSeite.append(spalten, vonVorn);
+    const sichernSeite = el('div'), spalten = el('div', 'mn-spalten'); spalten.append(sicher, el('section', 'mn-blatt mn-app-platz'));
+    const voraus = el('section', 'mn-blatt mn-frei'), ft = el('div'); ft.append(el('h3', null, 'Weiter vorn einsteigen'), el('p', 'meldung', 'Öffnet verschlossene Orte im aufgeschlagenen Buch oder trägt Lektionen als geschafft ein, wenn Ihr Kind sie schon kann.'));
+    voraus.append(ft, knopf('', 'Lektionen freischalten', () => freischaltenDialog({ ortVon: A.ortVon, wegStand: A.wegStand, gruppe, bestaetigt, fertig: () => { d.close(); weg(); } })));
+    sichernSeite.append(spalten, voraus, vonVorn);
     const kinderSeite = el('div'); if (kinder) { const kb = el('section', 'mn-blatt'); kb.append(kinder); kinderSeite.append(kb); }
 
     const post = window.LB_ZIMMER ? schreibSeite({ bestaetigt }) : null;

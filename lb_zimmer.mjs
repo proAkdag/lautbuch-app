@@ -238,7 +238,8 @@ import { fuerPinnwand, wartet } from './lb_post.mjs';
       if (i === kopfNr || !koepfe[i]) return;
       const erst = kopfNr < 0; kopfNr = i;
       const { w, t } = koepfe[i], z = el('span', 'z-zeichen'); z.append(LB().faerbe(w.teil ? w.zeichen.join('') : t.zeichen));
-      mitte.replaceChildren(A.WEG.ortBild(w.ort, 'klein', w.voegel), z, LB().sym('lupe', 'z-lupe'));
+      const g = el('span', 'z-galerie-wort', LB().sym('bild')); g.append(el('b', null, 'Galerie'));
+      mitte.replaceChildren(A.WEG.ortBild(w.ort, 'klein', w.voegel), z, g);
       if (!erst && !ruhig()) mitte.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
     };
     const rand = () => {

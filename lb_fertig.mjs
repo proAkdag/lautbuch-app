@@ -9,7 +9,7 @@ export const FERTIG_KEY = 'lautbuch.fertig.v1';
 const FOLGE = LAUTBUCH_FOLGE.FOLGE.map((f) => f.teil), TEILE =  (window).LAUTBUCH_TEILE;
 const schl = (w) => LB.bildSchluessel(w);
 export const objekt = (x) => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
-export const fertigStand = () => { const s = objekt(lies(FERTIG_KEY, {})); for (const f of ['ton', 'schild', 'gold', 'platz']) s[f] = objekt(s[f]); return s; };
+export const fertigStand = () => { const s = objekt(lies(FERTIG_KEY, {})); for (const f of ['ton', 'schild', 'gold', 'platz', 'orte']) s[f] = objekt(s[f]); return s; };
 const radioVon = (id) => (lies('lautbuch.radio.v1', {}) || {})[id] || {};
 const L = (id) => licht[id] || {};
 
@@ -19,7 +19,7 @@ export const aufnahme = (teil, w) => { const l = AUFNAHME.get(schl(w)); return l
 
 const bildDa = (teil, k, g) => !!(L(teil.id).bilder || L(teil.id).tippen || g[k]);
 const tonFrei = (teil, k, s) => { const r = radioVon(teil.id); return !!(s.ton[k] || (r.s1 && r.s2)); };
-const schildDa = (teil, k, s) => !!(s.schild[k] || L(teil.id).tippen || radioVon(teil.id).s3);
+const schildDa = (teil, k, s) => !!(s.schild[k] || L(teil.id).tippen || radioVon(teil.id).s3 || ortGold(teil, s));
 export const hatBild = (teil, w, g = lies('lautbuch.galerie.v1', {}) || {}) => bildDa(teil, schl(w), g);
 export const hatTon = (teil, w, s = fertigStand()) => !!aufnahme(teil, w) && tonFrei(teil, schl(w), s);
 export const hatSchild = (teil, w, s = fertigStand()) => schildDa(teil, schl(w), s);
@@ -43,6 +43,13 @@ export const schreibplatzFrei = () => ab('ei');
 const altesGold = { 1: () => false, 2: () => FOLGE.some((id) => L(id).tippen), 3: () => FOLGE.some((id) => radioVon(id).s3) };
 const altePunkte = { 1: () => 0, 2: () => Math.max(0, ...FOLGE.map((id) => (L(id).serie || {}).tippen | 0)), 3: () => Math.max(0, ...FOLGE.map((id) => radioVon(id).p3 | 0)) };
 export const platzStand = (n) => { const p = fertigStand().platz; return { gold: !!(p['s' + n] || altesGold[n]()), punkte: p['p' + n] == null ? altePunkte[n]() : p['p' + n] | 0, besucht: !!p.besucht }; };
+export const ortStand = (id, n, s = fertigStand()) => {
+  const o = objekt(s.orte[id]), r = radioVon(id), alt = n === 2 ? (L(id).serie || {}).tippen : n === 3 ? r.p3 : 0;
+  return { gold: !!(o['s' + n] || (n === 2 && L(id).tippen) || (n === 3 && r.s3)), punkte: (o['p' + n] == null ? alt : o['p' + n]) | 0 };
+};
+export const ortMerken = (id, f) => { const s = fertigStand(); s.orte[id] = { ...objekt(s.orte[id]), ...f }; schreib(FERTIG_KEY, s); };
+export const ortStufen = (teil) => LB.bildPool(teil).some((w) => aufnahme(teil, w)) ? [1, 2, 3] : [1, 2];
+export function ortGold(teil, s = fertigStand()) { const o = objekt(s.orte[teil.id]); return !!(o.s1 && ortStufen(teil).every((n) => ortStand(teil.id, n, s).gold)); }
 export const schreibplatzNeu = () => schreibplatzFrei() && !fertigStand().platz.besucht;
 export const platzMerken = (f) => { const s = fertigStand(); Object.assign(s.platz, f); schreib(FERTIG_KEY, s); };
 
@@ -52,7 +59,7 @@ export function fertigLoeschen(weg, { lohn = false, bild = false }) {
   const worte = (t) => [...LB.bildPool(t), ...LB.ablenkerWoerter(t)].map(schl);
   for (const id of FOLGE) if (TEILE[id] && !fort.has(id)) worte(TEILE[id]).forEach((k) => bleibt.add(k));
   for (const f of lohn ? ['ton', 'schild', 'gold'] : ['gold']) for (const k of Object.keys(s[f])) if (!bleibt.has(k)) delete s[f][k];
-  if (lohn && (!weg || fort.has('ei'))) s.platz = {};
+  if (lohn) { if (!weg || fort.has('ei')) s.platz = {}; for (const id of Object.keys(s.orte)) if (fort.has(id)) delete s.orte[id]; }
   schreib(FERTIG_KEY, s);
 }
 

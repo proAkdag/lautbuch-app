@@ -55,6 +55,17 @@
 @media (orientation: portrait) and (max-width: 699px) { .fp-lohn { --fp: 78px; gap: 7px; } }
 @media (max-height: 500px) and (orientation: landscape) { .fp-lohn { --fp: 76px; gap: 6px; } .fp-schild { padding: 0 4px; } }
 
+.sr-auswahl .pl-seite { display: none; } .pl.sr-auswahl .pl-tuch { grid-template: "karte" minmax(0, 1fr) / minmax(0, 1fr); } .sr-auswahl .pl-karte { max-width: none; max-height: none; } .sr-auswahl .pl-karte:not(.offen) { padding: 18px; }
+.at-in.sr-orte { width: 100%; flex-flow: row wrap; align-content: center; gap: calc(14px * var(--s, 1)); }
+.knopf.sr-ort { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 0; width: max(48px, calc(118px * var(--s, 1))); height: max(48px, calc(120px * var(--s, 1))); padding: 4px; border-radius: calc(18px * var(--s, 1)); font-size: max(16px, calc(25px * var(--s, 1))); font-weight: 700; line-height: 1.15; }
+.sr-ort .ort-bild { width: calc(62px * var(--s, 1)); height: calc(60px * var(--s, 1)); } .sr-ort-zeichen, .sr-ort-wort { white-space: nowrap; }
+.sr-punkte { display: flex; gap: calc(5px * var(--s, 1)); margin-top: 2px; } .sr-punkte > i { width: max(7px, calc(10px * var(--s, 1))); height: max(7px, calc(10px * var(--s, 1))); border-radius: 50%; border: 1.5px solid rgb(42 37 32 / .35); background: #fff; } .sr-punkte > .gold { background: #e3a21f; border-color: #8a5c06; }
+.knopf.sr-ort.leer > :not(.sr-ort-zeichen) { opacity: .5; } .knopf.sr-ort.gold { border-color: var(--gold); background: var(--gold-grund); }
+.knopf.sr-mischung { width: max(96px, calc(156px * var(--s, 1))); background: color-mix(in srgb, var(--tuch) 26%, var(--karte)); } .sr-misch { display: block; width: calc(74px * var(--s, 1)); height: calc(59px * var(--s, 1)); } .sr-mischung .sr-ort-wort { font-size: .84em; }
+.knopf.pl-nebenknopf.sr-orte-knopf > .sr-haus { width: 44px; height: 42px; }
+.sr-hinauf .sr-haus { width: 40px; height: 38px; } .sr-hinauf .sr-titel { font-size: 21px; }
+.sr-hier { display: inline-flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 700; min-width: 0; } .sr-hier .ort-bild { width: 34px; height: 30px; } .sr-hier .sr-misch { width: 40px; height: 32px; }
+@media (max-width: 500px), (max-height: 500px) { .sr-hinauf .sr-haus { width: 30px; height: 28px; } .sr-hinauf .sr-titel, .sr-hier { font-size: 18px; } }
 .sr-kopf .sr-haus { width: 52px; height: 50px; flex: none; } .sr-kopf .sr-titel { font-size: 24px; font-weight: 700; color: var(--tinte); }
 .sr-blatt { --k: max(44px, calc(min(13.6cqh, 9.6cqw, 58px) * var(--s, 1))); --f: calc(min(21cqh, 13cqw, 86px) * var(--s, 1)); gap: calc(min(6.5cqh, 26px) * var(--s, 1)); }
 .sr-paar { width: 100%; display: flex; align-items: center; justify-content: center; gap: calc(min(4.5cqw, 26px) * var(--s, 1)); }

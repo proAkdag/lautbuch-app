@@ -30,12 +30,14 @@ export async function pflanze(L, Z) {
   const b = Z.bilder.pflanze, s = b.teil('pflanze'), rahmen = s.ownerSVGElement; rahmen.setAttribute('overflow', 'visible'); rahmen.style.overflow = 'visible'; b.e.style.zIndex = '1'; L.danach(() => { rahmen.style.overflow = ''; b.e.style.zIndex = ''; }); L.ton('blatt_wendet', { laut: .4 });
   await L.bewege(s, [{ transform: 'scale(1)' }, { transform: 'scale(1.35) rotate(-6deg)' }, { transform: 'scale(1.9) rotate(7deg)' }, { transform: 'scale(2.5, 2.3) rotate(-4deg)' }], 1300); await L.bewege(s, [-4, 9, -8, 6, -4].map((w) => ({ transform: `scale(2.5, 2.3) rotate(${w}deg)` })), 1000); L.ton('kachel_weg', { laut: .5 }); await L.bewege(s, [{ transform: 'scale(2.5, 2.3)' }, { transform: 'scale(.6)', offset: .7 }, { transform: 'scale(1)' }], 300);
 }
-export function bergHimmel(Z) { const b = Z.bilder.berg; if (!b) return; for (const [n, da] of [['sonne', !Z.nacht], ['mond', Z.nacht]]) b.teil(n).style.transform = da ? '' : 'translate(0, 36px)'; b.teil('nacht').style.opacity = Z.nacht ? '1' : '0'; }
+const TIEF = 44;
+export function bergHimmel(Z) { const b = Z.bilder.berg; if (!b) return; for (const [n, da] of [['sonne', !Z.nacht], ['mond', Z.nacht]]) b.teil(n).style.transform = da ? '' : `translate(0, ${TIEF}px)`; b.teil('nacht').style.opacity = Z.nacht ? '1' : '0'; }
 export async function berg(L, Z) {
-  const b = Z.bilder.berg, von = b.teil(Z.nacht ? 'mond' : 'sonne'), nach = b.teil(Z.nacht ? 'sonne' : 'mond'); L.ton('karte_zieht', { laut: .3 });
-  await L.bewege(von, [{ transform: 'translate(0, 0)' }, { transform: 'translate(2px, 36px)' }], 800, { easing: 'ease-in' });
-  Z.schalte(!Z.nacht, 1500); L.bewege(b.teil('nacht'), [{ opacity: Z.nacht ? 0 : 1 }, { opacity: Z.nacht ? 1 : 0 }], 1100); await L.warte(450);
-  L.ton('silbe_leuchtet', { laut: .4 }); await L.bewege(nach, [{ transform: 'translate(-8px, 36px)' }, { transform: 'translate(-6px, 2px) scale(1.5)', offset: .6 }, { transform: 'translate(0, 0)' }], 1100);
+  const b = Z.bilder.berg, nacht = !Z.nacht, von = b.teil(nacht ? 'sonne' : 'mond'), nach = b.teil(nacht ? 'mond' : 'sonne');
+  L.bewege(von, [{ transform: 'translate(0, 0)' }, { transform: `translate(0, ${TIEF}px)` }], 1200, { easing: 'cubic-bezier(.5, 0, .8, .6)' });
+  L.bewege(b.teil('nacht'), [{ opacity: nacht ? 0 : 1 }, { opacity: nacht ? 1 : 0 }], 1300, { delay: 600 });
+  const steigt = L.bewege(nach, [{ transform: `translate(0, ${TIEF}px)` }, { transform: 'translate(0, 0)' }], 1500, { delay: 1250, easing: 'cubic-bezier(.2, .6, .3, 1)' });
+  L.ton('karte_zieht', { laut: .3 }); L.ton('silbe_leuchtet', { laut: .4, nach: 2300 }); await L.warte(600); Z.schalte(nacht, 1700); await steigt;
 }
 export async function plumps(L, Z, i) {
   const q = Z.plaetze[i], r = Z.R[i], h = r.unten - r.oben, m = (r.links + r.rechts) / 2; L.ton('karte_weg', { laut: .5 }); L.bewege(q.knopf, [{ transform: 'translateY(0px)', easing: 'ease-out' }, { transform: `translateY(${-h * .3}px)`, offset: .45, easing: 'ease-in' }, { transform: 'translateY(0px)', offset: .8, easing: 'ease-out' }, { transform: `translateY(${-h * .04}px)`, offset: .9, easing: 'ease-in' }, { transform: 'translateY(0px)' }], 760, { easing: 'linear', composite: 'add' });

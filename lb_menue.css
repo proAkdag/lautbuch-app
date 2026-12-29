@@ -66,6 +66,8 @@ dialog.mn-menue[open] { display: flex; flex-direction: column; gap: clamp(8px, c
 .schublade .mn-blatt h3 { margin: 0 0 8px; font-size: 21px; } .schublade .mn-blatt .meldung { font-size: 17px; color: var(--tinte-70); } .mn-blatt .knopf { min-height: 48px; }
 .mn-blatt .schublade-zeile > span:first-child { font-size: 17px; }
 .mn-abstand { margin-top: 44px; border-style: dashed; background: transparent; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.mn-frei { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; } .mn-frei > div { flex: 1 1 320px; } .schublade .mn-frei p.meldung { margin: 0; }
+.freischalten .schreibung + p.meldung { margin: 10px 0 0; } .freischalten .loesch-chip[aria-disabled="true"] { border-style: dashed; } .freischalten .loesch-chip.frei-gold { border-style: solid; border-color: var(--gold); background: var(--gold-grund); opacity: .7; } .freischalten .frei-alle { border-style: dashed; margin-left: 10px; } .freischalten .loesch-chip { min-width: 52px; }
 .mn-abstand > div { flex: 1 1 320px; } .schublade .mn-abstand p.meldung { margin: 0; }
 .mn-abstand .knopf.leise { border-color: var(--rand); color: var(--tinte); }
 .mn-menue .profil-zeile { gap: 12px 16px; margin-top: 14px; padding: 14px 16px; border-color: var(--rand); background: var(--papier); border-radius: 18px; font-size: 18px; } .mn-menue .profil-zeile.profil-aktiv { border-color: var(--tinte-60); }

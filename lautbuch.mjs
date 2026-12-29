@@ -13,6 +13,7 @@ import { falteZu, falteAuf, blattVon } from './lb_falz.mjs';
 import { flach } from './lb_landstand.mjs';
 import { knopf } from './lb_knopf.mjs';
 import { PROFIL, lies, schreib, schluessel, licht, speichern, einst, einstSpeichern, boegenZeigen } from './lb_speicher.mjs';
+import { freieOrte } from './lb_freischalten.mjs';
 import { leiste } from './lb_leiste.mjs';
 import { begleitung } from './lb_begleitung.mjs';
 import { tafelModul } from './lb_tafel.mjs';
@@ -399,14 +400,14 @@ import { lauteModul } from './lb_laute.mjs';
     const st = {}; let rand = false;
     const meister = (w) => { const o = ortVon(w); return !!o && w.id !== ohne && ortMeister(o, L); };
     const bossGold = (tid) => { const b = WEG.teile.filter(w => (w.teil || w.id) === tid && w.boss !== false).pop(); return !!b && meister(b); };
-    const lz = L === licht ? lesezeichen() : null;
+    const lz = L === licht ? lesezeichen() : null, frei = new Set(L === licht ? freieOrte() : []);
     const begonnen = (o) => { const x = L[o.t.id] || {}, m = Object.keys(x.marken || {}); return o.ids.some(id => x[id] || ((x.stolper || {})[id] || []).length || m.some(k => k.startsWith(id + '|')) || (lz && lz.teil === o.t.id && lz.level === id)); };
     const roh = WEG.teile.map((w, i) => {
       const tid = w.teil || w.id;
       const vorig = WEG.teile.slice(0, i).reverse().find(v => (v.teil || v.id) !== tid);
       const o = ortVon(w);
       return { m: meister(w), spur: !!o && (START_OFFEN.has(w.id) || w.teil === 'p' ? o.ids.some(id => (L[o.t.id] || {})[id]) : begonnen(o)),
-               offen: !!o && (!vorig || START_OFFEN.has(w.id) || begonnen(o) || (bossGold(vorig.teil || vorig.id) && (!w.braucht || bossGold(w.braucht)))) };
+               offen: !!o && (!vorig || START_OFFEN.has(w.id) || frei.has(w.id) || begonnen(o) || (bossGold(vorig.teil || vorig.id) && (!w.braucht || bossGold(w.braucht)))) };
     });
     const letzter = roh.map(r => r.m || r.spur).lastIndexOf(true);
     let hierI = roh.findIndex((r, i) => i >= letzter && r.offen && !r.m);
@@ -454,7 +455,7 @@ import { lauteModul } from './lb_laute.mjs';
 
   const { schatz } = schatzModul({ leer, ortZu, ortChip, main, oben, galerieKopf, sanft, get abbau() { return abbau; } });
 
-  const { schublade, handreichung } = begleitung({ vollbildDa, imVollbild, vollbildUmschalten, gruppe, LESEZEICHEN_KEY, GALERIE_KEY, FIGUR_KEY, figurStand,
+  const { schublade, handreichung } = begleitung({ ortVon: (...x) => ortVon(...x), wegStand: (...x) => wegStand(...x), vollbildDa, imVollbild, vollbildUmschalten, gruppe, LESEZEICHEN_KEY, GALERIE_KEY, FIGUR_KEY, figurStand,
     weg: (...x) => weg(...x), startZeigen: (...x) => startZeigen(...x) });
 
   const MITTIG = '.zelle, .wort-karte, .kachel, .kt-karte, .pl-karte .zeile';
