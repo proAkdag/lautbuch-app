@@ -4,6 +4,7 @@ import LB_BILDDATEN from './lb_bilder_daten.mjs';
 import { schattenMalen } from './lb_schatten.mjs';
 import { ding as gezeichnet } from './lb_dinge.mjs';
 import { schreibplatzFrei, platzStand } from './lb_fertig.mjs';
+import { fuerPinnwand, wartet } from './lb_post.mjs';
 
 (() => {
   'use strict';
@@ -81,6 +82,7 @@ import { schreibplatzFrei, platzStand } from './lb_fertig.mjs';
   };
   const neuDa = (api) => {
     A = api;
+    if (wartet()) return true;
     const z = lies(K_ZIMMER, {}) || {}, s = z.sicht, j = jetztStand();
     const bs = (lies('lautbuch.buecher.v1', {}) || {}).seite || {};
     if (j.buecher.some(id => !(id in bs))) return true;
@@ -568,18 +570,22 @@ import { schreibplatzFrei, platzStand } from './lb_fertig.mjs';
     const woerter = leseWoerter();
     const pinnwand = el('div', 'z-ding z-pinnwand');
     const pinnwandZeichnen = () => {
-      const karten = lies(K_KARTEN, []) || [];
-      pinnwand.replaceChildren(...karten.slice(0, 3).map(k => {
+      const karten = woerter.length ? (lies(K_KARTEN, []) || []) : [], post = fuerPinnwand();
+      szene.classList.toggle('mit-post', !!post.stapel); szene.classList.toggle('mit-umschlag', !!post.umschlag);
+      pinnwand.replaceChildren(...[post.stapel].filter(Boolean), ...karten.slice(0, 3).map(k => {
         const m = el('div', 'z-minikarte', [el('span', 'z-mini-text', k.woerter.join(' ').replace(/-/g, '')), k.marke ? LB().bild(k.marke, 'z-mini-marke') : null]);
         m.setAttribute('role', 'button');
         tipp(m, () => zeige(m, [postkarte(k.woerter, k.marke, 'z-karte-gross'), el('div', 'z-knopfreihe', [
           knopf('', 'zeigen', async () => { await schliesse(); fluesterkarte({ karte: k, zeigen: true }); }),
           knopf('', 'drucken', () => karteDrucken(k.woerter, k.marke))])], 'karte'));
         return m;
-      }), (() => { const l = el('div', 'z-minikarte leer', el('span', 'z-mini-marke-leer')); l.setAttribute('role', 'button'); l.setAttribute('aria-label', 'neue Karte'); return tipp(l, () => fluesterkarte({})); })());
+      }), ...(woerter.length ? [(() => { const l = el('div', 'z-leerplatz', el('div', 'z-minikarte leer', el('span', 'z-mini-marke-leer'))); l.setAttribute('role', 'button'); l.setAttribute('aria-label', 'neue Karte'); return tipp(l, () => fluesterkarte({})); })()] : []),
+      ...[post.umschlag].filter(Boolean));
     };
-    if (woerter.length) pinnwandZeichnen();
-    else tipp(pinnwand, () => pinnwand.animate([{ rotate: '0deg' }, { rotate: '-1.5deg' }, { rotate: '1.5deg' }, { rotate: '0deg' }], { duration: ruhig() ? 1 : 420 }));
+    pinnwandZeichnen();
+    tipp(pinnwand, (ev) => { if (ev.target === pinnwand && !pinnwand.childElementCount) pinnwand.animate([{ rotate: '0deg' }, { rotate: '-1.5deg' }, { rotate: '1.5deg' }, { rotate: '0deg' }], { duration: ruhig() ? 1 : 420 }); });
+    const postNeu = () => { if (land.isConnected) pinnwandZeichnen(); else removeEventListener('lautbuch:post', postNeu); };
+    addEventListener('lautbuch:post', postNeu);
     szene.append(pinnwand);
 
     const radDaten = radBaender();
@@ -669,7 +675,7 @@ import { schreibplatzFrei, platzStand } from './lb_fertig.mjs';
       await fertig(ebene.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ruhig() ? 1 : 260, fill: 'forwards' }), 260);
       ebene.getAnimations().forEach(a => a.cancel());
       ebene.className = 'z-ebene'; ebene.setAttribute('aria-hidden', 'true'); ebene.replaceChildren();
-      if (woerter.length) pinnwandZeichnen();
+      pinnwandZeichnen();
     };
 
     function lautRad() {

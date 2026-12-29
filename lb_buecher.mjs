@@ -280,6 +280,14 @@ const LB_BUECHER = (() => {
     suche: for (const schrift of [34, 32, 30, 28, 26, 24]) { komps.forEach((s) => s.style.setProperty('--ps', schrift + 'px')); texte = hoch(); for (bild of [595, 555, 515, 475]) if (Math.max(...texte) + bild + 27 + 104 + 34 <= 1123) break suche; }
     komps.forEach((s, i) => { s.style.setProperty('--pb', bild + 'px'); s.style.setProperty('--pr', Math.min(190, 1123 - bild - texte[i] - 27 - 8 - 34) + 'px'); }); buehne.remove();
   };
+  const MALFRAGE = { b0a: 'Was tanzt da?', b0b: 'Wo ist das Schaf?', b0c: 'Was tut das Ze-bra nun?', b0d: 'Was ist nun im Korb?', b0e: 'Wer kommt noch zu Le-o?',
+    b1: 'Was ist auf dei-nem Ku-chen?', b2: 'Wer kommt noch zum Fest?', b3: 'Was malst du für den Del-fin?', reise: 'Wo-hin geht die Rei-se wei-ter?' };
+  const malSeite = (b, form, art) => {
+    const s = el('div', 'buch-pdf bl-malen ' + zierVon(b) + (art === 'linie' ? ' linie' : '')), kopf = el('div', 'bl-malfrage');
+    kopf.append(sv('svg', { viewBox: '0 0 48 48', width: 58, height: 58, fill: 'none', stroke: '#2c1810', 'stroke-width': 2.6, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'aria-hidden': 'true' }, [
+      sv('path', { d: 'M7 41l3-11L33 7l8 8-23 23z', fill: art === 'linie' ? '#fff' : '#f2c14e' }), sv('path', { d: 'M10 30l8 8M28 12l8 8' }), sv('path', { d: 'M7 41l1.4-5 3.6 3.6z', fill: '#2c1810' })]), L().satz(form(MALFRAGE[b.id])));
+    s.append(kopf, el('div', 'bl-malrahmen')); return s;
+  };
   let druckt = false;
   async function drucken(b, form, art, falt = false) {
     if (druckt) return; druckt = true; let vorn = null, hinten = null, muster = null;
@@ -309,9 +317,11 @@ const LB_BUECHER = (() => {
       pdf.append(seitenzahl(b, k + 1));
       seiten.push(pdf);
     });
+    const malen = MALFRAGE[b.id] ? malSeite(b, form, art) : null; if (malen) seiten.push(malen);
     if (hinten) {
       if (falt) {
-        const fehlt = (4 - (seiten.length + 1) % 4) % 4; if (fehlt >= 1) seiten.push(schlussblatt()); if (fehlt >= 2) seiten.push(vorsatz(false)); if (fehlt >= 3) seiten.splice(2, 0, seite(titel));
+        const fehlt = (4 - (seiten.length + 1) % 4) % 4; if (!fehlt && malen && mitE(b)) malen.append(el('div', 'bl-ende', L().satz(form('En-de'))));
+        if (fehlt >= 1) seiten.push(schlussblatt()); if (fehlt >= 2) seiten.push(vorsatz(false)); if (fehlt >= 3) seiten.splice(2, 0, seite(titel));
       } else seiten.push(schlussblatt());
       seiten.push(aussen(hinten, kranzBild(b)));
     }

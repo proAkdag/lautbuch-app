@@ -21,7 +21,7 @@ const teil = {
       z4: ['Eu-le', 'Heu'],
       z5: ['neun', 'Heu-hau-fen'],
       zMehr: ['Beu-le', 'freut', 'Flug-zeug', 'kreu-ze'],
-      bilder: ['Eu-le', 'Heu', 'Scheu-ne', 'Beu-tel', 'heult'],
+      bilder: ['Eu-le', 'Heu', 'Scheu-ne', 'Beu-tel', 'heult', 'Eu-ter', 'Beu-le'],
       z6: 'Eu-le Lu-na schläft im Beu-tel!',
       szene: { saetze: ['O-pa sucht sei-nen Hut im Heu.'],
                heft: 'Wo schläft Luna? Was sucht Opa? Wo könnte sein Hut sein?' },
@@ -126,13 +126,13 @@ const teil = {
     { s: 'bw-eule-luna', wer: 'Eule Luna', bild: 'Eine freundliche braune Eule mit großen runden Augen sitzt aufrecht und hält einen kleinen Stoffbeutel in den Krallen.' }
   ],
   schatz: [
+    { art: 'auftrag', text: 'Reib dei-nen Bauch und klopf auf dei-nen Kopf. Und nun bei-des auf ein-mal!' },
+    { art: 'witz', text: 'Das Schaf hat neun neu-e Freun-de. Al-le sind Ku-chen!' },
     { art: 'witz', text: 'Raus aus den Fe-dern, Lu-na! Nö, Eu-len schla-fen am Mor-gen.' },
-    { art: 'satz', text: 'Eu-len dre-hen den Kopf fast ganz um.' },
     { art: 'raetsel', text: 'Was ist mor-gen schon ges-tern?', loesung: 'Heu-te' },
     { art: 'zunge', text: 'Neun neu-e Eu-len heu-len heu-te im Heu.' },
     { art: 'witz', text: 'Eu-le Lu-na fin-det ei-ne Na-del im Heu-hau-fen. Kaum zu glau-ben!' },
     { art: 'raetsel', text: 'Bums! Was hast du nun am Kopf?', loesung: 'Ei-ne Beu-le' },
-    { art: 'reim', text: 'Eu-len träu-men in den Bäu-men, Mäu-se räu-men in den Scheu-nen.' },
     { art: 'witz', text: 'Lu-nas Beu-tel: ein Hut, ein Wür-fel, ei-ne Flö-te, das Schaf!' },
     { art: 'satz', text: 'Eu-le Lu-na sagt: Lies und kreu-ze an!' }
   ]

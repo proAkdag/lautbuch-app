@@ -1,0 +1,25 @@
+
+.fund.auftrag { padding: 0; max-width: 13.5em; }
+.bl-halter { position: relative; padding-top: .34em; }
+.bl-zettel { display: flex; align-items: center; gap: .3em; padding: .5em .6em .42em .45em; border: 3px solid #d9a441; border-radius: .12em; background: #ffe9a8; color: #2a2520; font-weight: 700; }
+.bl-zettel > .fund-text { min-width: 0; }
+.bl-tu { flex: none; width: 1.7em; height: 1.7em; }
+.bl-streifen { position: absolute; left: 50%; top: 0; width: 3em; height: .68em; margin-left: -1.5em; transform: rotate(-3deg); background: rgb(196 214 222 / .92); border: 1px solid rgb(120 146 158 / .5); }
+
+.druck-seite.vorschau.bl-karten { gap: 0; align-content: start; padding: 6.7cqw 5.7cqw; }
+.bl-karten.bl-je-5 { grid-template: repeat(5, 25.4cqw) / 88.6cqw; }
+.bl-karten.bl-je-10 { grid-template: repeat(5, 25.4cqw) / repeat(2, 44.3cqw); }
+.bl-karten.bl-je-18 { grid-template: repeat(6, 21.1cqw) / repeat(3, 29.53cqw); }
+.bl-karte { display: flex; align-items: center; justify-content: center; margin: 0 -.1cqw -.1cqw 0; border: .2cqw dashed #8d8d8d; font-family: Andika, system-ui, sans-serif; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.seite-ikon.je-5 { grid-template: repeat(5, minmax(0, 1fr)) / minmax(0, 1fr); }
+.seite-ikon.je-10 { grid-template: repeat(5, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); }
+.seite-ikon.je-18 { grid-template: repeat(6, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); gap: 1px; }
+.bl-hinweis { margin: 0; text-align: center; font-size: 16px; color: var(--tinte-70); }
+@media (max-width: 520px) { .galerie-werkzeug :is(.bl-lang, .galerie-ueben .sym) { display: none; } }
+
+.lb-pdf-seite .buch-pdf.bl-malen { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 26px; padding: 56px 56px 60px; }
+.bl-malfrage { flex: none; display: flex; align-items: center; justify-content: center; gap: 20px; min-height: 76px; font-size: 38px; font-weight: 700; line-height: 1.3; }
+.bl-malfrage > svg { flex: none; }
+.bl-malrahmen { flex: 1; min-height: 0; border: 5px solid var(--zier); border-radius: 22px; }
+.bl-malen.linie .bl-malrahmen { border: 3px solid #555; }
+.bl-ende { flex: none; text-align: center; font-size: 34px; font-weight: 700; }

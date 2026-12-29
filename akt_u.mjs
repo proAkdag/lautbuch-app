@@ -183,10 +183,11 @@ const teil = {
     { s: 'bw-puma', wer: 'Puma', bild: 'Ein schlankes, freundliches Puma steht auf den Vorderpfoten im Handstand, der Schwanz zeigt nach oben.' }
   ],
   schatz: [
+    { art: 'auftrag', text: 'Turn als Pu-ma! Hops, husch, plumps!' },
+    { art: 'auftrag', text: 'Du bist Bus-pi-lot. Hup mal: Tut, tut, tut!' },
     { art: 'raetsel', text: 'Pilz hat das. O-pa hat das. Was ist das?', loesung: 'Hut' },
     { art: 'raetsel', text: 'Was pikst im Topf?', loesung: 'Kak-tus' },
     { art: 'zunge', text: 'Pu-ma pumpt, Tu-kan plumpst, Ka-ka-du pupst.' },
-    { art: 'witz', text: 'Wa-rum turnt Pu-ma im Bus? Zir-kus ist zu!' },
     { art: 'witz', text: 'Ka-ka-du, wo bist du? Hu-hu – in O-pas Hut!' },
     { art: 'reim', text: 'Ho-kus-po-kus Fi-di-bus – O-pa ist Ok-to-pus!' },
     { art: 'satz', text: 'Wurm im Mus? Ha-ku-na Ma-ta-ta!' },

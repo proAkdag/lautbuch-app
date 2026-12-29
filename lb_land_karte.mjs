@@ -27,6 +27,12 @@ const wolkendecke = (stand) => { const d = el('div', 'ld-nebelwand'), zelle = 19
   for (let y = 60, r = 0; y < H + 60; y += zelle * .62, r++) for (let x = r % 2 ? 40 : zelle * .55; x < W; x += zelle) { i++; const dx = x + (zufall(i * 3) - .5) * 60, dy = y + (zufall(i * 7) - .5) * 40, q = PLATZ.map(([a, b]) => Math.hypot(a - dx, (b - 46 - dy) * 1.15)), n = q.indexOf(Math.min(...q)); if (!zu(stand[n]) || stand[n] === 'rand' && q[n] < 215 || q.some((v, j) => v < frei && !zu(stand[j])) || !imLand(dx, dy, 110)) continue;
     const w = P.wolke(235 * (.8 + zufall(i) * .4), i, i % 2 ? '#fffdf6' : '#fbf6ea', 1.3), h = el('div', 'ld-klein'); h.dataset.wo = i; if (q.some((v, j) => v < frei * 2 && !zu(stand[j]))) P.regt(w.firstElementChild, [{ transform: 'translateX(-9px)' }, { transform: 'translateX(12px)' }], 9000 + i % 5 * 1400, { phase: zufall(i) }); h.append(w); P.stelle(h, dx, dy + 40); d.append(h); }
   return d; };
+export function unterlage(blatt, stand) {
+  const saum = 150, breit = 700, k = breit / (W + 2 * saum), c = document.createElement('canvas'), g = c.getContext('2d'); if (!g) return null; c.className = 'ld-unterlage'; c.width = breit; c.height = Math.round((H + 2 * saum) * k);
+  g.fillStyle = '#5f97b2'; g.fillRect(0, 0, c.width, c.height); for (const f of blatt.querySelectorAll('canvas')) g.drawImage(f, parseFloat(f.style.left) * k, parseFloat(f.style.top) * k, parseFloat(f.style.width) * k, parseFloat(f.style.height) * k);
+  g.fillStyle = '#f1efe8'; stand.forEach((s, i) => { if (s !== 'nebel') return; g.beginPath(); g.arc((PLATZ[i][0] + saum) * k, (PLATZ[i][1] - 20 + saum) * k, 190 * k, 0, 7); g.fill(); });
+  Object.assign(c.style, { left: -saum / W * 100 + '%', top: -saum / H * 100 + '%', width: (W + 2 * saum) / W * 100 + '%', height: (H + 2 * saum) / H * 100 + '%' }); return c;
+}
 const leuchten = (an) => { const [x, y] = PLATZ[N - 1], h = el('div', 'ld-strahl-halter'); P.stelle(h, x, y - 160); h.append(s('svg', { class: 'ld-strahl', viewBox: '0 0 520 140', 'aria-hidden': 'true' }, [s('defs', {}, [s('linearGradient', { id: 'ld-strahlfarbe' + (an ? 1 : 0) }, [s('stop', { offset: '0%', 'stop-color': '#ffe9a8', 'stop-opacity': 0 }), s('stop', { offset: '100%', 'stop-color': '#ffe39a', 'stop-opacity': an ? .85 : .55 })])]), s('path', { d: 'M520 66V74L0 140V0Z', fill: `url(#ld-strahlfarbe${an ? 1 : 0})` })])); return h; };
 
 export function zeichne(ids, stand, schreibt = false) {

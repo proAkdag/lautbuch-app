@@ -3,6 +3,7 @@ import './lb_symbole.mjs';
 import './lb_bilder.mjs';
 import { ruhig, anim, fertigVon } from './lb_bewegung.mjs';
 import { knopf, ziehbar } from './lb_knopf.mjs';
+import { ton } from './lb_ton.mjs';
 const { el, wort, satz, mische, bild, bildSchluessel } = LB;
 
 export function fliege(c, ziel, vor = c.getBoundingClientRect()) {
@@ -78,6 +79,7 @@ export function bilderSpielModul(_A) {
       for (let i = 0; i < 20 && alt.length > 1 && neu.some((x, n) => x === alt[n]); i++) neu = mische(alt.slice());
       const zurMitte = (x) => { const w = wahl.getBoundingClientRect(), r = x.getBoundingClientRect(); return `translate(${w.left + w.width / 2 - r.left - r.width / 2}px,${w.top + w.height / 2 - r.top - r.height / 2}px)`; };
       wahl.classList.add('verdeckt'); await pause(280); alt.forEach(x => x.classList.remove('erloschen'));
+      if (!ruhig()) ton('karten_stapel');
       if (!ruhig()) await Promise.all(alt.map(x => fertigVon(anim(x, [{ transform: 'translate(0px,0px)' }, { transform: zurMitte(x) }], { duration: 340, fill: 'forwards' }), 340)));
       alt.forEach(x => x.getAnimations().forEach(a => a.cancel())); wahl.append(...neu); neu.forEach((x, n) => x.setAttribute('aria-label', 'Bild ' + (n + 1)));
       if (!ruhig()) await Promise.all(neu.map(x => fertigVon(anim(x, [{ transform: zurMitte(x) }, { transform: 'translate(0px,0px)' }], { duration: 380 }), 380)));
@@ -95,7 +97,8 @@ export function bilderSpielModul(_A) {
     const treffer = ctx.treffer, feld = el('div', 'at-in at-zuordnen'), bildReihe = el('div', 'at-bilder'), wortReihe = el('div', 'at-worte');
     let fehler = false, fest = false, gewaehlt = null;
     const heim = new Map(), karten = [];
-    for (const b of mische(treffer.map(bildSchluessel))) { const k = el('div', 'at-bild'); k.dataset.b = b; k.append(LB.weichEin(bild(b)), el('div', 'at-ablage')); bildReihe.append(k); }
+    const heisst = new Map(treffer.map((w) => [bildSchluessel(w), w.replace(/-/g, '')]));
+    for (const b of mische(treffer.map(bildSchluessel))) { const k = el('div', 'at-bild'); k.dataset.b = b; k.setAttribute('role', 'group'); k.setAttribute('aria-label', 'Bild: ' + heisst.get(b)); k.append(LB.weichEin(bild(b)), el('div', 'at-ablage')); bildReihe.append(k); }
     const plaetze = () => [...bildReihe.querySelectorAll('.at-bild')], karteAuf = (k) =>  (k.querySelector('.at-wort'));
     const waehle = (c) => { if (gewaehlt) gewaehlt.classList.remove('gewaehlt'); gewaehlt = c; if (c) c.classList.add('gewaehlt'); };
     const liegtAuf = (c) => c.closest('.at-bild');

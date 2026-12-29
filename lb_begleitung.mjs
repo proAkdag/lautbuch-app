@@ -9,6 +9,8 @@ import { knopf, mitSymbol } from './lb_knopf.mjs';
 import { GAST_KEY } from './lb_gast.mjs';
 import { fertigLoeschen } from './lb_fertig.mjs';
 import { tonAn, tonSchalten } from './lb_ton.mjs';
+import { menueBauen, seitenKopf } from './lb_menue.mjs';
+import { POST_KEY, schreibSeite } from './lb_post.mjs';
 import { PROFIL, PK, lies, schreib, licht, speichern, EINST_KEY, einst, boegenZeigen } from './lb_speicher.mjs';
 const { el, sym, bildSchluessel, bildPool } = LB;
 const TEILE =  (window).LAUTBUCH_TEILE;
@@ -90,15 +92,14 @@ export function begleitung(A) {
     LB_AUSGABE.pdf(seiten, HR_PDF_NAME, { satz: '… die Handreichung wird gemacht', hinweis: 'Die Handreichung. Zum Sichern das Teilen-Symbol des Geräts nutzen.', links });
   }
 
-  function handreichung() {
+  function handreichung(ausMenue) {
     const H = window.LAUTBUCH_HANDREICHUNG;
     const d = el('dialog', 'schublade handreichung');
     d.setAttribute('aria-label', H.titel);
     const zu = () => geht(d, 12).then(() => d.close());
-    const kopf = el('div', 'schublade-kopf');
-    kopf.append(el('h2', null, H.titel));
-    if (LB_AUSGABE && window.jspdf && typeof html2canvas !== 'undefined') kopf.append(knopf('hr-pdf', 'Als PDF speichern', () => zu().then(() => handreichungPdf()), 'Handreichung als PDF speichern'));
-    kopf.append(knopf('ikon schliessen', '×', zu, 'schließen'));
+    const alles = () => zu().then(() => { if (ausMenue) ausMenue.close(); });
+    const pdf = LB_AUSGABE && window.jspdf && typeof html2canvas !== 'undefined' ? [knopf('hr-pdf', 'Als PDF speichern', () => alles().then(() => handreichungPdf()), 'Handreichung als PDF speichern')] : [];
+    const { kopf } = seitenKopf({ titel: H.titel, zurueck: ausMenue ? zu : null, zu: alles, rechts: pdf });
     const inhalt = el('div', 'hr-inhalt');
     if (H.einleitung) inhalt.append(el('p', 'hr-einleitung', H.einleitung));
     const verzeichnis = el('nav', 'hr-verzeichnis'); verzeichnis.setAttribute('aria-label', 'Inhalt');
@@ -148,7 +149,8 @@ export function begleitung(A) {
     ['name', 'Name', true, false],
     ['einst', 'Einstellungen', true, false]
   ];
-  const LOESCH_KEYS = { radio: 'lautbuch.radio.v1', tisch: 'lautbuch.tisch.v1', feuer: 'lautbuch.feuer.v1', bwGesehen: 'lautbuch.bewohner.gesehen.v1', bwPlatz: 'lautbuch.bewohner.platz.v1', zimmer: ['lautbuch.zimmer.v1', 'lautbuch.zimmer.karten.v1', 'lautbuch.zimmer.rad.v1'],
+  const LOESCH_KEYS = { radio: 'lautbuch.radio.v1', tisch: 'lautbuch.tisch.v1', feuer: 'lautbuch.feuer.v1', bwGesehen: 'lautbuch.bewohner.gesehen.v1', bwPlatz: 'lautbuch.bewohner.platz.v1', zimmer: ['lautbuch.zimmer.v1', 'lautbuch.zimmer.karten.v1', 'lautbuch.zimmer.rad.v1', POST_KEY, 'lautbuch.regal.v1'],
+
     buecher: 'lautbuch.buecher.v1', name: 'lautbuch.name.v1', einst: [EINST_KEY, 'lautbuch.schreibung.v1'] };
   const entferne = (k) => { try { localStorage.removeItem(PK(k)); } catch {} };
   const loeschTeile = () => (LAUTBUCH_FOLGE.FOLGE || []).map(f => TEILE[f.teil]).filter(Boolean);
@@ -321,7 +323,7 @@ export function begleitung(A) {
   }
 
   const profilBlock = (profilSichern) => {
-    const s = el('div', 'schublade-block profil-block'), zeilen = el('div', 'profil-zeilen'), hinweis = el('p', 'meldung');
+    const s = el('div', 'profil-block'), zeilen = el('div', 'profil-zeilen'), hinweis = el('p', 'meldung profil-meldung'); hinweis.setAttribute('role', 'status');
     const mal = () => {
       const P = PROFIL.plaetze(), belegt = P.filter(Boolean).length;
       zeilen.replaceChildren(...P.map((p, i) => {
@@ -354,37 +356,11 @@ export function begleitung(A) {
       }));
     };
     mal();
-    s.append(el('h3', null, 'Profile'), el('p', 'meldung', 'Bis zu drei Kinder, jedes mit seinem Buch. Das Kind erkennt sein Buch im Regal an seiner Figur.'), zeilen, hinweis);
+    s.append(el('p', 'meldung', 'Bis zu drei Kinder, jedes mit seinem Buch. Das Kind erkennt sein Buch im Regal an seiner Figur.'), zeilen, hinweis);
     return s;
   };
 
   function schublade(teil, lv) {
-    const d = el('dialog', 'schublade');
-    d.setAttribute('aria-label', 'Für die Begleitung');
-    const kopf = el('div', 'schublade-kopf');
-    const zu = () => geht(d, 12).then(() => d.close());
-    kopf.append(el('h2', null, 'Für die Begleitung'), knopf('ikon schliessen', '×', zu, 'schließen'));
-    d.append(kopf);
-    if (lv && lv.hinweis) { const h = el('p', 'hinweis-lektion'); h.append(sym('haus'), el('span', null, lv.hinweis)); d.append(h); }
-    if (window.LAUTBUCH_HANDREICHUNG) {
-      const zh = el('div', 'schublade-zeile');
-      zh.append(el('span', null, 'Wie begleite ich?'), knopf('', mitSymbol('stern', 'Handreichung'), () => zu().then(() => handreichung()), 'Handreichung'));
-      d.append(zh);
-    }
-    if (window.LB_START) {
-      const zr = el('div', 'schublade-zeile');
-      zr.append(el('span', null, 'Startbildschirm'), knopf('', mitSymbol('band', 'Regal'), () => zu().then(() => startZeigen(true)), 'zum Regal'));
-      d.append(zr);
-    }
-    if (vollbildDa) {
-      const zv = el('div', 'schublade-zeile');
-      zv.append(el('span', null, 'Bildschirm'), knopf('', mitSymbol('vollbild', imVollbild() ? 'Fenster' : 'Vollbild'), () => zu().then(vollbildUmschalten), 'Vollbild'));
-      d.append(zv);
-    }
-    const zt = el('div', 'schublade-zeile'), tw = el('span', null), tk = knopf('', tw, () => { tonSchalten(); tonZeigen(); }, 'Ton');
-    const tonZeigen = () => { tw.textContent = tonAn() ? 'ist an' : 'ist aus'; tk.setAttribute('aria-pressed', String(tonAn())); }; tonZeigen();
-    zt.append(el('span', null, 'Ton'), tk); d.append(zt);
-
     const eintraege = () => {
       const o = {};
       try { for (let k = 0; k < localStorage.length; k++) { const n = localStorage.key(k); if (n.startsWith('lautbuch.')) o[n] = localStorage.getItem(n); } } catch {}
@@ -399,15 +375,17 @@ export function begleitung(A) {
         return j.umfang === 'geraet' && j.profile ? { umfang: 'geraet', daten: j.daten, profile: j.profile } : { umfang: 'profil', daten: j.daten, name: j.name || '' };
       } catch { return null; }
     };
-    const meldung = el('span', 'meldung');
+    const meldung = el('p', 'meldung'), kinder = PROFIL ? profilBlock((nr) => profilSichern(nr)) : null;
+    meldung.setAttribute('role', 'status');
+    const sage = (x) => { meldung.textContent = x; const k = kinder && kinder.querySelector('.profil-meldung'); if (k) k.textContent = x; };
     const tagHeute = () => { const h = new Date(); return h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0'); };
     const alsDatei = (inhalt, datei, ok) => {
       const blob = new Blob([JSON.stringify(inhalt)], { type: 'application/json' });
       let eingebettet = false; try { eingebettet = window.self !== window.top; } catch { eingebettet = true; }
-      meldung.textContent = eingebettet ? 'Sicherung erstellt. Kommt keine Datei: das Lautbuch im Browser öffnen und dort sichern.' : 'Sicherung erstellt';
+      sage(eingebettet ? 'Sicherung erstellt. Kommt keine Datei: das Lautbuch im Browser öffnen und dort sichern.' : 'Sicherung erstellt');
       if (LB_AUSGABE) LB_AUSGABE.sichern(blob, datei, '', {
         ok,
-        fehlt: () => { meldung.textContent = 'Hier kann das Lautbuch keine Datei ablegen. Bitte das Lautbuch im Browser öffnen (Safari oder Chrome) und dort „Sichern“ tippen.'; }
+        fehlt: () => { sage('Hier kann das Lautbuch keine Datei ablegen. Bitte das Lautbuch im Browser öffnen (Safari oder Chrome) und dort „Sichern“ tippen.'); }
       });
     };
     const sichern = knopf('', 'Sichern', () => {
@@ -435,23 +413,23 @@ export function begleitung(A) {
         einspielen.hidden = !geladen;
         einspielen.textContent = buch && PROFIL ? 'In dieses Buch' : 'Einspielen';
         alsNeu.hidden = !(buch && PROFIL && PROFIL.frei());
-        meldung.textContent = !geladen ? 'keine Sicherung erkannt'
+        sage(!geladen ? 'keine Sicherung erkannt'
           : !buch ? 'Sicherung aller Bücher gefunden: zweimal „Einspielen“ tippen'
           : PROFIL ? 'Sicherung eines Buchs gefunden' + (geladen.name ? ' (' + geladen.name + ')' : '') + ': zweimal „In dieses Buch“ tippen' + (PROFIL.frei() ? ' oder „Als neues Buch“' : '')
-          : 'Sicherung gefunden: zweimal „Einspielen“ tippen';
+          : 'Sicherung gefunden: zweimal „Einspielen“ tippen');
       };
-      r.onerror = () => { meldung.textContent = 'Datei nicht lesbar'; };
+      r.onerror = () => { sage('Datei nicht lesbar'); };
       r.readAsText(f);
     });
     const laden = knopf('', 'Laden', () => wahl.click());
     const eingespielt = (ok) => {
-      if (!ok) { meldung.textContent = 'Nicht eingespielt, der alte Stand ist unverändert.'; return; }
+      if (!ok) { sage('Nicht eingespielt, der alte Stand ist unverändert.'); return; }
       window.dispatchEvent(new Event('lautbuch:eingespielt'));
       location.reload();
     };
     const einspielen = knopf('', 'Einspielen', () => {
       const o = geladen;
-      if (!o) { meldung.textContent = 'erst eine Sicherung laden'; return; }
+      if (!o) { sage('erst eine Sicherung laden'); return; }
       if (!bestaetigt(einspielen, 'Wirklich ersetzen?')) return;
       if (PROFIL) { eingespielt(o.umfang === 'geraet' ? PROFIL.geraetEinspielen(o) : PROFIL.ersetze(PROFIL.aktiv(), o.daten)); return; }
       try {
@@ -464,20 +442,35 @@ export function begleitung(A) {
       const nr = PROFIL && PROFIL.frei();
       if (geladen && nr) eingespielt(PROFIL.ersetze(nr, geladen.daten));
     });
-    const s = el('div', 'schublade-block');
     einspielen.hidden = true; alsNeu.hidden = true;
-    const sk = el('div', 'schublade-knoepfe'); sk.append(sichern, laden, einspielen, alsNeu, meldung, wahl);
-    s.append(el('h3', null, 'Sicherung'),
-      el('p', 'meldung', PROFIL ? '„Sichern“ speichert alle Bücher als Datei, „Buch sichern“ unter „Profile“ nur eines. Zum Zurückholen „Laden“ tippen, die Datei wählen und zweimal „Einspielen“ tippen.'
+    const sicher = el('section', 'mn-blatt'), sk = el('div', 'schublade-knoepfe'); sk.append(sichern, laden, einspielen, alsNeu, wahl);
+    sicher.append(el('h3', null, 'Sicherung'),
+      el('p', 'meldung', PROFIL ? '„Sichern“ speichert alle Bücher als Datei. Ein einzelnes Buch sichern Sie unter „Kinder“. Zum Zurückholen „Laden“ tippen, die Datei wählen und zweimal „Einspielen“ tippen.'
         : '„Sichern“ speichert den Stand als Datei. Zum Zurückholen „Laden“ tippen, die Datei wählen und zweimal „Einspielen“ tippen.'),
-      sk);
-    if (PROFIL) d.append(profilBlock(profilSichern));
-    d.append(s);
+      sk, meldung);
+    const vonVorn = el('section', 'mn-blatt mn-abstand'), vt = el('div');
+    vt.append(el('h3', null, 'Von vorn beginnen'), el('p', 'meldung', 'Löscht Gelesenes im aufgeschlagenen Buch, alles oder ab einer Lektion. Vorher am besten sichern.'));
+    vonVorn.append(vt, knopf('leise', 'Lichter löschen', () => loeschenDialog(d)));
+    const sichernSeite = el('div'), spalten = el('div', 'mn-spalten'); spalten.append(sicher, el('section', 'mn-blatt mn-app-platz')); sichernSeite.append(spalten, vonVorn);
+    const kinderSeite = el('div'); if (kinder) { const kb = el('section', 'mn-blatt'); kb.append(kinder); kinderSeite.append(kb); }
 
-    const loeschen = knopf('leise', 'Lichter löschen', () => loeschenDialog(d));
+    const post = window.LB_ZIMMER ? schreibSeite({ bestaetigt }) : null;
+
+    const M = menueBauen({
+      titel: 'Für die Begleitung', hinweis: lv && lv.hinweis || '',
+      regal: window.LB_START ? () => startZeigen(true) : null,
+      kacheln: [
+        window.LAUTBUCH_HANDREICHUNG && { id: 'handreichung', bild: 'handreichung', name: 'Handreichung', zeile: 'So begleiten Sie Ihr Kind', tun: () => handreichung(M.d) },
+        post && { id: 'brief', bild: 'brief', name: 'Brief schreiben', zeile: 'Geheime Post für das Zimmer', seite: post.el, beimZeigen: post.zeigen },
+        kinder && { id: 'kinder', bild: 'kinder', name: 'Kinder', zeile: 'Bis zu drei Bücher', seite: kinderSeite },
+        { id: 'ton', bild: 'ton', name: 'Ton', an: tonAn, tun: () => tonSchalten() },
+        vollbildDa && { id: 'vollbild', bild: 'vollbild', name: 'Vollbild', an: imVollbild, tun: () => vollbildUmschalten() },
+        { id: 'sichern', bild: 'sichern', name: 'Sichern und App', zeile: 'Stand sichern, übertragen' + (window.LB_APP ? ', Fassung ' + window.LB_APP.version : ''), seite: sichernSeite }
+      ].filter(Boolean)
+    });
+    const { d, zu } = M;
     if (window.LB_APP) window.LB_APP.schublade(d, zu);
-    d.append(loeschen);
-    d.addEventListener('close', () => d.remove());
+    if (post) d.addEventListener('close', post.ende);
     document.body.append(d);
     d.showModal();
     kommt(d, 0, 16, 360);

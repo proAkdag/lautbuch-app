@@ -41,7 +41,7 @@ const teil = {
       z4: ['Kür-bis', 'Wür-fel'],
       z5: ['mü-de', 'rülp-sen'],
       zMehr: ['Ge-mü-se', 'Flü-gel', 'Künst-ler', 'Sü-den'],
-      bilder: ['Ge-mü-se', 'Kür-bis', 'Wür-fel', 'Tür-me', 'flüs-tert', 'Küs-te'],
+      bilder: ['Ge-mü-se', 'Kür-bis', 'Wür-fel', 'Tür-me', 'flüs-tert', 'Küs-te', 'Brü-der', 'Flü-gel'],
       z6: 'Lö-we Le-o wür-felt: fünf!',
       frage: 'Was hat Löwe Leo gewürfelt? Zeig es mit den Fingern.',
       szene: { saetze: ['Kü-he ra-deln zum Hü-gel.'],
@@ -116,11 +116,11 @@ const teil = {
     { s: 'bw-kueken', wer: 'Küken', bild: 'Ein kleines gelbes Küken steht aufrecht und hält ein winziges Bügeleisen im Flügel.' }
   ],
   schatz: [
+    { art: 'auftrag', text: 'Küs-se dein Knie! Nun küs-se dei-nen El-len-bo-gen!' },
     { art: 'sprichwort', text: 'Ü-ber-mut tut sel-ten gut.' },
     { art: 'zunge', text: 'Kü-ken bü-geln Hü-te, Kü-he hü-ten Kü-ken.' },
     { art: 'raetsel', text: 'Tü-te mit H: Was ist das?', loesung: 'Hü-te' },
     { art: 'witz', text: 'Hun-de-mü-de? Das Schaf ist schaf-mü-de!' },
-    { art: 'reim', text: 'Das Kü-ken am Hü-gel bü-gelt Flü-gel.' },
     { art: 'witz', text: 'Lö-we Le-o wür-felt: fünf! Das Schaf nascht den Wür-fel.' },
     { art: 'raetsel', text: 'Was ist grün, hüpft, hat Re-gen gern?', loesung: 'Frosch' },
     { art: 'satz', text: 'Kü-he ra-deln zum Hü-gel. Das Schaf ra-delt im Schlaf.' },

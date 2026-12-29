@@ -21,7 +21,7 @@ const teil = {
       z4: ['Krö-te', 'Mö-we'],
       z5: ['Tö-ne', 'Trö-te'],
       zMehr: ['Lö-we', 'Kör-per', 'lö-sen', 'höf-lich'],
-      bilder: ['Lö-we', 'Mö-we', 'Kö-ni-gin', 'Krö-te', 'flö-tet'],
+      bilder: ['Lö-we', 'Mö-we', 'Kö-ni-gin', 'Krö-te', 'flö-tet', 'Knö-del', 'Frö-sche'],
       z6: 'Das Schaf flö-tet, Lö-we Le-o tanzt!',
       frage: 'Wer macht Musik, und wer tanzt dazu?'
     },
@@ -41,7 +41,7 @@ const teil = {
       z4: ['Wöl-fe', 'Re-gen-bö-gen'],
       z5: ['Lö-win', 'Hö-hö-hö'],
       zMehr: ['Kör-be', 'Flö-te', 'Knöp-fe', 'köst-lich'],
-      bilder: ['Wöl-fe', 'Kör-be', 'Kö-ni-ge', 'Re-gen-bö-gen', 'hört'],
+      bilder: ['Wöl-fe', 'Kör-be', 'Kö-ni-ge', 'Re-gen-bö-gen', 'hört', 'Ö-fen', 'Lö-cher'],
       z6: 'Hö-hö! Wöl-fe tra-gen Kör-be zu O-ma.',
       frage: 'Was tragen die Wölfe, und zu wem? Kennst du eine Geschichte, in der das anders ist?',
       szene: { saetze: ['Lö-we Le-o wirft Brot.', 'Mö-wen lan-den am Schwanz.'],
@@ -125,6 +125,7 @@ const teil = {
     { s: 'bw-moewe', wer: 'Möwe', bild: 'Eine weiße Möwe mit gelbem Schnabel steht auf beiden Beinen und hat ein Stück Brot im Schnabel.' }
   ],
   schatz: [
+    { art: 'auftrag', text: 'Halt den Arm an die Na-se und trö-te wie ein E-le-fant: Tö-rö!' },
     { art: 'witz', text: 'Lö-we Le-o trö-tet. Das Schaf ruft: Hast du Tö-ne!' },
     { art: 'raetsel', text: 'Lö-we mit M: Was ist das?', loesung: 'Mö-we' },
     { art: 'zunge', text: 'Kö-ni-gin Krö-te krönt Kö-ni-ge.' },
@@ -132,7 +133,6 @@ const teil = {
     { art: 'reim', text: 'Möp-se tra-gen Töp-fe, Frö-sche tra-gen Zöp-fe.' },
     { art: 'witz', text: 'Bö-se Wöl-fe? Nö! Wöl-fe mit Blu-men zu O-ma.' },
     { art: 'satz', text: 'Das Schaf flö-tet, zwölf Mö-wen tan-zen Sal-sa.' },
-    { art: 'satz', text: 'Flö-he fin-den Le-o so schön.' },
     { art: 'satz', text: 'Le-o ruft: Wer ist hin-ter mir? Ach, nur die Kin-der!' }
   ]
 };

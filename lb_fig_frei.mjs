@@ -13,7 +13,7 @@ export function figurFrei(kasten, bilder, w = {}) {
   const weite = () => 1 / Math.hypot(U[0] / S0, U[1] / (S0 * BODEN));
   const wohin = () => { const [dx, dy] = U, tief = Math.abs(dy) / (Math.abs(dx) || 1e-6), jetzt = neu ? neu[0] : sicht, war = will && jetzt !== 'seite'; if (tief > (war ? 1.15 : 1.75)) { const n = dy > 0 ? 'vorn' : 'hinten'; if (A[n]) return [n, blick]; } return ['seite', Math.abs(dx) < .12 ? blick : Math.sign(dx)]; };
   const wechsle = ([n, b], ms) => { const [zn, zb] = neu || [sicht, blick]; if (n === zn && (n !== 'seite' || b === zb)) return; if (neu && dreh < .5) { neu = [n, b]; if (n === sicht && (n !== 'seite' || b === blick)) { neu = null; dreh = 1; } return; } neu = [n, b]; dreh = 0; drehMs = ms; };
-  const zeige = () => { for (const n of namen) A[n].svg.style.visibility = n === sicht ? 'visible' : 'hidden'; if (sicht === 'seite') { A.seite.f.schaue(blick); if (last) wende(A.seite.svg, blick); } };
+  const zeige = () => { for (const n of namen) A[n].svg.style.visibility = n === sicht ? '' : 'hidden'; if (sicht === 'seite') { A.seite.f.schaue(blick); if (last) wende(A.seite.svg, blick); } };
   const setze = (h, ms) => { const q = A[sicht], c = neu ? Math.max(.05, Math.abs(Math.cos(Math.PI * weich(dreh)))) : 1; q.f.setze(q.P ? q.P(h, ms, sicht, sicht === 'seite' ? blick : 1) : h); q.svg.style.transform = `scaleX(${((sicht === 'seite' ? blick : 1) * c).toFixed(3)})`; };
   const haltung = () => { const S = weite(), m = A[sicht].m; if (sicht === 'seite') { M.schritt = S * Math.max(.05, Math.abs(U[0])); return B.schritt(M, p % 1, a, S * U[1]); } return B.schrittTief(m, p % 1, a, { x: S * U[0], y: S * U[1] }); };
   const bu = buehne(A.vorn.svg, () => B.stehen(A.vorn.m, 0), A.vorn.m);

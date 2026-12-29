@@ -173,13 +173,14 @@ const teil = {
     { s: 'bw-toni', wer: 'Toni', bild: 'Ein Kind mit dichten kurzen dunklen Locken, cremeweißem Kapuzenpulli, Jeans und roten Turnschuhen steht ruhig da, die Arme leicht vom Körper.' }
   ],
   schatz: [
+    { art: 'auftrag', text: 'Los! Hops als Frosch – hops, hops, hops!' },
+    { art: 'auftrag', text: 'Klopf mal: am Tisch, am Po-po, am Kopf!' },
     { art: 'raetsel', text: 'Ma-mas Pa-pa ist O-pa. Pa-pas Ma-ma ist …?', loesung: 'O-ma' },
     { art: 'zunge', text: 'Das Kro-ko-dil holt Ko-a-las Ka-ka-o.' },
     { art: 'witz', text: 'Wo ist Ro-bos Scho-ko? Das Schaf hat Scho-ko-bart!' },
     { art: 'witz', text: 'O-laf am Ka-min? O-ha! Tropf, tropf, tropf …' },
     { art: 'witz', text: 'Ro-sa La-ma, ro-sa So-fa. Wo ist das La-ma?' },
     { art: 'reim', text: 'O-ma hat Zopf, O-pa hat Topf – am Kopf!' },
-    { art: 'reim', text: 'Scho-ko am Po-po? O-ho, Ro-bo!' },
     { art: 'satz', text: 'Ro-bo ist Pi-lot. Ko-pi-lot? Das Schaf!' }
   ]
 };

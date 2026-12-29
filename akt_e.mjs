@@ -171,11 +171,12 @@ const teil = {
     { s: 'bw-kamel', wer: 'Kamel', bild: 'Ein gemütliches Kamel steht von der Seite, auf seinem Höcker sitzt eine kleine Ente.' }
   ],
   schatz: [
+    { art: 'auftrag', text: 'Wat-schel los als En-te! We-del mit dem Po-po!' },
+    { art: 'auftrag', text: 'Na-se zu! Nun sa-ge: Ba-na-nen-mus!' },
     { art: 'raetsel', text: 'Was hat Hu-fe in Pan-da-far-ben?', loesung: 'Das Ze-bra' },
     { art: 'raetsel', text: 'Was zischt zum Mars, mit Ro-bo als Pi-lot?', loesung: 'Ra-ke-te' },
     { art: 'zunge', text: 'Ha-sen ba-den in Ba-na-nen-ba-de-ho-sen.' },
     { art: 'witz', text: 'O-pa ruft O-ma an – mit Ba-na-ne!' },
-    { art: 'witz', text: 'Was hat Scha-le, hat Saft, wan-dert? Wan-de-ri-ne!' },
     { art: 'reim', text: 'Wu-schel ku-schelt, Mu-schel tu-schelt.' },
     { art: 'sprichwort', text: 'Ge-lernt ist ge-lernt.' },
     { art: 'satz', text: 'Del-fi-ne ha-ben Na-men.' }

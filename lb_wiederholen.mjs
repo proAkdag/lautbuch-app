@@ -34,7 +34,7 @@ export function wiederholenModul(_A) {
     main.append(szene); brenne(feuer, () => lebt);
 
     let i = 0, k = null, gesperrt = false, lebt = true;
-    const feuerAus = schleife('feuer'); _A.abbau.push(() => { lebt = false; feuerAus(); });
+    const feuerAus = schleife('feuer', { laut: .35 }); _A.abbau.push(() => { lebt = false; feuerAus(); });
     const formen = karten.map(schl => {
       const e = pool.get(schl), a = e.prolog ? 'buchstaben' : e.art;
       const f = e.form === 'fest' || (a === 'woerter' && e.form !== 'gross' && e.text !== LB.gross(e.text)) ? e.text : e.form === 'gross' ? LB.gross(e.text) : e.form === 'klein' ? e.text.toLowerCase() : mischForm(e.text, a);

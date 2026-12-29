@@ -230,7 +230,7 @@ export function mackenwahl({ saat = 7, gemeistert = () => false, nachts = () => 
   return {
     varianten: (n) => alle(n).length,
     naechste(n, mass, nr) { const M = MACKEN[n]; if (!M) return null; const i = runde[n] || 0, L = M.nach && gemeistert(M.nach[0]) ? [M.nach[1], ...M.v.slice(1)] : M.v; let fn;
-      if (Number.isInteger(nr)) fn = alle(n)[nr] || M.v[0]; else { runde[n] = i + 1; fn = M.selten && i > 1 && zufall() < 1 / 8 ? M.selten : L[i % L.length]; }
+      runde[n] = i + 1; if (Number.isInteger(nr)) fn = alle(n)[nr] || M.v[0]; else { fn = M.selten && i > 1 && zufall() < 1 / 8 ? M.selten : L[i % L.length]; }
       const s = fn(mass, { nachts: nachts(), zuletzt, mal: i }); if (n !== 'ara') zuletzt = s.wort || 'huepf'; return s; },
   };
 }

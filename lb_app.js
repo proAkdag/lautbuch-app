@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const APP_VERSION = '1.7.0';
+  const APP_VERSION = '1.8.0';
   const VOR = 'lautbuch.';
   const PROFIL = window.LB_PROFIL || null, NR = PROFIL ? PROFIL.aktiv() : 1;
   const appKey = (basis, nr) => nr === 1 ? basis : basis.replace(/\.v1$/, '.p' + nr + '.v1');
@@ -226,7 +226,7 @@
     if (typeof qrcode !== 'function') { text.textContent = 'Der QR-Baustein fehlt.'; return; }
     const svgs = teile.map(svgVon);
     text.textContent = (PROFIL && teile.umfang === 'profil' ? 'Zu groß für einmal: diese Codes tragen nur das aufgeschlagene Buch, die anderen danach einzeln (Buch wechseln, dann „QR zeigen“). ' : '')
-      + 'Am anderen Gerät: Begleitung → „QR lesen“, die Kamera auf diese Codes halten, bis alle gelesen sind.';
+      + 'Am anderen Gerät: Begleitung → „Sichern und App“ → „QR lesen“, die Kamera auf diese Codes halten, bis alle gelesen sind.';
     let i = 0;
     const zeige = () => { box.innerHTML = svgs[i]; box.dataset.teil = String(i + 1); i = (i + 1) % svgs.length; };
     zeige();
@@ -303,17 +303,21 @@
   }
 
   function schublade(d, zu) {
-    const s = el('div', 'schublade-block lb-app-block');
+    const s = el('div', 'lb-app-block'), oben = d.querySelector('.mn-neu-platz');
     s.append(el('h3', null, 'App'));
     const zFassung = el('div', 'schublade-zeile'), zOffline = el('div', 'schublade-zeile'), zSpeicher = el('div', 'schublade-zeile');
-    let hinweis = '';
+    let hinweis = '', laeuft = false;
+    const neuKnopf = () => knopf('lb-app-aktualisieren', laeuft ? 'Einen Moment …' : 'Aktualisieren', async () => {
+      if (laeuft) return;
+      laeuft = true; hinweis = ''; mal();
+      const r = await window.LB_APP.aktualisieren(); laeuft = false;
+      hinweis = r === 'spaeter' ? 'Die neue Fassung lädt noch. Bitte gleich noch einmal.' : r === 'fehler' ? 'Das hat nicht geklappt. Bitte später noch einmal.' : '';
+      mal();
+    });
     const mal = () => {
       zFassung.replaceChildren(el('span', null, hinweis || (neueFassung ? 'Eine neue Fassung ist bereit.' : 'Fassung ' + APP_VERSION)));
-      if (neueFassung) zFassung.append(knopf('lb-app-aktualisieren', 'Aktualisieren', async () => {
-        const r = await aktualisieren();
-        hinweis = r === 'spaeter' ? 'Die neue Fassung lädt noch. Bitte gleich noch einmal.' : r === 'fehler' ? 'Das hat nicht geklappt. Bitte später noch einmal.' : '';
-        mal();
-      }));
+      if (neueFassung) zFassung.append(neuKnopf());
+      if (oben) oben.replaceChildren(...(neueFassung ? [...(hinweis ? [el('span', 'lb-app-antwort', hinweis)] : []), neuKnopf()] : []));
       zOffline.replaceChildren(el('span', 'lb-app-offline', 'Offline bereit: ' + (offlineBereit ? 'ja' : laedt ? 'lädt noch …' : 'nein')));
       zSpeicher.replaceChildren(el('span', 'lb-app-speicher', 'Speicher dauerhaft: ' + (dauerhaft === true ? 'ja' : dauerhaft === false ? 'nein' : 'unbekannt')));
     };
@@ -321,12 +325,12 @@
     pruefe();
     const zQr = el('div', 'schublade-zeile');
     zQr.append(el('span', null, 'Stand auf ein anderes Gerät'), el('span', 'schublade-knoepfe'));
-    zQr.lastChild.append(knopf('lb-app-qr-zeigen', 'QR zeigen', () => zu().then(qrZeigen)), knopf('lb-app-qr-lesen', 'QR lesen', () => zu().then(qrLesen)));
+    zQr.lastChild.append(knopf('lb-app-qr-zeigen', 'QR zeigen', () => qrZeigen()), knopf('lb-app-qr-lesen', 'QR lesen', () => qrLesen()));
     const zLizenz = el('div', 'schublade-zeile');
     const a = el('a', 'knopf leise lb-app-lizenz', 'Lizenz'); a.href = './lizenz.html';
     zLizenz.append(el('span', null, 'PolyForm Noncommercial 1.0.0'), a);
     s.append(zFassung, zOffline, zSpeicher, zQr, zLizenz);
-    d.append(s);
+    (d.querySelector('.mn-app-platz') || d).append(s);
   }
 
   window.LB_APP = { version: APP_VERSION, schublade, aktualisieren, updateBereit: () => neueFassung, offlineBereit: () => offlineBereit,

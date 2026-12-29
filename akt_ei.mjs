@@ -43,7 +43,7 @@ const teil = {
       z4: ['Pa-pa-gei', 'Hai-fisch'],
       z5: ['Schleim', 'Ge-heim-nis'],
       zMehr: ['Mais', 'schleicht', 'Po-li-zei', 'Ei-mer'],
-      bilder: ['Hai-fisch', 'Mais', 'Pa-pa-gei', 'Schlei-fe', 'schreit'],
+      bilder: ['Hai-fisch', 'Mais', 'Pa-pa-gei', 'Schlei-fe', 'schreit', 'Kai-ser'],
       z6: 'Mei-sen bin-den dem Schwein ei-ne ro-te Schlei-fe.',
       frage: 'Was bekommt das Schwein, und von wem?',
       szene: { saetze: ['A-ra schreit: Ein Hai!', 'Das Schaf rast in den Mais.'],
@@ -127,6 +127,7 @@ const teil = {
     { s: 'bw-meise', wer: 'Meise', bild: 'Eine kleine Blaumeise mit gelbem Bauch sitzt auf einem Zweig und hält ein rotes Band im Schnabel.' }
   ],
   schatz: [
+    { art: 'auftrag', text: 'Schreib dei-nen Na-men mit der Na-se in die Luft!' },
     { art: 'sprichwort', text: 'Klein, a-ber o-ho!' },
     { art: 'witz', text: 'Das Schwein ruft: Hopp, Schaf! Das Schaf: Ei-le mit Wei-le.' },
     { art: 'raetsel', text: 'Was hat ein Horn, ist kein Ein-horn?', loesung: 'Ein Nas-horn' },
@@ -134,7 +135,6 @@ const teil = {
     { art: 'witz', text: 'Ein Wolf im Schafs-pelz? Nein, ein Schaf im Wolfs-pelz!' },
     { art: 'sprichwort', text: 'Ein-mal ist kein-mal.' },
     { art: 'raetsel', text: 'Was hat ei-nen Hut, ein Bein, kei-nen Kopf?', loesung: 'Ein Pilz' },
-    { art: 'reim', text: 'Mei-sen rei-sen lei-se, Pa-pa-gei-en krei-schen.' },
     { art: 'satz', text: 'Das Schaf weint nicht, weil es am Frei-tag Brei gibt.' }
   ]
 };

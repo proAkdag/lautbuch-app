@@ -1,0 +1,62 @@
+
+.po-bogen { position: relative; width: 100%; aspect-ratio: 1.42; background: #fffaf0; color: var(--tinte); border-radius: 12px; box-shadow: 0 2px 4px rgb(84 56 22 / .16), 0 16px 34px -12px rgb(84 56 22 / .4); overflow: hidden; }
+.po-zeilen { position: absolute; inset: 7% 6% 6%; display: flex; flex-direction: column; justify-content: center; gap: .1em; font-weight: 700; line-height: 1.75; }
+.po-zeile { display: flex; flex-wrap: nowrap; justify-content: center; align-items: baseline; gap: 0 .42em; white-space: nowrap; }
+.po-umbruch .po-zeile { flex-wrap: wrap; } .po-umbruch .po-zeilen { line-height: 1.5; }
+.po-marke { position: absolute; right: 3%; top: 4%; width: 11%; height: auto; overflow: visible; opacity: .75; }
+
+.po-schreiben { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 18px; align-items: start; } .po-schreiben[hidden] { display: none; }
+.po-feld { display: block; width: 100%; min-height: 56px; margin-top: 10px; padding: 8px 16px; font: inherit; font-size: 21px; color: var(--tinte); background: var(--papier); border: 2px solid var(--rand); border-radius: 14px; -webkit-user-select: text; user-select: text; }
+.po-feld::placeholder { color: rgb(42 37 32 / .42); }
+.po-vorschau { width: min(100%, 460px); margin: 0 auto 14px; } .po-beispiel { opacity: .5; }
+.knopf.po-wort { min-width: 0; min-height: 1.75em; padding: 0; margin: 0 -.18em; padding: 0 .18em; border: 0; border-radius: .25em; background: none; font: inherit; line-height: inherit; }
+.po-wort[aria-expanded="true"] { background: rgb(138 171 204 / .24); }
+
+.po-neu { text-decoration: underline dotted var(--tinte-60) .09em; text-underline-offset: .13em; }
+.schublade p.po-hinweis { min-height: 2.8em; }
+.po-richten { margin: 6px 0 14px; padding: 12px 14px; border-radius: 16px; background: rgb(138 171 204 / .16); } .po-richten[hidden] { display: none; }
+.po-buchstaben { display: flex; flex-wrap: wrap; gap: 6px 4px; margin-bottom: 10px; }
+.mn-blatt .knopf.po-buchstabe { min-width: 48px; min-height: 52px; padding: 0 6px; font-size: 25px; font-weight: 700; border-radius: 12px; } .po-buchstabe[aria-pressed="true"] { box-shadow: none; } .mn-blatt .po-buchstabe.po-anfang { margin-left: 18px; border-color: var(--ueben-dunkel); border-left-width: 6px; }
+.knopf.po-ab { width: 100%; min-height: 64px; display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 21px; font-weight: 700; border-color: var(--ueben-dunkel); background: color-mix(in srgb, var(--ueben) 22%, var(--karte)); } .po-ab-platz { display: grid; } .po-ab-bild { width: 46px; height: auto; }
+.mn-blatt .po-feld + h3 { margin-top: 18px; } .po-siegelwahl { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; } .knopf.po-siegelknopf { min-width: 0; min-height: 68px; padding: 6px; display: grid; place-items: center; border-radius: 18px; background: none; border-color: transparent; box-shadow: none; } .po-siegelbild { width: 54px; height: 54px; overflow: visible; }
+.knopf.po-siegelknopf[aria-pressed="true"] { background: var(--karte); border-color: var(--ueben-dunkel); box-shadow: 0 3px 8px rgb(84 56 22 / .18); }
+.schublade p.po-antwort { margin: 12px 0 0; } .po-antwort:empty { display: none; }
+.po-wand { grid-column: 1 / -1; } .po-wand[hidden] { display: none; }
+.po-reihe { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 0; } .po-reihe + .po-reihe { border-top: 1px solid var(--rand); }
+.po-reihe-text { min-width: 0; display: flex; flex-direction: column; font-size: 18px; overflow-wrap: anywhere; } .po-abnehmen { flex: none; }
+
+.schienen-knopf[data-ziel="zimmer"] { position: relative; }
+.po-zeichen { position: absolute; right: 2px; top: 2px; width: 32px; height: auto; rotate: 8deg; pointer-events: none; filter: drop-shadow(0 2px 2px rgb(42 37 32 / .3)); }
+
+.po-haengt { position: absolute; z-index: 3; width: 11.4em; right: -3em; top: -6.8em; rotate: 5deg; cursor: pointer; padding: .4em; margin: -.4em; } .po-haengt:active { scale: .97; }
+.po-haengt::after { content: ''; position: absolute; z-index: -1; inset: -22% -16%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 214 110 / .85), rgb(255 214 110 / 0)); pointer-events: none; }
+.z-szene.mit-post .z-pinnwand { left: 59.5%; width: 23%; }
+@container zimmer (aspect-ratio < 1) {
+  .z-szene.mit-post .z-pinnwand { left: 48%; width: 25%; flex-direction: row; flex-wrap: wrap; row-gap: 1em; } .z-szene.mit-umschlag .z-pinnwand { align-content: flex-start; justify-content: center; }
+  .po-haengt { width: 10em; top: auto; bottom: -2.4em; right: -1.6em; }
+}
+@container zimmer (aspect-ratio < 0.68) {
+  .z-szene.mit-post .z-pinnwand { left: 54%; width: 42%; --mk: 6.8em; } .po-haengt { width: 11em; bottom: -1.6em; right: -.6em; }
+  .z-szene.neu.mit-buechern.mit-post .z-pinnwand { --mk: 4em; flex-wrap: nowrap; } .z-szene.mit-buechern .po-haengt { width: 9.4em; bottom: auto; top: -3.6em; right: -1.2em; } .z-szene.neu.mit-buechern.mit-umschlag .z-pinnwand { align-items: flex-end; padding-bottom: .4em; }
+}
+@container zimmer (aspect-ratio > 1.7) {
+  .z-szene .z-pinnwand { row-gap: 1.4em; }
+  .z-szene.mit-post .z-pinnwand { left: 71%; width: 17.5%; --mk: 4.3em; } .z-szene.mit-umschlag .z-pinnwand { align-content: flex-start; } .po-haengt { width: 9.6em; top: auto; bottom: -2em; right: -1em; }
+}
+.po-haengt-bild { display: block; width: 100%; height: auto; filter: drop-shadow(0 .35em .4em rgb(0 0 0 / .28)); }
+.po-haengt::before { content: ''; position: absolute; z-index: 1; left: 50%; top: -.35em; width: 1.15em; height: 1.15em; translate: -50% 0; background: var(--zb-nadel) 0 0 / 100% 100%; }
+.po-stapel .po-stapel-herz { position: absolute; right: .3em; top: .4em; width: 1.5em; height: auto; overflow: visible; }
+.po-stapel.po-mehrere::after { content: ''; position: absolute; z-index: -1; inset: 0; background: #f3e2bd; rotate: 7deg; box-shadow: 0 .15em .25em rgb(0 0 0 / .2); }
+
+dialog.po-lesen { position: fixed; inset: 0; width: 100%; height: calc(100 * var(--vh)); max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; overflow: hidden; outline: none; } .po-lesen::backdrop { background: none; }
+.po-decke { position: absolute; inset: 0; background: rgb(42 37 32 / .5); }
+.po-buehne { position: absolute; inset: 0; display: grid; place-items: center; } .po-buehne > * { grid-area: 1 / 1; }
+.po-gross { position: relative; width: min(66vw, calc(78 * var(--vh)), 620px); aspect-ratio: 1.42; cursor: pointer; }
+.po-lage { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.po-zettel { position: absolute; z-index: 2; left: 7%; right: 7%; top: 8%; bottom: 8%; background: #fffaf0; border-radius: 8px; box-shadow: 0 0 0 2px #2c1810; }
+.po-tasche { z-index: 3; } .po-klappe { z-index: 4; transform-origin: 50% 3%; } .po-klappe.po-hinten { z-index: 1; }
+.po-siegel { position: absolute; z-index: 5; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 50% 59%; pointer-events: none; } .po-siegel:focus-visible { outline-offset: 10px; border-radius: 20px; }
+.po-blatt { position: relative; width: min(88vw, calc(82 * var(--vh) * 1.42), 860px); }
+.knopf.ikon.po-zu { position: absolute; right: -12px; top: -14px; width: 56px; height: 56px; font-size: 30px; }
+.knopf.ikon.po-weiter { position: absolute; bottom: -26px; width: 56px; height: 56px; border-radius: 50%; background: var(--karte); } .po-weiter.po-zurueck { left: 24px; } .po-weiter.po-vor { right: 24px; }
+.po-weiter.licht-ruht { opacity: .45; }

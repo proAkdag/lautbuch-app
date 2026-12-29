@@ -21,7 +21,7 @@ const teil = {
       z4: ['Schne-cke', 'Ted-dy'],
       z5: ['Pfüt-ze', 'Pfann-ku-chen'],
       zMehr: ['leckt', 'dick', 'Mitt-woch', 'Don-ners-tag'],
-      bilder: ['Müt-ze', 'Schne-cke', 'Ted-dy', 'leckt', 'Ste-cker', 'Bril-le'],
+      bilder: ['Müt-ze', 'Schne-cke', 'Ted-dy', 'leckt', 'Ste-cker', 'Bril-le', 'De-cke', 'So-cke'],
       z6: 'Wett-ren-nen im Park!',
       szene: { saetze: ['Das La-ma rennt, das Schaf rennt.', 'Und die Schne-cke? Sitzt schon im Ziel!'],
                heft: 'Wo rennen alle? Wer rennt? Und wo ist die Schnecke?' },
@@ -43,7 +43,7 @@ const teil = {
       z4: ['Kuh', 'Boot'],
       z5: ['Fahr-rad', 'See-hund'],
       zMehr: ['Schuh', 'groß', 'Spaß', 'Zahl'],
-      bilder: ['Kuh', 'Schuh', 'Zahn', 'Meer', 'Boot', 'gießt'],
+      bilder: ['Kuh', 'Schuh', 'Zahn', 'Meer', 'Boot', 'gießt', 'Leh-re-rin', 'Stuhl'],
       z6: 'Die Zie-ge zieht Schu-he an. Vier Schu-he!',
       frage: 'Warum niest die Kuh?',
       szene: { saetze: ['Die Kuh liest ein Buch.',
@@ -148,12 +148,12 @@ const teil = {
     { s: 'bw-ida', wer: 'Ida', bild: 'Ein Kind mit runder Brille, hohem blondem Pferdeschwanz, senfgelber Latzhose und roten Turnschuhen steht ruhig da, die Arme leicht vom Körper.' }
   ],
   schatz: [
+    { art: 'auftrag', text: 'Such zwei So-cken, die nicht zu-sam-men-pas-sen. Zieh sie an!' },
     { art: 'sprichwort', text: 'Hun-de, die bel-len, bei-ßen nicht.' },
     { art: 'sprichwort', text: 'Oh-ne Fleiß kein Preis.' },
     { art: 'sprichwort', text: 'Bes-ser spät als nie.' },
     { art: 'raetsel', text: 'Was wird grö-ßer, je mehr man weg-nimmt?', loesung: 'Ein Loch' },
     { art: 'zunge', text: 'Zehn zah-me Zie-gen zo-gen zehn Zent-ner Zu-cker zum Zoo.' },
-    { art: 'witz', text: 'Der Hahn kräht. Die Eu-le stöhnt: Ist doch noch Nacht!' },
     { art: 'reim', text: 'Um die E-cke kriecht ei-ne Schne-cke mit Kis-sen und De-cke.' },
     { art: 'satz', text: 'Die Kuh liest ein Koch-buch: hun-dert Re-zep-te mit Gras.' },
     { art: 'witz', text: 'Hal-lo, Klas-se! Ob die Leh-re-rin heu-te froh ist? Ja, denn es ist Mitt-woch!' }

@@ -2,6 +2,7 @@ import LB from './lb_schrift.mjs';
 import './lb_symbole.mjs';
 import { knopf } from './lb_knopf.mjs';
 import { kommt } from './lb_bewegung.mjs';
+import { ton } from './lb_ton.mjs';
 const { el, sym } = LB;
 
 const LINIE = '#2c1810', PAPIER = '#fffdf6';
@@ -49,7 +50,9 @@ export function platte(o) {
     waehle(o.wahl);
   }
 
-  const reiterGold = (ist) => knoepfe.forEach((b, id) => { const g = !!ist(id); b.classList.toggle('gold', g); b.setAttribute('aria-label', b.dataset.name + (g ? ', geschafft' : '')); });
+  let gezeichnet = false;
+  const reiterGold = (ist) => { let neu = false; knoepfe.forEach((b, id) => { const g = !!ist(id); neu ||= g && !b.classList.contains('gold'); b.classList.toggle('gold', g); b.setAttribute('aria-label', b.dataset.name + (g ? ', geschafft' : '')); });
+    if (neu && gezeichnet) ton('reiter_gold', { nach: 400 }); gezeichnet = true; };
 
   const serie = (punkte, gold = false) => {
     const liste = Array.isArray(punkte) ? punkte : null;

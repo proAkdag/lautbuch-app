@@ -24,6 +24,7 @@ import LB from './lb_schrift.mjs';
     drehen: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.8 3.5v3.7h-3.7"/>',
     vollbild: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
     zurueck: '<path d="M20 12H5"/><path d="M11 6l-6 6 6 6"/>',
+    drucker: '<path d="M7 8.5V3.5h10v5"/><path d="M7 17H3.5V8.5h17V17H17"/><path d="M7 13.5h10v7H7z"/><path d="M9.5 17h5"/>',
     vor: '<path d="M4 12h15"/><path d="M13 6l6 6-6 6"/>'
   };
   const NS = 'http://www.w3.org/2000/svg';

@@ -88,7 +88,7 @@ export function schreibenModul(_A) {
   let stufe = 1;
 
   function raum() {
-    leer(); platzMerken({ besucht: true });
+    leer(); platzMerken({ besucht: true }); ton('pult_auf');
     const kopf = el('div', 'kruemel sr-kopf'); kopf.append(svg(HAUS, '0 0 230 226', 'sr-haus'), el('span', 'sr-titel', 'Schreiben')); oben.append(kopf);
     const ZIEL = serienZiel(weitester() || 'ei');
     const box = el('div', 'at-box'), lohn = lohnRahmen({ schild: true }), zuletzt =  ([]), uhren = new Set();

@@ -31,11 +31,14 @@ export function schatzModul(_A) {
     const eintraege = teil.schatz.map(s => typeof s === 'string' ? { art: 'satz', text: s } : s);
     const nachLaenge = eintraege.map((e, i) => [i, e.text.length]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
     const winkel = eintraege.map(() => Math.round((rnd() * 2 - 1) * schraeg));
-    nachLaenge.slice(0, quer).forEach((i, n) => { winkel[i] = (n % 2 ? -90 : 90) + Math.round((rnd() * 2 - 1) * 6); });
-    nachLaenge.slice(quer, quer + kopf).forEach(i => { winkel[i] = 180 + Math.round((rnd() * 2 - 1) * 8); });
+    const istAuftrag = (i) => eintraege[i].art === 'auftrag', drehbar = nachLaenge.filter(i => !istAuftrag(i));
+    eintraege.forEach((e, i) => { if (istAuftrag(i)) winkel[i] = Math.round(winkel[i] / schraeg * 5); });
+    drehbar.slice(0, quer).forEach((i, n) => { winkel[i] = (n % 2 ? -90 : 90) + Math.round((rnd() * 2 - 1) * 6); });
+    drehbar.slice(quer, quer + kopf).forEach(i => { winkel[i] = 180 + Math.round((rnd() * 2 - 1) * 8); });
     const funde = eintraege.map((e, i) => {
       const f = el('div', 'fund ' + (e.art || 'satz'));
-      f.append(el('div', 'fund-text', satz(e.text)));
+      const text = el('div', 'fund-text', satz(e.text));
+      if (e.art === 'auftrag') f.append(zettel(text)); else f.append(text);
       if (e.loesung) f.append(el('div', 'fund-loesung', satz(e.loesung)));
       f.addEventListener('click', () => {
         f.classList.remove('leuchtet'); void f.offsetWidth; f.classList.add('leuchtet');
@@ -47,12 +50,20 @@ export function schatzModul(_A) {
       return f;
     });
     const RAND = 46, LUFT = 12, S = SCHATZ_SEITE;
+    const ECKE = 108, ecken = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => ({ x: i ? S - ECKE / 2 : ECKE / 2, y: j ? S - ECKE / 2 : ECKE / 2, w: ECKE, h: ECKE, a: 0, B: ECKE, H: ECKE }));
+    const getrennt = (o, p) => {
+      if (Math.abs(o.x - p.x) >= (o.B + p.B) / 2 + LUFT || Math.abs(o.y - p.y) >= (o.H + p.H) / 2 + LUFT) return true;
+      for (const [u, v] of [[o, p], [p, o]]) {
+        const c = Math.cos(u.a), n = Math.sin(u.a), dx = v.x - u.x, dy = v.y - u.y, d = v.a - u.a, C = Math.abs(Math.cos(d)), N = Math.abs(Math.sin(d));
+        if (Math.abs(dx * c + dy * n) >= (u.w + v.w * C + v.h * N) / 2 + LUFT || Math.abs(dy * c - dx * n) >= (u.h + v.w * N + v.h * C) / 2 + LUFT) return true;
+      }
+      return false;
+    };
     const legen = (kisten, z) => {
       const anker = mische([0, 1, 2, 3, 4, 5, 6, 7, 8], z).map(k => [RAND + (k % 3 + .5) * (S - 2 * RAND) / 3 + (z() - .5) * 80,
         RAND + (Math.floor(k / 3) + .5) * (S - 2 * RAND) / 3 + (z() - .5) * 80]);
       const belegt = [];
-      const passt = (x, y, k) => x - k.B / 2 >= RAND && y - k.H / 2 >= RAND && x + k.B / 2 <= S - RAND && y + k.H / 2 <= S - RAND &&
-        !belegt.some(o => Math.abs(o.x - x) < (o.B + k.B) / 2 + LUFT && Math.abs(o.y - y) < (o.H + k.H) / 2 + LUFT);
+      const passt = (x, y, k) => x - k.B / 2 >= RAND && y - k.H / 2 >= RAND && x + k.B / 2 <= S - RAND && y + k.H / 2 <= S - RAND && [...ecken, ...belegt].every(o => getrennt(o, { ...k, x, y }));
       for (const [n, k] of kisten.entries()) {
         const [ax, ay] = anker[n % anker.length];
         let gefunden = null;
@@ -64,7 +75,7 @@ export function schatzModul(_A) {
           }
         }
         if (!gefunden) return null;
-        belegt.push({ x: gefunden[0], y: gefunden[1], B: k.B, H: k.H, k });
+        belegt.push({ x: gefunden[0], y: gefunden[1], B: k.B, H: k.H, w: k.w, h: k.h, a: k.a, k });
       }
       return { belegt, passt };
     };
@@ -72,11 +83,12 @@ export function schatzModul(_A) {
       blatt.style.setProperty('--fund', schrift + 'px');
       const kisten = funde.map((f, i) => {
         const w = f.offsetWidth, h = f.offsetHeight, a = winkel[i] * Math.PI / 180;
-        return { f, i, B: Math.abs(w * Math.cos(a)) + Math.abs(h * Math.sin(a)), H: Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a)) };
+        return { f, i, w, h, a, B: Math.abs(w * Math.cos(a)) + Math.abs(h * Math.sin(a)), H: Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a)) };
       }).sort((p, q) => q.B * q.H - p.B * p.H);
+      if (kisten.reduce((n, k) => n + k.w * k.h, 0) > .62 * (S - 2 * RAND) ** 2) continue;
       let lage = null;
       let versuch = 0;
-      for (; versuch < 24 && !lage; versuch++) lage = legen(kisten, LB.saat(`schatz|${teil.id}|${versuch}`));
+      for (; versuch < 40 && !lage; versuch++) lage = legen(kisten, LB.saat(`schatz|${teil.id}|${versuch}`));
       if (lage) blatt.dataset.lage = schrift + "|" + (versuch - 1) + "|" + kisten.map(k => Math.round(k.B) + "x" + Math.round(k.H)).join(",");
       if (lage) {
         const { belegt, passt } = lage;
@@ -86,9 +98,9 @@ export function schatzModul(_A) {
         }
         const zier = blatt.querySelector('.blatt-zier');
         for (let n = 0, t = 0; n < 7 && t < 400; t++) {
-          const k = { B: 34, H: 34 }, x = RAND + rnd() * (S - 2 * RAND), y = RAND + rnd() * (S - 2 * RAND);
+          const k = { B: 34, H: 34, w: 34, h: 34, a: 0 }, x = RAND + rnd() * (S - 2 * RAND), y = RAND + rnd() * (S - 2 * RAND);
           if (!passt(x, y, k)) continue;
-          belegt.push({ x, y, B: 34, H: 34 });
+          belegt.push({ ...k, x, y });
           const st = svgEl('path', { d: 'M0-15l3.6 10.8 11.4.2-9.1 6.8 3.3 11L0 7.6l-9.2 6.2 3.3-11-9.1-6.8 11.4-.2z', class: 'zier-stern',
             transform: `translate(${x.toFixed(0)} ${y.toFixed(0)}) rotate(${Math.round(rnd() * 70)}) scale(${(.55 + rnd() * .4).toFixed(2)})` });
           zier.append(st); n++;
@@ -107,6 +119,12 @@ export function schatzModul(_A) {
     }
     funde.forEach((f, i) => { f.style.left = S / 2 + 'px'; f.style.top = ((i + .5) * S / funde.length).toFixed(0) + 'px'; f.style.transform = 'translate(-50%, -50%)'; });
   }
+  const zettel = (text) => {
+    const z = el('div', 'bl-zettel'), m = svgEl('svg', { class: 'bl-tu', viewBox: '0 0 40 40', 'aria-hidden': 'true', fill: 'none', stroke: '#8a5a1c', 'stroke-width': '3', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    m.append(svgEl('circle', { cx: 20, cy: 7, r: 4 }), svgEl('path', { d: 'M8 8l12 8 12-8M20 16v9M20 25l-8 3-1 6M20 25l8 2 4 5' }), svgEl('path', { d: 'M11 38.5h18', 'stroke-width': '2', opacity: '.45' }));
+    z.append(m, text);
+    const h = el('div', 'bl-halter'); h.append(z, el('i', 'bl-streifen')); return h;
+  };
   const svgEl = (tag, attr) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(attr)) e.setAttribute(k, v); return e; };
   const blattZier = () => {
     const z = svgEl('svg', { class: 'blatt-zier', viewBox: `0 0 ${SCHATZ_SEITE} ${SCHATZ_SEITE}`, 'aria-hidden': 'true' });
@@ -126,7 +144,7 @@ export function schatzModul(_A) {
     if (!licht[teil.id].schatz) { licht[teil.id].schatz = true; speichern(teil.id); }
     leer();
     document.body.classList.add('ohne-unten', 'auf-schatz');
-    if (opt.galerie) galerieKopf('Schatz'); else oben.append(ortChip(ortZu(teil, 'boss'), null));
+    if (opt.galerie) galerieKopf('Schatz'); else { const kopf = el('div', 'kruemel'); kopf.append(ortChip(ortZu(teil, 'boss'), null), el('span', 'krume', '›'), el('span', 'lektion-titel', 'Schatz')); oben.append(kopf); }
     const tb = WEG.dingBild(ruhig() ? 'truhe-offen' : 'truhe', 84);
     if (!ruhig()) { klang('truhe_auf', 426);
       let t0 = 0; const auf = (t) => { t0 ||= t + 350; const u = Math.min(1, Math.max(0, (t - t0) / 1100)); tb.auf(weich(u)); if (u < 1 && (tb.isConnected || t < t0)) requestAnimationFrame(auf); }; requestAnimationFrame(auf); }
@@ -141,7 +159,7 @@ export function schatzModul(_A) {
       blatt.style.transform = `translate(-50%, -50%) scale(${(seite / SCHATZ_SEITE).toFixed(4)}) rotate(${griff * 90 + ausgleich}deg)`;
     };
     const drehen = nebenKnopf('drehen', () => { griff++; setzen(true); }, sym('drehen'), 'schatz-knopf'); drehen.setAttribute('aria-label', 'Blatt drehen');
-    const drucken = nebenKnopf('drucken', () => schatzDrucken(blatt), undefined, 'schatz-knopf'); drucken.setAttribute('aria-label', 'Schatzblatt drucken');
+    const drucken = nebenKnopf('drucken', () => schatzDrucken(blatt), sym('drucker'), 'schatz-knopf'); drucken.setAttribute('aria-label', 'Schatzblatt drucken');
     const T = platte({ bereich: 'schatz', ort: 'schatz', links: [dingFeld(tb)], mitte: buehne, offen: true, rechts: [drehen, drucken] });
     main.append(T.el);
     schatzLegen(blatt, teil);

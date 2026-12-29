@@ -170,13 +170,14 @@ const teil = {
     { s: 'bw-ara', wer: 'Ara', bild: 'Ein bunter Ara sitzt auf einem kurzen Ast und singt mit offenem Schnabel.' }
   ],
   schatz: [
+    { art: 'auftrag', text: 'Taps, taps, taps – tanz als Pan-da!' },
+    { art: 'auftrag', text: 'Klatsch, klatsch, halt! Klatsch, klatsch, halt!' },
     { art: 'raetsel', text: 'Wal, Tal, Ka-nal – was hat das La-ma am Hals?', loesung: 'Schal' },
     { art: 'zunge', text: 'Ma-scha malt Sa-schas Schaf schwarz an.' },
     { art: 'witz', text: 'Das Schaf nascht Pa-pas Pas-ta. Pa-pa mampft Gras.' },
     { art: 'witz', text: 'Das La-ma malt Pa-pa – als La-ma!' },
     { art: 'reim', text: 'Das La-ma rast, das Schaf hat Rast – am Ast!' },
     { art: 'witz', text: 'Schlaf, Schaf, schlaf – das Al-pa-ka tanzt Sam-ba!' },
-    { art: 'satz', text: 'Wal am Ka-jak! Ma-ma, rasch, rasch!' },
     { art: 'satz', text: 'Was man hat, das hat man.' }
   ]
 };

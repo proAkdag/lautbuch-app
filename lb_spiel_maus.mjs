@@ -1,0 +1,24 @@
+import { S } from './lb_fig_buehne.mjs';
+import { winken } from './lb_fig_macken.mjs';
+import { gemerkt } from './lb_spiel_gestern.mjs';
+import { ANDENKEN, BLUME, BOOT_HINTEN, GESPENST, MOND, STUBE, TURMCHEN, WIND } from './lb_spiel_bild.mjs';
+const BILD = { hatschi: GESPENST, meer: BOOT_HINTEN, gaehnen: MOND, turm: TURMCHEN, besuch: BLUME };
+
+export async function maus(L, Z) {
+  const { u } = Z, w = Math.min(u * 1.9, Z.VW * .86), h = w * 190 / 400, x = Z.VW / 2 - w / 2, y = Z.bodenY - h - u * .04, T = Z.tuer.e, blatt = T.querySelector('[data-b="blatt"]');
+  L.ton('kachel_tipp', { laut: .6 }); L.bewege(blatt, [{ transform: 'scaleX(1)' }, { transform: 'scaleX(.3)' }], 420); const mg = u * .42, luke = L.ding(Z.wand, 'sg-guckt', '', { left: Z.tuer.x + Z.tuer.w * .32, top: Z.tuer.y + Z.tuer.h * .1, width: Z.tuer.w * .46, height: Z.tuer.h * .88 }), m0 = L.ding(luke, 'sg-platz', '', { left: Z.tuer.w * .5, top: Z.tuer.h * .88 - mg, width: mg, height: mg }); L.figur(m0, 'maus', { spielt: true });
+  await L.bewege(m0, [{ transform: 'translateX(0)' }, { transform: `translateX(${-mg * .66}px)` }], 420, { delay: 320 }); await L.warte(620); await L.bewege(m0, [{ transform: `translateX(${-mg * .66}px)` }, { transform: 'translateX(0)' }], 260); L.bewege(blatt, [{ transform: 'scaleX(.3)' }, { transform: 'scaleX(1)' }], 200); L.ton('stein_faellt', { laut: .5 }); await L.warte(520);
+  const stube = L.ding(Z.wand, 'sg-stube', '', { left: x, top: y, width: w, height: h, zIndex: 2 }), raum = L.ding(stube, 'sg-stubenbild', STUBE, { left: 0, top: 0, width: w - 8, height: h - 8 }), klappe = L.ding(stube, 'sg-klappe'), k = (w - 8) / 400;
+  const erlebt = Object.keys(BILD).filter((n) => gemerkt(n) !== null).sort((a, b) => gemerkt(b) - gemerkt(a)).slice(0, 5); raum.querySelector('[data-b="waende"]').innerHTML = erlebt.map((n, i) => ANDENKEN(i, BILD[n])).join('');
+  const g = 92 * k, M = L.ding(stube, 'sg-platz', '', { left: 0, top: 172 * k - g, width: g, height: g }), F = L.figur(M, 'maus', { spielt: true, zyklus: 330 }), z = { x: 96 * k }; M.style.transform = `translateX(${z.x}px)`; T.style.visibility = 'hidden'; L.danach(() => { T.style.visibility = ''; });
+  L.ton('truhe_auf', { laut: .7 }); await L.bewege(stube, [{ opacity: 0 }, { opacity: 1 }], 120); await L.bewege(klappe, [{ transform: 'translateY(0)' }, { transform: 'translateY(-103%)' }], 800, { easing: 'cubic-bezier(.4,0,.2,1)' }); await L.warte(350);
+  const geh = (zu) => { const von = z.x, d = zu - von, je = 500 / g; F.lebt.gehe(Math.sign(d)); const x0 = F.lebt.x; let halt = false; return L.bild(() => { const s = (F.lebt.x - x0) / je; if (!halt && Math.abs(d) - s < F.lebt.auslauf / je) { halt = true; F.lebt.halte(); } z.x = von + Math.sign(d) * Math.min(Math.abs(d), s); M.style.transform = `translateX(${z.x}px)`; return !(halt && F.lebt.steht); }); };
+  L.neben(() => F.lebt.spiele(winken(F.name, F.lebt.mass))); await L.warte(1500);
+  await geh(248 * k); const la = raum.querySelector('[data-b="lamachen"]'); L.neben(() => F.lebt.spiele(S(900, [[0, 900, 'oberarm-fern r -60 -90 -90 -40; kopf+kopf-hinten r 6 8 4']]))); await L.warte(420); L.ton('kachel_tipp', { laut: .4 });
+  await L.bewege(la, [0, -8, 0, -16, -16, -16].map((r) => ({ transform: `rotate(${r}deg)` })), 1000); L.bewege(la, [{ transform: 'rotate(-16deg)' }, { transform: 'rotate(20deg) scale(1.15)' }, { transform: 'rotate(0)' }], 420); L.ton('karte_weg', { laut: .8 });
+  const wort = L.ding(stube, 'sg-laut', 'hatschi!', { left: 254 * k, top: 40 * k, fontSize: 26 * k }); L.bewege(wort, [{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: .3 }, { transform: 'translateX(20px)', opacity: 0 }], 1100);
+  for (let i = 0; i < 3; i++) { const d = L.ding(stube, '', WIND(i), { left: 250 * k, top: (92 + 18 * i) * k, width: 90 * k, height: 17 * k }); L.bewege(d, [{ transform: 'translateX(0)', opacity: 1 }, { transform: `translateX(${90 * k}px)`, opacity: 0 }], 480, { delay: i * 40 }); }
+  const von = z.x, bis = 300 * k; await L.bewege(M, [{ transform: `translateX(${von}px) rotate(0)` }, { transform: `translate(${von + (bis - von) * .6}px, ${-26 * k}px) rotate(250deg)`, offset: .5 }, { transform: `translate(${bis}px, 0) rotate(360deg)` }], 720, { easing: 'ease-out' }); L.ton('stein_faellt', { laut: .5 }); z.x = bis; M.style.transform = `translateX(${bis}px)`; for (const a of M.getAnimations()) a.cancel();
+  await L.warte(250); L.neben(() => F.lebt.freue()); await L.warte(1500);
+  L.ton('land_klappt', { laut: .5 }); await L.bewege(klappe, [{ transform: 'translateY(-103%)' }, { transform: 'translateY(0)', offset: .8, easing: 'ease-out' }, { transform: 'translateY(-5%)', offset: .9 }, { transform: 'translateY(0)' }], 620, { easing: 'ease-in' }); L.ton('stein_faellt', { laut: .6 }); T.style.visibility = ''; await L.bewege(stube, [{ opacity: 1 }, { opacity: 0 }], 320);
+}

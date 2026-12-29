@@ -21,7 +21,7 @@ const teil = {
       z4: ['Kä-se', 'Gän-se'],
       z5: ['Tän-ze-rin', 'Kä-se-brot'],
       zMehr: ['Sä-ge', 'Bär', 'Hälf-te', 'Ge-rät'],
-      bilder: ['Kä-se', 'Sä-ge', 'Gän-se', 'Krä-he', 'schläft'],
+      bilder: ['Kä-se', 'Sä-ge', 'Gän-se', 'Krä-he', 'schläft', 'Jä-ger'],
       z6: 'Pst! Das Schaf schläft im Kä-se.',
       frage: 'Wo schläft das Schaf? Ist das ein gutes Bett?'
     },
@@ -41,7 +41,7 @@ const teil = {
       z4: ['Ka-pi-tän', 'Schwä-ne'],
       z5: ['Wärm-fla-sche', 'er-käl-tet'],
       zMehr: ['Hän-de', 'gräbt', 'Lärm', 'Kräf-te'],
-      bilder: ['Schwä-ne', 'Ka-pi-tän', 'Nä-gel', 'Wä-sche', 'schält', 'gräbt'],
+      bilder: ['Schwä-ne', 'Ka-pi-tän', 'Nä-gel', 'Wä-sche', 'schält', 'gräbt', 'Är-mel'],
       z6: 'Das Schaf wäscht Wä-sche.',
       frage: 'Was macht Kapitän Lama mit der Wäsche? Und warum sagt das Lama nicht, wohin die Reise geht?',
       szene: { saetze: ['Ka-pi-tän La-ma bin-det die Wä-sche an den Mast.', 'Das Schaf fragt: Wo-hin? Ka-pi-tän La-ma: Pst!'],
@@ -125,11 +125,11 @@ const teil = {
     { s: 'bw-elif', wer: 'Elif', bild: 'Ein Kind mit langem, glattem, sehr dunklem Haar und violettem Pullover steht ruhig da, die Arme leicht vom Körper.' }
   ],
   schatz: [
+    { art: 'auftrag', text: 'Brum-me wie ein Bär, tap-se wie ein Bär, schnar-che wie ein Bär!' },
     { art: 'sprichwort', text: 'Kal-te Hän-de, war-mes Herz.' },
     { art: 'witz', text: 'Ka-pi-tän La-ma ist er-käl-tet. Hat-schi! Das Ka-jak se-gelt los.' },
     { art: 'raetsel', text: 'Was hat Äs-te am Kopf, nascht Ki-wis am Tisch?', loesung: 'Hirsch' },
     { art: 'zunge', text: 'Schwar-ze Schwä-ne wa-schen schwar-ze Wä-sche.' },
-    { art: 'witz', text: 'Krä-he Ka-la ruft: Kra! Nun hat das Schaf den Kä-se.' },
     { art: 'reim', text: 'Far-be an den Hän-den, Far-be an den Wän-den. La-ma!' },
     { art: 'satz', text: 'Gän-se ge-hen im Gän-se-marsch, La-mas im La-ma-marsch.' },
     { art: 'witz', text: 'Das Schaf wäscht das La-ma. Hä? Nun ist es ro-sa!' },

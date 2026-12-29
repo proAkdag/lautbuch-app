@@ -6,6 +6,7 @@ import { knopf } from './lb_knopf.mjs';
 import { lies } from './lb_speicher.mjs';
 import { ding, rege, brenne } from './lb_dinge.mjs';
 import { FEUER_KEY, heute } from './lb_wiederholen.mjs';
+import { wartet, umschlag } from './lb_post.mjs';
 const { el, sym } = LB;
 const TEILE =  (window).LAUTBUCH_TEILE;
 
@@ -30,6 +31,13 @@ export function leiste(A) {
     k.dataset.ziel = e.ziel; return k;
   });
   const leuchten = oben.filter((k, i) => OBEN[i].an);
+  const haus = oben.find((k) => k.dataset.ziel === 'zimmer');
+  const postZeigen = () => {
+    if (!haus) return; const da = wartet(), z = haus.querySelector('.po-zeichen');
+    if (z) z.remove(); if (da) haus.append(umschlag('po-zeichen', da.siegel));
+    haus.setAttribute('aria-label', da ? 'Zimmer, ein Brief wartet' : 'Zimmer');
+  };
+  window.addEventListener('lautbuch:post', postZeigen); postZeigen();
   const sMehr = schKnopf('mehr', 'mehr', 'Begleitung', () => A.schublade(schieneZustand.teil || undefined, schieneZustand.lv || undefined));
   const vollbildDa = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
   const imVollbild = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
@@ -49,6 +57,7 @@ export function leiste(A) {
     const f = oben.find(k => k.dataset.ziel === 'feuer'), da = A.feuerDa();
     f.classList.toggle('wartet', da && aktiv !== 'feuer' && lies(FEUER_KEY, '') !== heute()); f.classList.toggle('licht-ruht', !da);
     if (da) f.removeAttribute('aria-disabled'); else f.setAttribute('aria-disabled', 'true');
+    postZeigen();
     const wo = aktiv === 'laute' || aktiv === 'galerie' ? 'zimmer' : aktiv;
     for (const k of leuchten) { const an = k.dataset.ziel === wo; k.classList.toggle('an', an); if (an) k.setAttribute('aria-current', 'page'); else k.removeAttribute('aria-current'); }
   };

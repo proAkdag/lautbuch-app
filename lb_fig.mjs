@@ -28,6 +28,7 @@ const takt = (t) => {
   const ms = Math.min(50, vor ? t - vor : 16); vor = t;
   for (const f of wach) { if (!f.platz.isConnected) { wach.delete(f); continue; } if (!f.pause) f.lebt.weiter(ms); }
   if (!wach.size || verdeckt()) { laeuft = vor = 0; return; }
+  if ([...wach].every((f) => f.pause)) { laeuft = vor = 0; return; }
   if ([...wach].every((f) => f.pause || f.lebt.steht)) { laeuft = 1; imTakt(takt); } else laeuft = requestAnimationFrame(takt);
 };
 const los = () => { if (!laeuft && wach.size && !verdeckt()) { vor = 0; laeuft = requestAnimationFrame(takt); } };
@@ -40,7 +41,7 @@ export function figur(platz, s, { fein = true, saat = 1, spielt = false, traegt 
   if (KINDER[n] && (spielt || !LEUTE[n])) { const k = document.createElement('div'); Object.assign(k.style, { position: 'absolute', left: '10%', top: '0', width: '80%', height: '100%' }); platz.append(k); lebt = figurFrei(k, KINDER[n], o); }
   else lebt = bewohner(platz, LEUTE[n], o);
   if (!fein) platz.querySelectorAll('[data-fein]').forEach(e => e.remove());
-  const f = { lebt, platz, name: n, pause: false, halte(an) { f.pause = an; }, zu() { wach.delete(f); platz.replaceChildren(); } };
+  const f = { lebt, platz, name: n, pause: false, halte(an) { f.pause = an; if (!an) los(); }, zu() { wach.delete(f); platz.replaceChildren(); } };
   if (!ruhig()) { wach.add(f); los(); }
   return f;
 }

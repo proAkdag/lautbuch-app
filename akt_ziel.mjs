@@ -22,7 +22,7 @@ const teil = {
       z4: ['Schiff', 'Mö-we'],
       z5: ['Fest-tisch', 'Leucht-turm'],
       zMehr: ['leuch-tet', 'dun-kel', 'Gir-lan-de', 'Herbst'],
-      bilder: ['Schiff', 'Mö-we', 'Trep-pe', 'leuch-tet', 'winkt'],
+      bilder: ['Schiff', 'Mö-we', 'Trep-pe', 'leuch-tet', 'winkt', 'Ge-schenk', 'In-sel', 'Ker-ze', 'Ha-fen', 'Se-gel', 'Schatz-kis-te', 'Tor-te', 'Lam-pe', 'Sand-bur-gen'],
       z6: 'La-ma und Schaf se-geln durch die Nacht.',
       frage: 'Wer zündet das Licht an, für wen ist das Fest, und was liegt in der Kiste?',
       szene: { saetze: ['Der Wind pfeift. Ein Del-fin schwimmt mit.',
@@ -194,6 +194,7 @@ const teil = {
     { s: 'bw-delfin', wer: 'Delfin', bild: 'Ein freundlicher grauer Delfin springt in einem kleinen Bogen aus einer Welle und lächelt.' }
   ],
   schatz: [
+    { art: 'auftrag', text: 'Sing ganz falsch, wie das La-ma! Al-le sin-gen mit.' },
     { art: 'sprichwort', text: 'En-de gut, al-les gut.' },
     { art: 'witz', text: 'Ka-pi-tän La-ma: Land in Sicht! Das Schaf: Ku-chen in Sicht?' },
     { art: 'witz', text: 'Der Ku-chen ist an-ge-nascht. Macht nichts – er ist ja für das Schaf!' },
@@ -201,7 +202,6 @@ const teil = {
     { art: 'satz', text: 'Ka-la legt den Kä-se in die Mit-te. Für al-le!' },
     { art: 'satz', text: 'Pa-pa kocht Pas-ta. So viel, dass so-gar das Schaf satt wird.' },
     { art: 'witz', text: 'Ma-ma kommt an, ganz au-ßer A-tem: Bin ich zu spät?' },
-    { art: 'satz', text: 'Das La-ma singt ganz falsch. Und al-le sin-gen mit!' },
     { art: 'satz', text: 'Herbst, Win-ter, Früh-ling, Som-mer: Wer le-sen will, sieht im-mer mehr.' }
   ]
 };

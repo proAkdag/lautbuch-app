@@ -169,13 +169,14 @@ const teil = {
     { s: 'bw-hirsch', wer: 'Hirsch', bild: 'Ein freundlicher Hirsch mit kleinem Geweih steht aufrecht und hält eine halbe Kiwi im Maul.' }
   ],
   schatz: [
+    { art: 'auftrag', text: 'Wisch, wasch, wisch – tanz als Fisch!' },
+    { art: 'auftrag', text: 'Grins, bis das Schaf grinst!' },
     { art: 'raetsel', text: 'Wisch das T am Tisch, mal F hin. Was ist das?', loesung: 'Fisch' },
     { art: 'zunge', text: 'Hirsch fischt Fisch, Fisch fischt Hirsch!' },
     { art: 'witz', text: 'Das La-ma fischt, fischt, fischt – Ma-mas Bi-ki-ni!' },
     { art: 'witz', text: 'Sim-sa-la … hat-schi! Das Schaf ist li-la!' },
     { art: 'sprichwort', text: 'Pa-pas Pas-ta? Hin ist hin!' },
     { art: 'reim', text: 'Pi-rat am Tisch nascht Sa-lat mit Fisch.' },
-    { art: 'satz', text: 'Das Al-pa-ka ist das Mi-ni-la-ma.' },
     { art: 'witz', text: 'Das La-ma ist fit. Pa-pa ist fast fit.' }
   ]
 };

@@ -21,7 +21,7 @@ const teil = {
       z4: ['Maus', 'Au-to'],
       z5: ['Mi-au', 'Au-a'],
       zMehr: ['Haus', 'laut', 'braun', 'Ur-laub'],
-      bilder: ['Haus', 'Maus', 'Au-to', 'Rau-pe', 'baut'],
+      bilder: ['Haus', 'Maus', 'Au-to', 'Rau-pe', 'baut', 'Bauch'],
       z6: 'Ei-ne Maus saust im Au-to zum Haus.',
       frage: 'Wer sitzt im Auto, und wohin saust es?'
     },
@@ -41,7 +41,7 @@ const teil = {
       z4: ['Trau-be', 'Dau-men'],
       z5: ['Bau-ern-hof', 'Baum-haus'],
       zMehr: ['Baum', 'grau', 'brau-chen', 'Hau-fen'],
-      bilder: ['Baum', 'schau-kelt', 'Dau-men', 'Trau-be', 'Schau-fel'],
+      bilder: ['Baum', 'schau-kelt', 'Dau-men', 'Trau-be', 'Schau-fel', 'Brau-se', 'Sau-ri-er', 'Pau-ke', 'Schaum'],
       z6: 'Das Schaf schau-kelt ei-ne Maus. Hui!',
       frage: 'Wen schaukelt das Schaf?',
       szene: { saetze: ['Ei-ne Maus baut ein Haus.', 'Bum! Das Schaf haut auf ei-ne Pau-ke.', 'Au-a! Das haut das Haus um.'],
@@ -143,11 +143,11 @@ const teil = {
     { s: 'bw-zauberer', wer: 'Zauberer', bild: 'Ein freundlicher Zauberer mit Sternenhut und langem Bart hält einen blauen Eimer wie einen Zauberhut.' }
   ],
   schatz: [
+    { art: 'auftrag', text: 'Bau ei-nen Turm aus Schu-hen. Und nun: um-pus-ten!' },
     { art: 'sprichwort', text: 'Trau, schau, wem!' },
     { art: 'witz', text: 'Hast du To-ma-ten auf den Au-gen? Nö, Gur-ken!' },
     { art: 'raetsel', text: 'Was hat Au-gen auf den Fe-dern?', loesung: 'Ein Pfau' },
     { art: 'zunge', text: 'Tau-ben tau-schen Trau-ben ge-gen Pflau-men.' },
-    { art: 'witz', text: 'Haus-auf-ga-ben? Das Schaf baut ein Haus. Auf-ga-be ge-löst!' },
     { art: 'reim', text: 'Ei-ne Laus im Haus? Raus, Laus, raus!' },
     { art: 'witz', text: 'Das La-ma zau-bert: Sim-sa-la-bim! Aus dem Hut hüpft das Schaf.' },
     { art: 'satz', text: 'Ei-ne Rau-pe kaut Äp-fel, Bir-nen, Kä-se, Sa-la-mi. Au-a!' },

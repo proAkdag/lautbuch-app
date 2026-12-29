@@ -3,6 +3,7 @@ import './lb_bilder.mjs';
 import LAUTBUCH_FOLGE from './lb_folge.mjs';
 import WOERTER from './lb_radio_daten.mjs';
 import { licht, lies, schreib } from './lb_speicher.mjs';
+import { ton as klang } from './lb_ton.mjs';
 
 export const FERTIG_KEY = 'lautbuch.fertig.v1';
 const FOLGE = LAUTBUCH_FOLGE.FOLGE.map((f) => f.teil), TEILE =  (window).LAUTBUCH_TEILE;
@@ -24,11 +25,13 @@ export const hatTon = (teil, w, s = fertigStand()) => !!aufnahme(teil, w) && ton
 export const hatSchild = (teil, w, s = fertigStand()) => schildDa(teil, schl(w), s);
 export const istFertig = (teil, w, s = fertigStand(), g = undefined) => !!s.gold[schl(w)] || (hatBild(teil, w, g) && hatSchild(teil, w, s) && (!aufnahme(teil, w) || hatTon(teil, w, s)));
 export function festhalten() {
-  const s = fertigStand(), g = lies('lautbuch.galerie.v1', {}) || {}; let neu = false;
-  for (const id of FOLGE) { const t = TEILE[id]; if (!t) continue; for (const w of LB.bildPool(t)) { const k = schl(w); if (!s.gold[k] && istFertig(t, w, s, g)) { s.gold[k] = 1; neu = true; } } }
-  if (neu) schreib(FERTIG_KEY, s);
+  const s = fertigStand(), g = lies('lautbuch.galerie.v1', {}) || {}, neu =  ([]);
+  for (const id of FOLGE) { const t = TEILE[id]; if (!t) continue; for (const w of LB.bildPool(t)) { const k = schl(w); if (!s.gold[k] && istFertig(t, w, s, g)) { s.gold[k] = 1; neu.push(k); } } }
+  if (neu.length) schreib(FERTIG_KEY, s);
+  return neu;
 }
-const gib = (feld, w) => { const s = fertigStand(), k = schl(w); if (!s[feld][k]) { s[feld][k] = 1; schreib(FERTIG_KEY, s); } festhalten(); };
+const frisch = new Set();
+const gib = (feld, w) => { const s = fertigStand(), k = schl(w); if (!s[feld][k]) { s[feld][k] = 1; schreib(FERTIG_KEY, s); } if (festhalten().includes(k)) frisch.add(k); };
 export const gibTon = (w) => gib('ton', w);
 export const gibSchild = (w) => gib('schild', w);
 
@@ -71,6 +74,8 @@ export function lohnRahmen({ ton = false, schild = false } = {}) {
       r.append(mitBild ? LB.bild(schl(w), '', 'farbe', true) : LB.el('span', 'fp-wort', LB.faerbe(w.replace(/-/g, '')))); if (mitBild && istFertig(teil, w)) r.classList.add('gold');
       if (!mitBild) r.style.setProperty('--n', String(Math.max(4, w.replace(/-/g, '').length)));
       if (ton && hatTon(teil, w)) r.append(tonZeichen()); e.replaceChildren(r); if (schild) e.append(namensSchild(w)); e.classList.add('da');
+      if (schild) klang('schild_haengt');
+      if (mitBild && frisch.delete(schl(w))) klang('rahmen_gold', { nach: schild ? 550 : 250 });
     },
     bilder(...b) { const r = LB.el('div', 'fp-rahmen' + (b.length > 1 ? ' viele' : '')); r.append(...b); e.replaceChildren(r); e.classList.add('da'); } };
 }

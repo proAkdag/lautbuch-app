@@ -21,7 +21,7 @@ const teil = {
       z4: ['Vo-gel', 'Po-ny'],
       z5: ['Lo-ko-mo-ti-ve', 'Ba-by-hai'],
       zMehr: ['Ba-by', 'brav', 'vor-bei', 'ner-vös'],
-      bilder: ['Ba-by', 'Vo-gel', 'Po-ny', 'Va-se', 'Vul-kan'],
+      bilder: ['Ba-by', 'Vo-gel', 'Po-ny', 'Va-se', 'Vul-kan', 'Pa-vi-an', 'Py-ra-mi-de', 'Hy-ä-ne'],
       z6: 'Der Zau-be-rer zau-bert ei-ne Va-se für das Fest.',
       szene: { saetze: ['Huch! Aus dem Zy-lin-der reg-net es Ra-vi-o-li.', 'Pa-pa ruft: Ju-hu! Vie-le Ra-vi-o-li!'],
                heft: 'Was will der Zauberer zaubern? Was kommt aus dem Zylinder? Wer freut sich darüber?' },
@@ -43,7 +43,7 @@ const teil = {
       z4: ['Clown', 'Co-mic'],
       z5: ['Dis-co-ku-gel', 'Cle-men-ti-ne'],
       zMehr: ['Co-la', 'Con-rad', 'Co-bra', 'Co-yo-te'],
-      bilder: ['Clown', 'Co-la', 'Cent', 'Co-mic', 'Cow-boy'],
+      bilder: ['Clown', 'Co-la', 'Cent', 'Co-mic', 'Cow-boy', 'Co-bra', 'Co-yo-te'],
       z6: 'Vor dem Fest kocht der Elch auf dem Dach.',
       frage: 'Was macht der Elch vor dem Fest, wer hilft ihm, und was macht das Schaf?',
       szene: { saetze: ['Der Hund hilft mit ro-ter Clowns-na-se.',
@@ -138,13 +138,13 @@ const teil = {
     { s: 'bw-conrad', wer: 'Conrad', bild: 'Ein Kind mit zerzaustem dunkelblondem Haar und Sommersprossen, graugrünem Pullover und Jeans steht ruhig da, die Arme leicht vom Körper.' }
   ],
   schatz: [
+    { art: 'auftrag', text: 'Mach Yo-ga wie das Po-ny: ein Bein hoch, Ar-me hoch – und nicht ki-chern!' },
     { art: 'sprichwort', text: 'Das Le-ben ist kein Po-ny-hof.' },
     { art: 'sprichwort', text: 'Der Klü-ge-re gibt nach.' },
     { art: 'sprichwort', text: 'Wer sucht, der fin-det.' },
     { art: 'raetsel', text: 'Wel-cher Berg raucht und macht Feu-er?', loesung: 'Der Vul-kan' },
     { art: 'zunge', text: 'Acht El-che ko-chen acht Ku-chen auf acht Dä-chern.' },
     { art: 'witz', text: 'Der Elch hat ei-nen Vo-gel? Ja, ei-ne Mei-se!' },
-    { art: 'reim', text: 'Hat der Dra-che laut ge-lacht, hat das gan-ze Dach ge-kracht.' },
     { art: 'satz', text: 'Ein Po-ny mit Zy-lin-der macht Yo-ga.' },
     { art: 'satz', text: 'Ver-bin-de das Ba-by mit dem Po-ny!' }
   ]

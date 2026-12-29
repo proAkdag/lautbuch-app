@@ -189,9 +189,12 @@ export function galerieModul(_A) {
       const teile = [...new Set(ws.map(([, t]) => t))];
       bilderRaum(teile[0], { galerie: true, pool: ws.map(([w]) => w), ablenker: [...new Set(teile.flatMap(t => ablenkerWoerter(t)))] });
     }, 'Üben');
-    const farbig = knopf('galerie-druck', 'farbig drucken', () => { const ws = auswahl(); if (ws.length) druckRaum(ws.map(([w]) => w), 'farbe'); }, 'farbig drucken');
-    const malen = knopf('galerie-druck', 'zum Ausmalen', () => { const ws = auswahl(); if (ws.length) druckRaum(ws.map(([w]) => w), 'linie'); }, 'zum Ausmalen');
-    const knoepfe = [ueben, farbig, malen];
+    const kurz = (...teile) => { const s = el('span'); teile.forEach(([t, lang]) => s.append(lang ? el('span', 'bl-lang', t) : t)); return s; };
+    const farbig = knopf('galerie-druck', kurz(['farbig'], [' drucken', 1]), () => { const ws = auswahl(); if (ws.length) druckRaum(ws.map(([w]) => w), 'farbe'); }, 'farbig drucken');
+    const malen = knopf('galerie-druck', kurz(['zum ', 1], ['Ausmalen']), () => { const ws = auswahl(); if (ws.length) druckRaum(ws.map(([w]) => w), 'linie'); }, 'zum Ausmalen');
+    const nurWort = (l) => [...new Set(l.map(([w]) => w))].filter(w => !szeneVon.has(w));
+    const woerterK = knopf('galerie-druck', 'nur Wörter', () => { const ws = nurWort(auswahl()), alle = ws.length ? ws : nurWort(gesammelt); if (alle.length) druckRaum(alle, 'wort'); }, 'nur Wörter drucken');
+    const knoepfe = [ueben, farbig, malen, woerterK];
     const fertig = () => { schatzWand(); knoepfe.forEach(k => ruhe(k, !gesammelt.length)); };
     if (offen.length) {
       knoepfe.forEach(k => ruhe(k, true));
@@ -204,7 +207,7 @@ export function galerieModul(_A) {
       setTimeout(haeppchen, 700);
     } else fertig();
     const werkzeug = el('div', 'werkzeug galerie-werkzeug');
-    werkzeug.append(ueben, farbig, malen);
+    werkzeug.append(ueben, farbig, malen, woerterK);
     unten.append(werkzeug);
   }
   const bewohnerJetzt = (L = licht, fs) => {
@@ -267,10 +270,21 @@ export function galerieModul(_A) {
     oben.append(kr);
     schieneSetzen('galerie');
   };
-  const DRUCK_JE = [1, 2, 4, 6];
-  const druckJe = (art) => { const n = (einst.druckJe || {})[art]; return DRUCK_JE.includes(n) ? n : art === 'linie' ? 2 : 6; };
-  const druckQuer = (art) => !!(einst.druckQuer || {})[art];
+  const DRUCK_JE = [1, 2, 4, 6], WORT_JE = [5, 10, 18];
+  const druckJe = (art) => { const n = (einst.druckJe || {})[art]; return (art === 'wort' ? WORT_JE : DRUCK_JE).includes(n) ? n : art === 'wort' ? 10 : art === 'linie' ? 2 : 6; };
+  const druckQuer = (art) => art !== 'wort' && !!(einst.druckQuer || {})[art];
+  let messer = null;
+  const wortSeite = (woerter, je) => {
+    const seite = el('section', 'druck-seite bl-karten bl-je-' + je), breit = { 5: 84, 10: 40, 18: 25.5 }[je], hoch = { 5: 14, 10: 9, 18: 6.4 }[je];
+    messer ||= document.createElement('canvas').getContext('2d'); messer.font = '700 100px Andika';
+    for (const w of woerter) {
+      const k = el('div', 'bl-karte', satz(w)), em = messer.measureText(w.replace(/-/g, '')).width / 100 + .22 * (w.split('-').length - 1);
+      k.style.fontSize = Math.min(hoch, breit / em).toFixed(2) + 'cqw'; seite.append(k);
+    }
+    return seite;
+  };
   const druckSeite = (woerter, art, mitWort, je, quer) => {
+    if (art === 'wort') return wortSeite(woerter, je);
     const seite = el('section', 'druck-seite je-' + je + (quer ? ' quer' : ''));
     for (const w of woerter) {
       const sz = szeneVon.get(w), schl = sz ? w : bildSchluessel(w);
@@ -289,12 +303,12 @@ export function galerieModul(_A) {
       const s = druckSeite(woerter.slice(i, i + je), art, mitWort, je, quer); s.classList.add('vorschau');
       seiten.push(el('div', 'druck-pdf ' + art + (mitWort ? ' mit-wort' : ''), s));
     }
-    LB_AUSGABE.pdf(seiten, art === 'linie' ? 'Lautbuch zum Ausmalen.pdf' : 'Lautbuch Bilder.pdf', { quer });
+    LB_AUSGABE.pdf(seiten, art === 'wort' ? 'Lautbuch Wortkarten.pdf' : art === 'linie' ? 'Lautbuch zum Ausmalen.pdf' : 'Lautbuch Bilder.pdf', { quer });
   };
   function druckRaum(woerter, art) {
     leer();
     document.body.classList.add('auf-welt', 'ohne-unten', 'in-druck');
-    galerieKopf(art === 'linie' ? 'zum Ausmalen' : 'farbig drucken');
+    galerieKopf(art === 'wort' ? 'nur Wörter' : art === 'linie' ? 'zum Ausmalen' : 'farbig drucken');
     const box = el('div', 'druck-raum');
     box.dataset.ort = 'druck'; box.dataset.haupt = '';
     const stapel = el('div', 'druck-stapel ' + art);
@@ -319,13 +333,13 @@ export function galerieModul(_A) {
     const seiteIkon = (n, quer) => { const s = el('span', 'seite-ikon je-' + n + (quer ? ' quer' : '')); s.setAttribute('aria-hidden', 'true'); for (let i = 0; i < n; i++) s.append(el('i')); return s; };
     const lage = gruppe('druck-lage', 'Seite', [[false, [seiteIkon(0), el('span', null, 'hoch')], 'Seite hoch'], [true, [seiteIkon(0, true), el('span', null, 'quer')], 'Seite quer']], druckQuer(art),
       (q) => { einst.druckQuer = Object.assign({}, einst.druckQuer, { [art]: q }); });
-    const format = gruppe('druck-format', 'Bilder je Seite', DRUCK_JE.map(n => [n, seiteIkon(n), n === 1 ? 'ein Bild je Seite' : n + ' Bilder je Seite']), druckJe(art),
+    const format = gruppe('druck-format', art === 'wort' ? 'Karten je Seite' : 'Bilder je Seite', (art === 'wort' ? WORT_JE : DRUCK_JE).map(n => [n, seiteIkon(n), art === 'wort' ? n + ' Karten je Seite' : n === 1 ? 'ein Bild je Seite' : n + ' Bilder je Seite']), druckJe(art),
       (n) => { einst.druckJe = Object.assign({}, einst.druckJe, { [art]: n }); });
     const wort = gruppe('druck-wort-wahl', 'Wort', [[true, 'mit Wort', 'mit Wort'], [false, 'ohne Wort', 'ohne Wort']], !!einst.druckWort,
       (w) => { einst.druckWort = w; });
-    const los = knopf('druck-los', [sym('bild'), el('span', null, 'drucken')], () => druckblatt(woerter, art, !!einst.druckWort, druckJe(art), druckQuer(art)), 'drucken');
+    const los = knopf('druck-los', [sym('drucker'), el('span', null, 'drucken')], () => druckblatt(woerter, art, !!einst.druckWort, druckJe(art), druckQuer(art)), 'drucken');
     const steuer = el('div', 'druck-steuer');
-    steuer.append(lage, format, wort, los);
+    if (art === 'wort') steuer.append(format, el('p', 'bl-hinweis', 'An den Linien ausschneiden.'), los); else steuer.append(lage, format, wort, los);
     box.append(stapel, steuer);
     main.append(box);
     zeigen(false);

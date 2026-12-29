@@ -6,7 +6,7 @@ Ein Leselern-Buch nach dem Elif-Bâ-Aufbau: Silbentafeln, Wörter mit Bildern, e
 
 ## Installieren und aktualisieren
 
-Safari → Seite öffnen → Teilen → „Zum Home-Bildschirm“. Eine neue Fassung lädt die App im Hintergrund, wenn Netz da ist; übernommen wird sie mit „Aktualisieren“ in der Begleit-Schublade. Geänderte Bilder werden einzeln nachgeladen.
+Safari → Seite öffnen → Teilen → „Zum Home-Bildschirm“. Eine neue Fassung lädt die App im Hintergrund, wenn Netz da ist; übernommen wird sie mit „Aktualisieren“ am Regal oder im Menü „Begleitung“. Geänderte Bilder werden einzeln nachgeladen.
 
 ## Autor
 

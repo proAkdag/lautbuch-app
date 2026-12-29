@@ -17,7 +17,7 @@ export function weltDaten(a, stand, { neuAm = null, vor = null, ausgezogen = [],
       if (bildPool(o.t).length) q.staffelei = L.bilder ? 'gold' : L.bilderOffen ? 'besucht' : 'offen';
       if (radioDa(o.t)) q.radio = { jetzt: 'offen', gold: 'gold' }[radioLicht(o.t)] || 'besucht';
       if (window.LB_BUECHER) q.buecher = window.LB_BUECHER.amOrt(o.t.id).map((id) => ({ id, zustand: 'offen' }));
-      for (const b of o.t.bewohner || []) if (b.s !== selbst) bewohner.push({ s: b.s, ort: w.id, drinnen: imHaus.has(b.s), von: ausgezogen.includes(b.s) ? 'haus' : w.id === neuAm ? 'ort' : undefined });
+      for (const b of o.t.bewohner || []) if (b.s !== selbst) bewohner.push({ s: b.s, name: b.wer, ort: w.id, drinnen: imHaus.has(b.s), von: ausgezogen.includes(b.s) ? 'haus' : w.id === neuAm ? 'ort' : undefined });
     }
     const steine = o.lv.reduce((n, lv) => n + ((L.stolper || {})[lv.id] || []).length, 0); if (steine) q.kiesel = Math.min(3, steine);
     return q;

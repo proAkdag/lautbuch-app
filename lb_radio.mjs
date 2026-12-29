@@ -15,8 +15,10 @@ const { el, faerbe, mische } = LB;
 export const RADIO_KEY = 'lautbuch.radio.v1';
 const stand = () => objekt(lies(RADIO_KEY, {}));
 const merke = (ort, f) => { const s = stand(); s[ort] = Object.assign(s[ort] || {}, f); schreib(RADIO_KEY, s); };
-export const radioDa = (teil) => !!(teil && WOERTER[teil.id]);
-export const radioImZimmer = (teil) => radioDa(teil) || !!(teil && radioFrei() && LAUTBUCH_FOLGE.FOLGE.some(f => f.teil === teil.id && f.art === 'vokal'));
+const istVokal = (teil) => LAUTBUCH_FOLGE.FOLGE.some(f => f.teil === teil.id && f.art === 'vokal');
+const hatAufnahmen = (teil) => !!(teil && WOERTER[teil.id]);
+export const radioDa = (teil) => hatAufnahmen(teil) && !istVokal(teil);
+export const radioImZimmer = (teil) => radioDa(teil) || !!(teil && radioFrei() && istVokal(teil));
 export const radioLicht = (teil) => { const s = stand()[teil.id] || {}; return s.gold || (s.s1 && s.s2) ? 'gold' : s.besucht ? '' : 'jetzt'; };
 export { radioDing };
 const woerterVon = (teil) => WOERTER[teil.id] || [...new Map([...teil.level.flatMap(l => (l.woerter || []).flat()), ...LB.bildPool(teil)].map(w => [LB.bildSchluessel(w), [LB.bildSchluessel(w), w, 0]])).values()];
@@ -86,7 +88,7 @@ export function radioModul(_A) {
     leer();
     merke(teil.id, { besucht: true });
     const kopf = el('div', 'kruemel'); kopf.append(ortChip(ortZu(teil, 'boss'), null), el('span', 'krume', '›'), el('span', 'lektion-titel', 'Radio')); oben.append(kopf);
-    const ort = teil.id, liste = woerterVon(teil), klingt = radioDa(teil), ZIEL = serienZiel(ort);
+    const ort = teil.id, liste = woerterVon(teil), klingt = hatAufnahmen(teil), ZIEL = serienZiel(ort);
     if (klingt) worteLaden(ort);
     vorladen('radio_an', 'radio_sucht', 'radio_da', 'radio_aus', 'bogen_setzt', 'kachel_tipp', 'kachel_weg');
 
@@ -137,7 +139,8 @@ export function radioModul(_A) {
 
     function ziehe() {
       if (beutel.length) return beutel.pop();
-      const mehr = mische(liste.filter(w => w[1].includes('-'))), eins = mische(liste.filter(w => !w[1].includes('-')));
+      const da = stufe === 2 ? liste.filter(w => w[1].split('-').length <= 4) : liste;
+      const mehr = mische(da.filter(w => w[1].includes('-'))), eins = mische(da.filter(w => !w[1].includes('-')));
       const halt = mehr.findIndex(w => w[2]); if (halt > 4) mehr.unshift(mehr.splice(halt, 1)[0]);
       beutel = mische([...mehr.slice(0, 5), ...eins.slice(0, 3)]);
       if (beutel.length > 1 && beutel[beutel.length - 1] === wortJetzt) beutel.unshift(beutel.pop());
@@ -149,7 +152,7 @@ export function radioModul(_A) {
     const pruefenRuht = (ruht) => H.setze('Prüfen', () => urteil(), !ruht);
     const reste = () => T.el.querySelectorAll('.r-licht, .r-melodie, .r-funke, .r-welle').forEach(x => x.remove());
     function beginne(n) {
-      stufe = n; uhren.forEach(clearTimeout); uhren.clear(); if (sucht) { sucht(); sucht = null; } schweig(); reste(); T.waehle(String(n)); T.el.dataset.stufe = String(n);
+      stufe = n; beutel = []; uhren.forEach(clearTimeout); uhren.clear(); if (sucht) { sucht(); sucht = null; } schweig(); reste(); T.waehle(String(n)); T.el.dataset.stufe = String(n);
       gesichert = goldStufe(n); punkte = gesichert ? 0 : Math.min(ZIEL - 1, (stand()[ort] || {})['p' + n] | 0); hoerModus(true); bild.classList.remove('an');
       naechstes(true);
     }

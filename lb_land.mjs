@@ -1,5 +1,5 @@
 import { el, s, WEG, ruhig, KURVE, zu, warte, ortSvg, ausgeschnitten, zeichenVom, schreibhausBild, feuerSvg, kieselSvg } from './lb_land_basis.mjs';
-import { zeichne, PLATZ, W, H, stelle, masstab, blick, knopfWeite, knopfStelle, SCHREIBHAUS, SCHREIB_AM } from './lb_land_karte.mjs';
+import { zeichne, unterlage, PLATZ, W, H, stelle, masstab, blick, knopfWeite, knopfStelle, SCHREIBHAUS, SCHREIB_AM } from './lb_land_karte.mjs';
 import { festhalten } from './lb_land_papier.mjs';
 import { wandern } from './lb_land_wandern.mjs';
 import { laeufer, TEMPO } from './lb_land_gang.mjs';
@@ -7,8 +7,10 @@ import { kamera } from './lb_land_fahrt.mjs';
 import { figurBild } from './lb_fig.mjs';
 import { spieleOrt, haltOrt, leiseRegie } from './lb_orte_leben.mjs';
 import { klang, ortKlang, leise } from './lb_klang.mjs';
+import { ton } from './lb_ton.mjs';
 import { verdeckt, beiVerdeckt } from './lb_verdeckt.mjs';
 const SCHWELLE = 7;
+const FASSEN = 12;
 const HALTEN = 900;
 const AUSROLLEN = 90;
 const KAMERA = ['neu', 'wind', 'bruch', 'alt'];
@@ -27,7 +29,7 @@ export function land(platz, daten, rufe = {}, opt = {}) {
     const fuhr = A.W && A.W.fuehrt || A.kam.faehrt; flug = null; A.kam.halt(); if (A.W) A.W.lass();
     ab = { t: performance.now(), rollte: performance.now() - zuletzt < AUSROLLEN && !fuhr, x: A.roll.scrollLeft, y: A.roll.scrollTop }; }, true);
   const istTipp = () => { const jetzt = performance.now(); return jetzt >= stumm && !!ab && !ab.rollte && jetzt - ab.t < HALTEN && Math.hypot(A.roll.scrollLeft - ab.x, A.roll.scrollTop - ab.y) < SCHWELLE; };
-  const tippbar = (e, fn, name) => { e.type = 'button'; e.setAttribute('aria-label', name); e.__tu = fn; e.addEventListener('click', (ev) => { ev.stopPropagation(); if (ev.detail === 0 || !(ganz && e.closest('.ld-roll')) && istTipp()) fn(ev); }); return e; };
+  const tippbar = (e, fn, name) => { e.type = 'button'; e.setAttribute('aria-label', name); e.__tu = fn; e.addEventListener('click', (ev) => { ev.stopPropagation(); if (ev.detail === 0 ? performance.now() >= stumm : !(ganz && e.closest('.ld-roll')) && istTipp()) fn(ev); }); return e; };
 
   const heimBild = el('img'); heimBild.alt = ''; heimBild.draggable = false;
   const heim = tippbar(el('button', 'ld-heim', [el('span', 'ld-heim-pfeil'), el('span', 'ld-heim-bild', heimBild)]), () => { melde('zurück zu mir'); api.heim(); }, 'zurück zu mir');
@@ -41,16 +43,19 @@ export function land(platz, daten, rufe = {}, opt = {}) {
     const box = el('div', 'ld-seite' + (start.davor ? ' ld-sofort' : '')), roll = el('div', 'ld-roll'), boden = el('div', 'ld-boden'), welt = el('div', 'ld-welt'), fahrt = el('div', 'ld-fahrt' + (art === 'alt' ? '' : ' ld-schwebt')); box.append(roll); roll.append(boden); boden.append(fahrt); fahrt.append(welt); welt.append(...B.boden);
     boden.style.width = W * S + 'px'; boden.style.height = H * S + 'px'; welt.style.width = W + 'px'; welt.style.height = H + 'px'; welt.style.transform = `scale(${S})`; wurzel.style.setProperty('--ld-finger', Math.max(48, 46 / S) + 'px'); wurzel.style.setProperty('--ld-knopf', weit + 'px');
     if (start.davor) wurzel.insertBefore(box, start.davor); else wurzel.prepend(box);
-    const K = { art, kam: kamera(roll, fahrt), box, roll, boden, welt, B, D, ids, stand, hierI, s: S, w: W, h: H, breit, hoch, PLATZ, wege: B.wandern, orte: [], figur: null, W: null, ganz: () => ganz, gross: 1, sicht: null, fest: false };
+    const K = { art, kam: kamera(roll, fahrt), box, roll, boden, welt, B, D, ids, stand, hierI, s: S, w: W, h: H, breit, hoch, PLATZ, wege: B.wandern, orte: [], figur: null, W: null, ganz: () => ganz, gross: 1, klopfte: -1e9, sicht: null, fest: false };
     K.wind = (an) => { K.windstill = !an; box.classList.toggle('ld-windstill', !an); welt.querySelectorAll('.ld-lebendig.ld-sichtbar').forEach(e => { if (e.__lebt) an && !pausiert ? e.__lebt.play() : e.__lebt.pause(); }); };
     K.punkt = (x, y) => { const b = welt.getBoundingClientRect(), m = b.width / W; return [(x - b.left) / m, (y - b.top) / m]; };
+    K.ruettle = (i) => { const nebel = stand[i] === 'nebel', [x, y] = PLATZ[i], blaetter = nebel ? [...welt.querySelectorAll('[data-wo]')].map(e => [Math.hypot(parseFloat(e.style.left) - x, parseFloat(e.style.top) - 40 - y), e.firstElementChild]).filter(([d]) => d < 175).map(([, e]) => e) : [], d = (nebel ? 8 : 6) / (ganz ? K.sicht.f : S);
+      for (const e of [K.orte[i].querySelector('.ld-ort-svg'), ...blaetter]) { if (e.__ruckt) e.__ruckt.cancel(); e.__ruckt = ruhig() ? e.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.25)', offset: .3 }, { filter: 'brightness(1)' }], { duration: 700, easing: 'ease-out' }) : e.animate([0, -d, d, -d * .7, d * .5, 0].map(v => ({ transform: `translateX(${v}px)` })), { duration: nebel ? 460 : 340, easing: 'ease-in-out', composite: 'add' }); }
+      if (performance.now() - K.klopfte < 320) return; K.klopfte = performance.now(); ton('kachel_tipp', { nach: 40, laut: nebel ? .3 : .55 }); ton('kachel_tipp', { nach: 190, laut: nebel ? .2 : .4 }); };
     K.heran = (i, sofort) => { if (!ganz) return 0; hinein(i, sofort); return sofort || ruhig() ? 0 : 950; };
     K.folgeGanz = (P, dt) => folgeGanz(P, dt);
     const setze = (e, x, y) => { e.style.left = x + 'px'; e.style.top = y + 'px'; welt.append(e); return e; };
 
     D.orte.forEach((q, i) => { const [x, y] = PLATZ[i], st = q.stand, w = WEG.teile.find(t => t.id === q.id), name = w.zeichen.join(' ').trim() || 'Leuchtturm', O = stelle(i);
       for (const [bx, by, b] of B.wald(i)) setze(b, bx, by);
-      const o = tippbar(el('button', `ld-ort ld-${st}${w.ziel ? ' ld-ziel' : ''}`, ortSvg(q.id, 1.62, st === 'hier' || st === 'offen' ? q.perlen || [] : [])), () => { if (K.W) K.W.besuche(i); else if (!zu(st)) setTimeout(() => { if (!geschlossen && rufe.ort) rufe.ort(q.id); }, K.heran(i)); }, name);
+      const o = tippbar(el('button', `ld-ort ld-${st}${w.ziel ? ' ld-ziel' : ''}`, ortSvg(q.id, 1.62, st === 'hier' || st === 'offen' ? q.perlen || [] : [])), () => { if (K.W) K.W.besuche(i); else if (zu(st)) K.ruettle(i); else setTimeout(() => { if (!geschlossen && rufe.ort) rufe.ort(q.id); }, K.heran(i)); }, name);
       o.dataset.ort = q.id; K.orte.push(setze(o, x, y));
       const ding = (art, p, inhalt, wort, ruf, zustand, id, am = q.id) => { const d = tippbar(el('button', `ld-ding ld-${art}-ding${DINGE[art] ? ' ld-knopf' : ''}${zustand === 'offen' ? ' ld-licht' : zustand === 'gold' ? ' ld-voll' : ''}`, inhalt), () => { const tu = () => { melde(`${art} · ${am}${id ? ' · ' + id : ''}`); ruf(); }; if (K.W) K.W.zumDing(d, tu); else tu(); }, wort); d.dataset.am = am; d.dataset.art = art; if (id) d.dataset.id = id; return setze(d, x + p[0], y + p[1]); };
       if (!zu(st)) { const reihe = Object.keys(DINGE).filter(a => q[a]); for (const art of reihe) ding(art, knopfStelle(reihe.indexOf(art), reihe.length, weit), zeichenVom(art), DINGE[art], () => rufe[art] && rufe[art](q.id), q[art]);
@@ -60,15 +65,17 @@ export function land(platz, daten, rufe = {}, opt = {}) {
       if (i === SCHREIB_AM && D.schreiben) ding('schreib', [SCHREIBHAUS[0] - x, SCHREIBHAUS[1] - y], schreibhausBild(), 'Schreibplatz', () => rufe.schreiben && rufe.schreiben(), D.schreiben.neu ? 'offen' : null);
       if (i === hierI && D.feuer) ding('feuer', st === 'meister' ? O.feuerGold : O.feuer, feuerSvg(), 'Wiederholen', () => rufe.feuer && rufe.feuer()); });
     if (D.feuer) { const [fx, fy] = stand[hierI] === 'meister' ? stelle(hierI).feuerGold : stelle(hierI).feuer; B.wandern.sperren.push([PLATZ[hierI][0] + fx, PLATZ[hierI][1] + fy + 24, 34, 15]); }
-    const belegt = {}; (D.bewohner || []).forEach((b, nr) => { const i = ids.indexOf(b.ort); if (i < 0) return; const k = belegt[i] = (belegt[i] ?? -1) + 1, Q = stelle(i).wohnt, q = Q[k] || [Q[k % Q.length][0] + 34, Q[k % Q.length][1] + 26], e = el('div', 'ld-bewohner' + (b.drinnen ? ' ld-drinnen' : ''), el('div', 'ld-lebt')); e.dataset.bewohner = b.s; e.dataset.ort = b.ort; e.firstChild.style.setProperty('--ld-d', -(nr * 1.7 % 5) + 's'); setze(e, PLATZ[i][0] + q[0], PLATZ[i][1] + q[1]); fassbar(e); });
+    const belegt = {}; (D.bewohner || []).forEach((b, nr) => { const i = ids.indexOf(b.ort); if (i < 0) return; const k = belegt[i] = (belegt[i] ?? -1) + 1, Q = stelle(i).wohnt, q = Q[k] || [Q[k % Q.length][0] + 34, Q[k % Q.length][1] + 26], e = el('div', 'ld-bewohner' + (b.drinnen ? ' ld-drinnen' : ''), el('div', 'ld-lebt')); e.dataset.bewohner = b.s; e.dataset.ort = b.ort; e.setAttribute('aria-label', b.name || 'Bewohner'); e.firstChild.style.setProperty('--ld-d', -(nr * 1.7 % 5) + 's'); setze(e, PLATZ[i][0] + q[0], PLATZ[i][1] + q[1]); fassbar(e); });
 
-    function fassbar(e) { let q = null; const lage = () => { const m = new DOMMatrix(getComputedStyle(e).transform); return [m.e, m.f]; }, haus = welt.querySelector('.ld-haus-ding'), Z = opt.zimmer,
-        in_ = (ev, z, luft) => { const r = z.getBoundingClientRect(); return ev.clientX > r.left - luft && ev.clientX < r.right + luft && ev.clientY > r.top - luft && ev.clientY < r.bottom + luft; }, ueber = (ev) => Z && in_(ev, Z, 0) ? Z : haus && in_(ev, haus, 10) ? haus : null,
-        zeigeZiel = (z) => { if (Z) Z.classList.toggle('nimmt', z === Z); if (haus) haus.classList.toggle('ld-nimmt', z === haus); };
+    function fassbar(e) { let q = null, fertig = -1e9; const lage = () => { const m = new DOMMatrix(getComputedStyle(e).transform); return [m.e, m.f]; }, haus = welt.querySelector('.ld-haus-ding'), Z = opt.zimmer,
+        in_ = (ev, z, luft) => { const r = z.getBoundingClientRect(); return ev.clientX > r.left - luft && ev.clientX < r.right + luft && ev.clientY > r.top - luft && ev.clientY < r.bottom + luft; }, ueber = (ev) => Z && in_(ev, Z, 0) ? Z : haus && in_(ev, haus, 10) && !(beiIhr(ev) && naeher(ev)) ? haus : beiIhr(ev) ? K.figur : null,
+        mitteVon = (z) => { const r = z.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, naeher = (ev) => { const w = (z) => { const [x, y] = mitteVon(z); return Math.hypot(x - ev.clientX, y - ev.clientY); }; return w(K.figur) < w(haus); },
+        beiIhr = (ev) => { if (!K.figur || !K.W) return false; const r = K.figur.firstElementChild.getBoundingClientRect(), [x, y] = mitteVon(K.figur.firstElementChild); return Math.abs(ev.clientX - x) < Math.max(26, r.width * .36) && Math.abs(ev.clientY - y) < Math.max(30, r.height * .54); },
+        zeigeZiel = (z) => { if (Z) Z.classList.toggle('nimmt', z === Z); if (haus) haus.classList.toggle('ld-nimmt', z === haus); if (K.figur) K.figur.classList.toggle('ld-nimmt', z === K.figur); };
       const an = (ev) => { const [x, y] = lage(), [px, py] = K.punkt(ev.clientX, ev.clientY); q = { x: ev.clientX, y: ev.clientY, dx: x - px, dy: y - py, zieht: false }; };
-      const zug = (ev) => { if (!q) return; if (!q.zieht && Math.hypot(ev.clientX - q.x, ev.clientY - q.y) < SCHWELLE) return; if (!q.zieht) { q.zieht = true; if (K.W) K.W.gefasst(e); e.getAnimations().forEach(a => a.cancel()); e.classList.add('ld-gezogen'); } const [x, y] = K.punkt(ev.clientX, ev.clientY); e.style.transform = `translate(${x + q.dx}px,${y + q.dy}px)`; zeigeZiel(ueber(ev)); };
-      const los = (ev) => { if (!q) return; const war = q; q = null; e.classList.remove('ld-gezogen'); zeigeZiel(null); if (!war.zieht) { if (ev.type === 'pointerup' && istTipp() && K.W) K.W.begegne(e); return; } if (!K.W) { e.style.transform = ''; return; } const [x, y] = lage(); if (ev.type === 'pointerup' && ueber(ev)) { K.W.insHaus(e, x, y); return; } melde('abgelegt · ' + e.dataset.bewohner); K.W.abgelegt(e, x, y); };
-      e.__griff = { an, zug, los }; e.setAttribute('role', 'button'); e.addEventListener('click', (ev) => ev.stopPropagation());
+      const zug = (ev) => { if (!q) return; if (!q.zieht && Math.hypot(ev.clientX - q.x, ev.clientY - q.y) < FASSEN) return; if (!q.zieht) { q.zieht = true; if (K.figur) K.figur.classList.add('ld-wartet'); if (K.W) K.W.gefasst(e); e.getAnimations().forEach(a => a.cancel()); e.classList.add('ld-gezogen'); } const [x, y] = K.punkt(ev.clientX, ev.clientY); e.style.transform = `translate(${x + q.dx}px,${y + q.dy}px)`; zeigeZiel(ueber(ev)); };
+      const los = (ev) => { if (!q) return; const war = q; q = null; fertig = performance.now(); e.classList.remove('ld-gezogen'); zeigeZiel(null); if (K.figur) K.figur.classList.remove('ld-wartet'); if (!war.zieht) { if (ev.type === 'pointerup' && istTipp()) { if (K.W) K.W.tippe(e); stumm = performance.now() + 120; } return; } if (!K.W) { e.style.transform = ''; return; } const [x, y] = lage(), z = ev.type === 'pointerup' ? ueber(ev) : null; if (z) { if (z === K.figur) K.W.aufnehmen(e, x, y); else K.W.insHaus(e, x, y); return; } melde('abgelegt · ' + e.dataset.bewohner); K.W.abgelegt(e, x, y); };
+      e.__griff = { an, zug, los }; e.setAttribute('role', 'button'); e.tabIndex = 0; e.addEventListener('click', (ev) => { ev.stopPropagation(); if (ev.detail === 0 && performance.now() - fertig > 500 && K.W) K.W.tippe(e); }); e.addEventListener('keydown', (ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && K.W) { ev.preventDefault(); K.W.tippe(e); } });
       e.addEventListener('pointerdown', (ev) => { if (!ev.isPrimary || ganz) return; an(ev); try { e.setPointerCapture(ev.pointerId); } catch {} });
       e.addEventListener('pointermove', zug); e.addEventListener('pointerup', los); e.addEventListener('pointercancel', los); e.addEventListener('touchmove', (ev) => { if (q && ev.cancelable) ev.preventDefault(); }, { passive: false }); }
 
@@ -89,7 +96,7 @@ export function land(platz, daten, rufe = {}, opt = {}) {
     weltKnopf.classList.toggle('ld-mit-bild', !!K.figur);
     const auge = new IntersectionObserver((L) => { for (const { target: e, isIntersecting: da } of L) { if (da && e.matches('.ld-klappt, .ld-ort')) e.classList.add('ld-steht'); e.classList.toggle('ld-sichtbar', da); if (e.__lebt) da && !pausiert && !K.windstill ? e.__lebt.play() : e.__lebt.pause(); if (e === K.figur) K.W.wach(da); } }, { root: roll, rootMargin: '80px' });
     welt.querySelectorAll('.ld-ort, .ld-bewohner, .ld-feuer-ding, .ld-figur, .ld-strahl-halter, .ld-lebendig, .ld-klappt').forEach(e => auge.observe(e));
-    K.festhalten = festhalten(B.grund, Math.min(2, devicePixelRatio || 1) * S).then(() => { K.fest = true; });
+    K.festhalten = festhalten(B.grund, Math.min(2, devicePixelRatio || 1) * S).then((blatt) => { K.fest = true; const u = blatt && welt.isConnected && unterlage(blatt, stand); if (u) welt.before(u); });
     if (start.haus) { const [x, y] = PLATZ[0], [a, b] = stelle(0).haus; K.springe([x + a + 40, y + b + 70]); } else if (start.schreib) K.springe([SCHREIBHAUS[0], SCHREIBHAUS[1] + 40]); else if (start.scroll) { roll.scrollLeft = start.scroll[0]; roll.scrollTop = start.scroll[1]; } else { K.springe(start.ab ?? hierI); if (start.ab !== undefined && !zu(stand[start.ab]) && K.figur && !K.drin(K.figur, .95)) K.springe([(PLATZ[start.ab][0] + K.W.P[0]) / 2, PLATZ[start.ab][1] - 40]); }
     seiten.add(K); K.schluss = () => { seiten.delete(K); if (K.W) K.W.schluss(); K.kam.weg(); auge.disconnect(); clearTimeout(takt); box.querySelectorAll('canvas').forEach(c => { c.width = c.height = 0; }); box.remove(); };
     return K; };
@@ -121,7 +128,7 @@ export function land(platz, daten, rufe = {}, opt = {}) {
   let wahl = null; const zeigeWahl = () => { if (wahl) { wahl.remove(); wahl = null; } if (D.figur && D.figur.wer || !(D.wahl || []).length) return; wahl = el('div', 'ld-wahl'); for (const f of D.wahl) { const b = el('img'); b.src = figurBild(f.s) || ''; b.alt = ''; b.draggable = false; const k = tippbar(el('button', '', b), () => { melde('Figur · ' + f.s); if (rufe.figur) rufe.figur(f.s); }, f.name); wahl.append(k); } wurzel.append(wahl); };
   const auftritte = (K, verzug = 0) => { if (!K.W) return; const neue = (K.D.bewohner || []).filter(b => b.von && !b.drinnen); neue.filter(b => b.von === 'ort').forEach((b, k) => { const [x, y] = PLATZ[K.ids.indexOf(b.ort)]; K.W.kommtVon(b.s, [x, y - 26], verzug + k * 380); }); K.W.ausDemHaus(neue.filter(b => b.von === 'haus').map(b => b.s), K.imHaus); K.imHaus = false; const g = K.D.figur.neu; if (g) setTimeout(() => { if (K === A) { const [x, y] = PLATZ[Math.max(0, K.ids.indexOf(g.ort))]; K.W.gabe(g.name, [x, y - 40]); } }, ruhig() ? 0 : verzug + 500); };
 
-  let meerAus = null; const meer = () => { const frei = !geschlossen && !pausiert; if (frei && !meerAus) meerAus = leise('meer', .12); else if (!frei && meerAus) { meerAus(); meerAus = null; } };
+  let meerAus = null; const meer = () => { const frei = !geschlossen && !pausiert; if (frei && !meerAus) meerAus = leise('meer', .05); else if (!frei && meerAus) { meerAus(); meerAus = null; } };
   let abgeloest = false; const ruheSetzen = () => { const an = abgeloest || verdeckt(); if (geschlossen || !an && !pausiert) return; pausiert = an; meer(); if (!A) return; if (an) A.orte.forEach(haltOrt); if (A.W) A.W.pause(an); A.welt.querySelectorAll('.ld-lebendig').forEach(e => { if (!e.__lebt) return; if (an || !e.classList.contains('ld-sichtbar') || A.windstill) e.__lebt.pause(); else e.__lebt.play(); }); wurzel.classList.toggle('ld-ruht', an); };
   const deckt = beiVerdeckt(ruheSetzen);
   const ortArt = (id) => WEG.teile.find(t => t.id === id).ort, leiseAus = leiseRegie(() => A ? A.orte.map((e, i) => [e, ortArt(A.ids[i])]).filter(([e]) => !e.matches('.ld-rand, .ld-nebel')) : [], { ruhig, darf: () => !pausiert && !ganz && !!A && !A.kam.faehrt });

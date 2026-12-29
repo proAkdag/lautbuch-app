@@ -69,9 +69,12 @@ const LB_AUSGABE = (() => {
     for (let k = 0; k < N / 2; k++) aus.push(k % 2 ? [s[k], s[N - 1 - k]] : [s[N - 1 - k], s[k]]);
     return aus;
   };
+  const FALZ = 8;
   const falten = (doc, bilder) => falzfolge(bilder.length).forEach((paar, k) => {
     if (k) doc.addPage('a4', 'landscape');
-    paar.forEach((i, rechts) => { if (i !== null) doc.addImage(bilder[i], 'JPEG', rechts ? 148.5 : 0, 0, 148.5, 210); });
+    const b = k ? 148.5 - FALZ - 4.5 : 148.5, h = b * 210 / 148.5;
+    paar.forEach((i, rechts) => { if (i !== null) doc.addImage(bilder[i], 'JPEG', rechts ? 148.5 + (k ? FALZ : 0) : 148.5 - (k ? FALZ : 0) - b, (210 - h) / 2, b, h); });
+    if (k % 2) { doc.setDrawColor(120); doc.setLineWidth(.35); doc.setLineDashPattern([3, 2], 0); doc.line(148.5, 3, 148.5, 207); }
   });
 
   let laeuft = false;

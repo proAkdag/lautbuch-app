@@ -21,7 +21,7 @@ const teil = {
       z4: ['Stern', 'Storch'],
       z5: ['Stol-per-stein', 'Stups-na-se'],
       zMehr: ['stol-pert', 'stark', 'Stun-de', 'spä-ter'],
-      bilder: ['Stern', 'Storch', 'Specht', 'stol-pert', 'sta-pelt'],
+      bilder: ['Stern', 'Storch', 'Specht', 'stol-pert', 'sta-pelt', 'Sturm'],
       z6: 'Der Storch sta-pelt Ster-ne für das Fest.',
       szene: { saetze: ['Er stol-pert und lan-det auf dem Schaf!', 'Das Schaf? Es schläft wie ein Stein.'],
                heft: 'Was stapelt der Storch, und wofür? Wo landet er? Und was macht das Schaf?' },
@@ -43,7 +43,7 @@ const teil = {
       z4: ['Pin-gu-in', 'Ta-xi'],
       z5: ['Kän-gu-ru', 'Quatsch'],
       zMehr: ['Schlan-ge', 'singt', 'On-kel', 'Hun-ger'],
-      bilder: ['Pin-gu-in', 'Schlan-ge', 'Ta-xi', 'trinkt', 'hüpft', 'singt'],
+      bilder: ['Pin-gu-in', 'Schlan-ge', 'Ta-xi', 'trinkt', 'hüpft', 'singt', 'Fin-ger'],
       z6: 'Ein Pin-gu-in im Ta-xi? Quatsch! Doch, er winkt und hupt.',
       frage: 'Wer singt im Taxi, und wie singt das Lama?',
       szene: { saetze: ['Der Pin-gu-in singt.',
@@ -148,6 +148,7 @@ const teil = {
     { s: 'bw-nora', wer: 'Nora', bild: 'Ein Kind mit rosa-rotem Kopftuch, cremefarbenem Pullover, Jeans und rosa Turnschuhen steht ruhig da, die Arme leicht vom Körper.' }
   ],
   schatz: [
+    { art: 'auftrag', text: 'Spring wie ein Kän-gu-ru und pfeif wie ein Schwein!' },
     { art: 'sprichwort', text: 'Ü-bung macht den Meis-ter.' },
     { art: 'sprichwort', text: 'Der frü-he Vo-gel fängt den Wurm.' },
     { art: 'sprichwort', text: 'Ich glaub, mein Schwein pfeift!' },
@@ -155,7 +156,6 @@ const teil = {
     { art: 'zunge', text: 'Pin-gu-i-ne pin-seln pin-ke Pal-men.' },
     { art: 'witz', text: 'Was ist grün und klopft an dei-ne Tür? Ein Klopf-sa-lat!' },
     { art: 'witz', text: 'Ei-ne He-xe hat kei-nen Be-sen. Was nun? Ta-xi!' },
-    { art: 'reim', text: 'Der Frosch springt, der Pin-gu-in singt – das Schaf? Es trinkt.' },
     { art: 'satz', text: 'Der Jun-ge hat kei-ne Angst. Dan-ke, Storch!' }
   ]
 };

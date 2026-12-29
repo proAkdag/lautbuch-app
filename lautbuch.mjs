@@ -358,13 +358,27 @@ import { lauteModul } from './lb_laute.mjs';
       const r = rang.get(e.lektion), anteil = r === undefined || neu === alt ? 0 : (neu - r) / (neu - alt);
       e.gewicht = Math.pow(.1, anteil) * (e.art === 'woerter' ? (e.haken ? 4.5 : 3) : 1);
     }
+    kleineWoerter(pool);
     return pool;
+  };
+  const KLEINE = { r2: 'und ist nicht auch mit auf der die das ein ei-ne ich du er sie es wir in im an am so zu da wo was wer noch nur a-ber o-der hat bin bist sind war kann will von vor wie den dem mein dein hier dann wenn al-le', r4: 'ihr sehr jetzt' };
+  const kleineWoerter = (pool) => {
+    const frei = Object.entries(KLEINE).flatMap(([id, w]) => TEILE[id] && lektionGelesen(TEILE[id], { id: 'boss' }) ? w.split(' ') : []); if (!frei.length) return;
+    const offen = new Set(frei);
+    for (const e of pool.values()) { const w = e.text.toLowerCase(); if (frei.includes(w)) { e.klein = true; offen.delete(w); } }
+    for (const w of offen) pool.set('klein|woerter|' + w + '|normal', { text: w, art: 'woerter', form: 'normal', prolog: false, klein: true, gewicht: 1 });
   };
   wiederholenPool.da = () => {
     for (const f of LAUTBUCH_FOLGE.FOLGE) { const t = TEILE[f.teil]; if (t) for (const lv of t.level) if (lektionGelesen(t, lv) && ZEILEN_ARTEN.some(art => new Set((lv[art] || []).flat().filter(x => typeof x === 'string')).size > 1)) return true; }
     return wiederholenPool().size > 1;
   };
-  const gewichtetZiehen = (pool, n) => [...pool.entries()].map(([k, e]) => [k, Math.pow(Math.random(), 1 / e.gewicht)]).sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0]);
+  const ziehe = (eintraege, n) => eintraege.map(([k, e]) => [k, Math.pow(Math.random(), 1 / e.gewicht)]).sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0]);
+  const gewichtetZiehen = (pool, n) => {
+    const alle = [...pool.entries()], klein = alle.filter(([, e]) => e.klein); if (!klein.length) return ziehe(alle, n);
+    const gesehen = new Set(), dazu = LB.mische(klein).filter(([, e]) => { const w = e.text.toLowerCase(); return !gesehen.has(w) && gesehen.add(w); }).slice(0, Math.random() < .5 ? 1 : 2).map(([k]) => k), karten = ziehe(alle.filter(([, e]) => !e.klein), n - dazu.length);
+    for (const k of dazu) karten.splice(Math.floor(Math.random() * (karten.length + 1)), 0, k);
+    return karten;
+  };
 
   const kopfLeiste = (teil, id, lv) => {
     const o = ortZu(teil, id);

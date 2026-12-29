@@ -1,0 +1,78 @@
+
+dialog.schublade.mn-menue, dialog.schublade.handreichung {
+  --vm: min(1vw, var(--vh)); --mn-rand: clamp(10px, 2.6vw, 28px);
+  position: fixed; inset: 0; margin: 0; width: 100%; max-width: none; height: calc(100 * var(--vh)); max-height: none; border: 0; border-radius: 0; background: var(--papier); box-shadow: none; overflow: hidden;
+  padding: calc(env(safe-area-inset-top, 0px) + clamp(8px, calc(2.4 * var(--vh)), 20px)) calc(env(safe-area-inset-right, 0px) + var(--mn-rand)) calc(env(safe-area-inset-bottom, 0px) + clamp(10px, calc(2.6 * var(--vh)), 26px)) calc(env(safe-area-inset-left, 0px) + var(--mn-rand));
+}
+dialog.mn-menue[open] { display: flex; flex-direction: column; gap: clamp(8px, calc(2 * var(--vh)), 18px); }
+.mn-menue [hidden] { display: none; }
+
+.schublade .mn-kopf { flex: none; display: flex; align-items: center; gap: 10px 14px; padding: 0; border: 0; }
+.schublade .mn-kopf h2 { flex: 1 1 auto; min-width: 0; font-size: clamp(20px, 2.8vw, 30px); line-height: 1.2; outline: none; }
+.mn-rechts { display: flex; align-items: center; gap: 12px; } .mn-rechts > :empty { display: none; }
+.mn-kopf .knopf { min-height: 52px; border-radius: 26px; padding: 0 20px; font-size: 18px; white-space: nowrap; }
+.mn-kopf .knopf.ikon { width: 52px; padding: 0; font-size: 30px; }
+.knopf.mn-zurueck { display: inline-flex; align-items: center; gap: 8px; padding-left: 14px; }
+.knopf.mn-zurueck[hidden] { display: none; }
+.mn-auf-seite :is(.mn-regal, .mn-neu-platz) { display: none; }
+.mn-neu-platz { display: flex; align-items: center; gap: 10px; }
+.mn-kopf .lb-app-aktualisieren { border-color: var(--ueben-dunkel); background: color-mix(in srgb, var(--ueben) 22%, var(--karte)); }
+
+.mn-hinweis-platz { flex: none; position: relative; z-index: 2; height: 48px; }
+.knopf.mn-hinweis { position: absolute; inset: 0 0 auto; width: 100%; min-height: 100%; display: flex; align-items: center; gap: 10px; padding: 6px 16px; border: 0; border-radius: 16px; background: color-mix(in srgb, var(--ueben) 20%, var(--papier)); text-align: left; font-size: 17px; font-weight: 400; line-height: 1.35; }
+.mn-hinweis .sym { flex: none; font-size: 22px; color: var(--ueben-dunkel); }
+.mn-hinweis > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mn-hinweis[aria-expanded="true"] { max-height: calc(100 * var(--vh) - 84px); overflow-y: auto; align-items: flex-start; padding-block: 12px; box-shadow: 0 12px 30px rgb(42 37 32 / .3); } .mn-hinweis[aria-expanded="true"] > span { white-space: normal; }
+.mn-auf-seite .mn-hinweis-platz { display: none; }
+
+.mn-feld { flex: 1 1 0; min-height: 0; display: grid; gap: clamp(8px, calc(2 * var(--vm)), 18px); grid-auto-rows: minmax(0, 1fr); grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.knopf.mn-kachel { grid-column: span 2; min-width: 0; min-height: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(2.2 * var(--vm)); padding: 10px; border-radius: 28px; border: 2px solid var(--rand); background: var(--karte); white-space: normal; overflow: hidden;
+  box-shadow: 0 2px 3px rgb(84 56 22 / .14), 0 12px 22px -10px rgb(84 56 22 / .32); }
+.mn-kachel:active { transform: scale(.985); }
+.mn-bild { display: block; flex: 0 1 auto; min-height: 0; width: min(62%, 210px); height: 42%; }
+.mn-text { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; text-align: center; }
+.mn-text b { font-size: clamp(18px, calc(2.9 * var(--vm)), 26px); line-height: 1.2; }
+.mn-zeile { font-size: clamp(15px, calc(2.1 * var(--vm)), 18px); line-height: 1.3; font-weight: 400; color: var(--tinte-70); max-width: 15em; text-wrap: balance; }
+.mn-schalter { display: inline-flex; align-items: center; gap: 12px; font-size: clamp(16px, calc(2.2 * var(--vm)), 19px); font-weight: 400; } .mn-schalter span { min-width: 1.8em; text-align: right; }
+.mn-schalter i { flex: none; width: 62px; height: 34px; border-radius: 17px; background: rgb(42 37 32 / .26); position: relative; transition: background-color .2s; }
+.mn-schalter i::after { content: ''; position: absolute; left: 4px; top: 4px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform .2s; }
+[aria-checked="true"] > .mn-text .mn-schalter i { background: var(--gold); } [aria-checked="true"] > .mn-text .mn-schalter i::after { transform: translateX(28px); }
+[data-kachel="ton"][aria-checked="false"] .mn-welle { opacity: .14; }
+
+.mn-feld[data-zahl="5"] .mn-kachel:nth-child(n + 4), .mn-feld[data-zahl="4"] .mn-kachel { grid-column: span 3; }
+@media (orientation: portrait) {
+  .mn-feld .knopf.mn-kachel, .mn-feld[data-zahl="5"] .mn-kachel:nth-child(n + 4) { grid-column: span 3; }
+  .mn-feld[data-zahl="5"] .knopf.mn-kachel:first-child { grid-column: 1 / -1; }
+}
+
+@media (max-width: 620px) {
+  .mn-menue:not(.mn-auf-seite) .mn-kopf { flex-wrap: wrap; } .mn-menue:not(.mn-auf-seite) .mn-rechts { display: contents; } .mn-menue:not(.mn-auf-seite) .mn-kopf h2 { flex: 1 1 calc(100% - 70px); }
+  .mn-kopf .schliessen { order: 1; } .mn-menue:not(.mn-auf-seite) :is(.mn-regal, .mn-neu-platz) { order: 2; flex: 1 1 0; } .mn-neu-platz:empty { display: none; } .mn-neu-platz .knopf { flex: 1; }
+  .mn-kopf .knopf { padding: 0 12px; min-height: 48px; font-size: 16px; } .mn-kopf .knopf.ikon { width: 48px; height: 48px; font-size: 28px; }
+  .knopf.mn-kachel { border-radius: 20px; padding: 8px 6px; gap: 8px; } .mn-text b { font-size: 18px; } .mn-zeile { font-size: 15px; }
+}
+
+@media (max-height: 500px) {
+  .mn-kopf .knopf { min-height: 48px; font-size: 16px; } .mn-kopf .knopf.ikon { width: 48px; height: 48px; font-size: 28px; }
+  .mn-hinweis-platz { height: 44px; } .knopf.mn-hinweis { font-size: 15px; padding-block: 2px; } .knopf.mn-hinweis[aria-expanded="true"] { padding-block: 10px; }
+  .knopf.mn-kachel { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 8px 10px; border-radius: 18px; } .mn-bild { flex: none; width: 29%; height: 70%; } .mn-text { align-items: flex-start; text-align: left; gap: 3px; }
+  .mn-text b { font-size: 17px; } .mn-zeile { font-size: 14px; line-height: 1.2; text-wrap: wrap; } .mn-schalter span { text-align: left; }
+}
+
+.mn-seite { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-inline: calc(-1 * var(--mn-rand)); padding: 2px var(--mn-rand) 12px; }
+.mn-spalten { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 18px; align-items: start; }
+.mn-blatt { background: var(--karte); border: 2px solid var(--rand); border-radius: 24px; padding: 18px 22px 20px; min-width: 0; }
+.mn-blatt:empty { display: none; }
+.schublade .mn-blatt h3 { margin: 0 0 8px; font-size: 21px; } .schublade .mn-blatt .meldung { font-size: 17px; color: var(--tinte-70); } .mn-blatt .knopf { min-height: 48px; }
+.mn-blatt .schublade-zeile > span:first-child { font-size: 17px; }
+.mn-abstand { margin-top: 44px; border-style: dashed; background: transparent; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.mn-abstand > div { flex: 1 1 320px; } .schublade .mn-abstand p.meldung { margin: 0; }
+.mn-abstand .knopf.leise { border-color: var(--rand); color: var(--tinte); }
+.mn-menue .profil-zeile { gap: 12px 16px; margin-top: 14px; padding: 14px 16px; border-color: var(--rand); background: var(--papier); border-radius: 18px; font-size: 18px; } .mn-menue .profil-zeile.profil-aktiv { border-color: var(--tinte-60); }
+.mn-menue .profil-meldung { margin: 14px 0 0; }
+.mn-menue .profil-name { min-height: 48px; font-size: 18px; } .mn-menue .profil-platz { min-width: 10.5em; }
+
+dialog.schublade.handreichung[open] { display: flex; flex-direction: column; padding-bottom: 0; }
+.handreichung .hr-inhalt { flex: 1 1 0; min-height: 0; margin-inline: calc(-1 * var(--mn-rand)); padding: 6px max(var(--mn-rand), calc((100% - 760px) / 2)) calc(env(safe-area-inset-bottom, 0px) + 28px); font-size: 18px; }
+.handreichung .mn-kopf .knopf.hr-pdf { order: 0; margin: 0; }
+@media (max-width: 620px) { .schublade.handreichung .mn-kopf { flex-wrap: wrap; } .handreichung .mn-rechts { display: contents; } .schublade.handreichung .mn-kopf h2 { flex: 1 1 calc(100% - 190px); } .handreichung .mn-kopf .schliessen { order: 1; } .handreichung .mn-kopf .knopf.hr-pdf { order: 2; flex: 1 1 100%; } }
