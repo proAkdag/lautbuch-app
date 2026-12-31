@@ -77,6 +77,7 @@
 
 .sg-boden { background: linear-gradient(rgb(44 24 16 / .34), rgb(44 24 16 / 0) 45%), repeating-linear-gradient(90deg, rgb(110 66 30 / .75) 0 2px, transparent 2px 15vmin), linear-gradient(#c99a63, #b07f4a); border-top: 3px solid #2c1810; }
 :where(.st-raum) [data-b] { transform-box: fill-box; transform-origin: 50% 100%; }
+.sg-tuer [data-b="blatt"] { transform-origin: 0 50%; }
 .sg-stiefel [data-b="fisch"] { opacity: 0; }
 .sg-nass [data-b="fisch"] { opacity: 1; }
 .sg-stiefel, .sg-bewohner { transform-origin: 50% 96%; }

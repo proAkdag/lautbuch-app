@@ -23,6 +23,16 @@ const teil = {
       zMehr: ['Sä-ge', 'Bär', 'Hälf-te', 'Ge-rät'],
       bilder: ['Kä-se', 'Sä-ge', 'Gän-se', 'Krä-he', 'schläft', 'Jä-ger'],
       z6: 'Pst! Das Schaf schläft im Kä-se.',
+      sinn: {
+        spaeter: true,
+        satz: 'Pst! Das Schaf schläft im Kä-se.',
+        richtig: 'sz-ae-l1-1',
+        wahl: [
+          { s: 'sz-ae-l1-1', wer: 'schaf', tut: 'schläft', was: 'käse', bild: 'In einer kleinen Holzstube steht am Boden ein großer runder gelber Käselaib mit Löchern, oben ausgehöhlt; darin schläft das Schaf zusammengerollt mit geschlossenen Augen, über ihm schweben drei kleine Wölkchen.' },
+          { s: 'sz-ae-l1-2', wer: 'krähe', tut: 'schläft', was: 'käse', satz: 'Pst! Die Krä-he schläft im Kä-se.', bild: 'In derselben Holzstube steht derselbe große runde Käselaib; darin schläft eine schwarze Krähe mit geschlossenen Augen, den Kopf auf dem Rand, über ihr schweben drei kleine Wölkchen. Das Schaf ist nicht da.' },
+          { s: 'sz-ae-l1-3', wer: 'schaf', tut: 'schläft', was: 'bett', satz: 'Pst! Das Schaf schläft im Bett.', bild: 'In derselben Holzstube steht anstelle des Käselaibs ein Holzbett mit weißem Kissen und blauer Decke; darin schläft das Schaf mit geschlossenen Augen, über ihm schweben drei kleine Wölkchen. Käse ist nicht zu sehen.' }
+        ]
+      },
       frage: 'Wo schläft das Schaf? Ist das ein gutes Bett?'
     },
     {

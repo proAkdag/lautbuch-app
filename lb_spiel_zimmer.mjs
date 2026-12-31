@@ -22,7 +22,7 @@ export function zimmer(ctx, { stunde, monat }, wahl = null) {
   const bodenY = hinten + (VH - hinten) * .9;
   const haupt = plaetze.find((p) => p.daten && p.daten.aktiv) || plaetze.find((p) => !p.leer), daten = (haupt && haupt.daten) || {};
   const jahreszeit = monat === 12 || monat <= 2 ? 'winter' : monat >= 9 ? 'herbst' : 'sommer', dunkelAb = { winter: 17, herbst: 19, sommer: 21 }[jahreszeit];
-  const tageszeit = stunde >= dunkelAb || stunde < 6 ? 'nacht' : stunde < 10 ? 'morgen' : stunde < 17 ? 'tag' : 'abend', nacht = wahl ?? tageszeit === 'nacht', muede = nacht || stunde >= 18 || stunde < 6;
+  const tageszeit = stunde >= dunkelAb || stunde < 6 ? 'nacht' : stunde < 10 ? 'morgen' : stunde < 17 ? 'tag' : 'abend', nacht = wahl ?? tageszeit === 'nacht', muede = nacht || (wahl === null && stunde >= 18);
 
   const wand = el('sg-wand'), vorn = el('sg-vorn'); szene.before(wand); raum.append(vorn);
   const zuWand = (e) => { wand.append(e); return e; };
@@ -73,7 +73,7 @@ export function zimmer(ctx, { stunde, monat }, wahl = null) {
   const schalte = (an, ms) => {
     const alt = teile.blick, neu = el('sg-blick sg-' + (an ? 'nacht-' + jahreszeit : jahreszeit)); alt.after(neu); teile.blick = neu; neu.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms }).onfinish = () => alt.remove(); setTimeout(() => alt.remove(), ms + 200);
     strahl.classList.toggle('sg-strahl-mond', an); strahl.classList.toggle('sg-strahl-sonne', !an); strahl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms });
-    Z.nacht = an; Z.lampeAn = an || tageszeit === 'abend'; Z.muede = an || stunde >= 18; lampe.classList.toggle('sg-an', Z.lampeAn); schein.animate([{ opacity: getComputedStyle(schein).opacity }, { opacity: Z.lampeAn ? 1 : 0 }], { duration: ms }); schein.style.opacity = Z.lampeAn ? '1' : '0';
+    Z.nacht = an; Z.lampeAn = an || tageszeit === 'abend'; Z.muede = an; lampe.classList.toggle('sg-an', Z.lampeAn); schein.animate([{ opacity: getComputedStyle(schein).opacity }, { opacity: Z.lampeAn ? 1 : 0 }], { duration: ms }); schein.style.opacity = Z.lampeAn ? '1' : '0';
   };
   const Z = { ctx, raum, szene, wand, vorn, VW, VH, schmal, K, R, hinten, links, rechts, oben, steht, stehtHinten, bodenY, daten, haupt, plaetze, tageszeit, jahreszeit, nacht, muede, lampeAn,
     fenster: { e: fenster, ...F, teile }, bilder, lampe: { e: lampe, schein, x: lx, y: ly, w: lw, h: lh }, tuer: { e: tuer, ...T }, stiefel: { e: stiefel, ...S }, bewohner, lama, ziele, hinterBuecher, u,

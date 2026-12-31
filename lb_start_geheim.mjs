@@ -67,7 +67,7 @@ import LAUTBUCH_WEG_BILDER from './lb_weg_daten.mjs';
     const flaechen = [
       [Z.lama && { x: Z.rechts, y: Z.lama.y, w: Math.max(Z.lama.h * .5, 48), h: Z.lama.h * .8 }, lamaTipp], [Z.lampe, () => spiele('licht')], [Z.bilder.boot, bootTipp],
       [Z.bilder.pflanze, () => klein('pflanze', pflanze)], [Z.bilder.berg, bergTipp],
-      [Z.fenster, () => { if (Z.muede && !gegaehnt) { gegaehnt = true; spiele('gaehnen'); } else spiele('besuch'); }],
+      [Z.fenster, () => { if (Z.nacht || (Z.muede && !gegaehnt)) { gegaehnt = true; spiele('gaehnen'); } else spiele('besuch'); }],
       ...Z.bewohner.map((b) => [{ x: b.x, y: b.y, w: b.w * .92, h: b.h }, () => { if (R.spielt) return; if (++tierTipps % 3) macke(b.f); else spiele('turm'); }]),
       [Z.tuer, () => spiele('maus')], [Z.stiefel, () => klein('stiefel', stiefel)], [{ x: K.left, y: Z.hinten, w: K.width, h: K.bottom - Z.hinten + 4 }, (x) => klein('brett', (L) => brett(L, Z, x))],
     ];

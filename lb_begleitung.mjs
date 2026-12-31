@@ -6,13 +6,12 @@ import LB_AUSGABE from './lb_ausgabe.mjs';
 import LAUTBUCH_FOLGE from './lb_folge.mjs';
 import { ruhig, kommt, geht } from './lb_bewegung.mjs';
 import { knopf, mitSymbol } from './lb_knopf.mjs';
-import { GAST_KEY } from './lb_gast.mjs';
 import { fertigLoeschen } from './lb_fertig.mjs';
 import { FREI_KEY, freieOrteOhne, freischaltenDialog } from './lb_freischalten.mjs';
 import { tonAn, tonSchalten } from './lb_ton.mjs';
 import { menueBauen, seitenKopf } from './lb_menue.mjs';
 import { POST_KEY, schreibSeite } from './lb_post.mjs';
-import { PROFIL, PK, lies, schreib, licht, speichern, EINST_KEY, einst, boegenZeigen } from './lb_speicher.mjs';
+import { PROFIL, PK, lies, schreib, licht, speichern, speicherVoll, EINST_KEY, einst, boegenZeigen } from './lb_speicher.mjs';
 const { el, sym, bildSchluessel, bildPool } = LB;
 const TEILE =  (window).LAUTBUCH_TEILE;
 
@@ -150,7 +149,7 @@ export function begleitung(A) {
     ['name', 'Name', true, false],
     ['einst', 'Einstellungen', true, false]
   ];
-  const LOESCH_KEYS = { radio: 'lautbuch.radio.v1', tisch: 'lautbuch.tisch.v1', feuer: 'lautbuch.feuer.v1', bwGesehen: 'lautbuch.bewohner.gesehen.v1', bwPlatz: 'lautbuch.bewohner.platz.v1', zimmer: ['lautbuch.zimmer.v1', 'lautbuch.zimmer.karten.v1', 'lautbuch.zimmer.rad.v1', POST_KEY, 'lautbuch.regal.v1'],
+  const LOESCH_KEYS = { radio: 'lautbuch.radio.v1', tisch: 'lautbuch.tisch.v1', feuer: 'lautbuch.feuer.v1', sinn: 'lautbuch.sinn.v1', bwGesehen: 'lautbuch.bewohner.gesehen.v1', bwPlatz: 'lautbuch.bewohner.platz.v1', zimmer: ['lautbuch.zimmer.v1', 'lautbuch.zimmer.karten.v1', 'lautbuch.zimmer.rad.v1', POST_KEY, 'lautbuch.regal.v1'],
 
     buecher: 'lautbuch.buecher.v1', name: 'lautbuch.name.v1', einst: [EINST_KEY, 'lautbuch.schreibung.v1'] };
   const entferne = (k) => { try { localStorage.removeItem(PK(k)); } catch {} };
@@ -185,7 +184,7 @@ export function begleitung(A) {
       else if (k && typeof k === 'object') { for (const f of Object.keys(k)) { const [t, l] = f.split('|'); if (!behalte(TEILE[t], l)) delete k[f]; } schreib(LOESCH_KEYS.tisch, k); }
     }
     if (umfang.lichter) { if (!ab) entferne(FREI_KEY); else freieOrteOhne((id) => { const i = F.findIndex((t) => t.id === id); return i > start.ti || (i === start.ti && !start.li); }); }
-    if (umfang.lichter && !ab) { entferne(LOESCH_KEYS.feuer); entferne(GAST_KEY); }
+    if (umfang.lichter && !ab) { entferne(LOESCH_KEYS.feuer); entferne(LOESCH_KEYS.sinn); entferne('lautbuch.gast.v1'); }
     if (umfang.lichter || umfang.haken || umfang.steine || umfang.gold) {
       if (!ab) entferne(LESEZEICHEN_KEY);
       else { const t = F[start.ti], lv = t.level[start.li]; schreib(LESEZEICHEN_KEY, { teil: t.id, level: lv.id, blatt: (lv.blaetter || t.blaetter)[0][0] }); }
@@ -379,14 +378,17 @@ export function begleitung(A) {
     };
     const meldung = el('p', 'meldung'), kinder = PROFIL ? profilBlock((nr) => profilSichern(nr)) : null;
     meldung.setAttribute('role', 'status');
+    const vollZeile = el('p', 'meldung', 'Auf diesem Gerät konnte gerade nicht gespeichert werden. Bitte jetzt „Sichern“ tippen.'); vollZeile.hidden = true;
     const sage = (x) => { meldung.textContent = x; const k = kinder && kinder.querySelector('.profil-meldung'); if (k) k.textContent = x; };
     const tagHeute = () => { const h = new Date(); return h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0'); };
     const alsDatei = (inhalt, datei, ok) => {
       const blob = new Blob([JSON.stringify(inhalt)], { type: 'application/json' });
       let eingebettet = false; try { eingebettet = window.self !== window.top; } catch { eingebettet = true; }
-      sage(eingebettet ? 'Sicherung erstellt. Kommt keine Datei: das Lautbuch im Browser öffnen und dort sichern.' : 'Sicherung erstellt');
+      const erstellt = () => sage(eingebettet ? 'Sicherung erstellt. Kommt keine Datei: das Lautbuch im Browser öffnen und dort sichern.' : 'Sicherung erstellt');
+      sage('Datei wird vorbereitet');
       if (LB_AUSGABE) LB_AUSGABE.sichern(blob, datei, '', {
-        ok,
+        ok: () => { erstellt(); ok(); }, geladen: erstellt,
+        abbruch: () => { sage('Teilen abgebrochen, es wurde nichts gesichert'); },
         fehlt: () => { sage('Hier kann das Lautbuch keine Datei ablegen. Bitte das Lautbuch im Browser öffnen (Safari oder Chrome) und dort „Sichern“ tippen.'); }
       });
     };
@@ -449,7 +451,7 @@ export function begleitung(A) {
     sicher.append(el('h3', null, 'Sicherung'),
       el('p', 'meldung', PROFIL ? '„Sichern“ speichert alle Bücher als Datei. Ein einzelnes Buch sichern Sie unter „Kinder“. Zum Zurückholen „Laden“ tippen, die Datei wählen und zweimal „Einspielen“ tippen.'
         : '„Sichern“ speichert den Stand als Datei. Zum Zurückholen „Laden“ tippen, die Datei wählen und zweimal „Einspielen“ tippen.'),
-      sk, meldung);
+      sk, meldung, vollZeile);
     const vonVorn = el('section', 'mn-blatt mn-abstand'), vt = el('div');
     vt.append(el('h3', null, 'Von vorn beginnen'), el('p', 'meldung', 'Löscht Gelesenes im aufgeschlagenen Buch, alles oder ab einer Lektion. Vorher am besten sichern.'));
     vonVorn.append(vt, knopf('leise', 'Lichter löschen', () => loeschenDialog(d)));
@@ -470,7 +472,7 @@ export function begleitung(A) {
         kinder && { id: 'kinder', bild: 'kinder', name: 'Kinder', zeile: 'Bis zu drei Bücher', seite: kinderSeite },
         { id: 'ton', bild: 'ton', name: 'Ton', an: tonAn, tun: () => tonSchalten() },
         vollbildDa && { id: 'vollbild', bild: 'vollbild', name: 'Vollbild', an: imVollbild, tun: () => vollbildUmschalten() },
-        { id: 'sichern', bild: 'sichern', name: 'Sichern und App', zeile: 'Stand sichern, übertragen' + (window.LB_APP ? ', Fassung ' + window.LB_APP.version : ''), seite: sichernSeite }
+        { id: 'sichern', bild: 'sichern', name: 'Sichern und App', zeile: 'Stand sichern, übertragen' + (window.LB_APP ? ', Fassung ' + window.LB_APP.version : ''), seite: sichernSeite, beimZeigen: () => { vollZeile.hidden = !speicherVoll(); } }
       ].filter(Boolean)
     });
     const { d, zu } = M;

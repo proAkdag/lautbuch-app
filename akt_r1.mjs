@@ -25,6 +25,16 @@ const teil = {
       z6: 'Die Tie-re tu-scheln. Wie-so?',
       szene: { saetze: ['Die Zie-ge holt die Kis-te.', 'Das Schaf nascht den Brief!'],
                heft: 'Was machen die Tiere? Was holt die Ziege? Und was nascht das Schaf?' },
+      sinn: {
+        spaeter: true,
+        satz: 'Das Schaf nascht den Brief!',
+        richtig: 'sz-r1-l1-1',
+        wahl: [
+          { s: 'sz-r1-l1-1', wer: 'schaf', tut: 'nascht', was: 'brief', bild: 'Auf dem Hof vor der Scheune steht das Schaf und knabbert genüsslich mit geschlossenen Augen an einem großen Briefblatt mit Wellenlinien; eine Ecke fehlt schon, am Boden liegen Papierschnipsel und der offene Umschlag.' },
+          { s: 'sz-r1-l1-2', wer: 'ziege', tut: 'nascht', was: 'brief', satz: 'Die Zie-ge nascht den Brief!', bild: 'Auf demselben Hof steht die weiße Ziege mit Hörnern und Kinnbart und knabbert genüsslich mit geschlossenen Augen an demselben großen Briefblatt; eine Ecke fehlt schon, am Boden liegen Papierschnipsel und der offene Umschlag. Das Schaf ist nicht da.' },
+          { s: 'sz-r1-l1-3', wer: 'schaf', tut: 'liest', was: 'brief', satz: 'Das Schaf liest den Brief!', bild: 'Auf demselben Hof sitzt das Schaf und hält dasselbe Briefblatt ganz und unversehrt zwischen den Vorderhufen, am Boden liegt der offene Umschlag; es schaut mit offenen Augen auf die Wellenlinien und liest, sein Maul ist zu.' }
+        ]
+      },
       frage: 'Was holt die Ziege, und warum merkt das Schaf nicht, was auf dem Brief steht?'
     },
     {

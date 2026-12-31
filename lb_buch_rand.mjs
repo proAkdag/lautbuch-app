@@ -129,7 +129,7 @@ export const RAND = {
     { lage: 'unten', kante: 'pinsel', r: [['mond', 262, 104, 3], ['stern', 156, 74, 1.4, -10], ['stern', 366, 60, 1.6, 12], ['stern', 402, 142, 1], ['stern', 118, 148, .9, 14]] },
     { lage: 'oben', kante: 'pinsel', r: [['tuecher', 262, 98, 2.2]] },
     { lage: 'oben', kante: 'pinsel', r: [['eisen', 262, 118, 2.2], ['dampf', 154, 72, 1.5, -10], ['dampf', 384, 62, 1.2, 12]] },
-    { lage: 'oben', kante: 'pinsel', r: [['kaese', 262, 106, 2.3]] },
+    { lage: 'unten', kante: 'pinsel', blick: 'fuss', r: [['kaese', 262, 106, 2.3]] },
     { lage: 'oben', kante: 'pinsel', r: [['glocke', 262, 102, 2.2, -10], ['noteblau', 150, 112, 1.7, -8], ['notegelb', 376, 92, 1.7, 10]] },
     { lage: 'oben', kante: 'pinsel', r: [['aufbuch', 262, 106, 2.4]] },
     { lage: 'unten', kante: 'pinsel', r: [['wolke', 312, 84, 2.3], ['wolke', 200, 130, 1.3], ['wolke', 142, 166, .7], ['stern', 134, 74, 1.1, -12], ['stern', 430, 130, 1.2, 10]] }

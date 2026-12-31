@@ -46,16 +46,28 @@ function wortBild(w) {
 
 const LAUTE = new Map(welt.zonen.flatMap((z) => z.laute).map((l) => [l.k, l])), GLEICH = { ai: 'ei' };
 const hatLicht = (teil) => Object.entries(licht[teil] || {}).some(([k, v]) => v === true && /^(l\d+|p\d+|boss)$/.test(k));
-export function lautBekannt(z) {
-  const l = LAUTE.get(GLEICH[z] || z); if (!l) return false;
+export function lautBekannt(z) { const l = LAUTE.get(GLEICH[z] || z); return !!l && bekannt(l); }
+function bekannt(l) {
   return welt.stand(l, licht) !== 'nebel' || folge.FOLGE.slice(folge.stelle(l.teil) + 1).some((f) => hatLicht(f.teil));
 }
+const REGELN =  ([['r1', 'l4', /([b-df-hj-np-tv-z])-?\1/g], ['r3', 'l2', /n-?k/g], ['r4', 'l1', /c-?k|t-?z/g], ['r4', 'l2', /aa|ee|oo|[aeiouäöü]h/g]])
+  .map(([teil, frei, muster]) => ({ teil, frei, meister: 'boss', muster }));
 export function neueLaute(box, markiere) {
   const aus = new Set();
-  for (const s of box.querySelectorAll('.vok, .kon, .klang, .verb, .ch-ach, .ch-ich')) {
-    const z = (s.textContent || '').toLowerCase();
-    if (lautBekannt(z)) continue;
-    aus.add(z === 'ß' ? 'ß' : z.toUpperCase()); if (markiere) s.classList.add('po-neu');
+  const regeln = REGELN.filter((r) => !bekannt(r));
+  for (const w of box.querySelectorAll('.wort')) {
+    let t = ''; const von =  ([]), regel = new Map();
+    w.querySelectorAll('.silbe').forEach((s, i) => { if (i) { t += '-'; von.push(null); } for (const e of s.children) { const x = (e.textContent || '').toLowerCase(); t += x; for (let n = 0; n < x.length; n++) von.push(e); } });
+    for (const r of regeln) for (const m of t.matchAll(r.muster)) {
+      const h = m[0].endsWith('h') && !m[0].startsWith('h');
+      for (let i = m.index + (h ? 1 : 0); i < m.index + m[0].length; i++) if (von[i]) regel.set(von[i], h ? 'stummes H' : m[0].replace('-', '').toUpperCase());
+    }
+    for (const s of w.querySelectorAll('.vok, .kon, .klang, .verb, .ch-ach, .ch-ich')) {
+      const z = (s.textContent || '').toLowerCase(), k = regel.get(s), neu = !lautBekannt(z) && !(z === 'c' && k === 'CK');
+      if (neu) aus.add(z === 'ß' ? 'ß' : z.toUpperCase());
+      if (k) aus.add(k);
+      if (markiere && (neu || k)) s.classList.add('po-neu');
+    }
   }
   return [...aus];
 }

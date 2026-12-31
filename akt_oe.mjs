@@ -23,6 +23,16 @@ const teil = {
       zMehr: ['Lö-we', 'Kör-per', 'lö-sen', 'höf-lich'],
       bilder: ['Lö-we', 'Mö-we', 'Kö-ni-gin', 'Krö-te', 'flö-tet', 'Knö-del', 'Frö-sche'],
       z6: 'Das Schaf flö-tet, Lö-we Le-o tanzt!',
+      sinn: {
+        spaeter: true,
+        satz: 'Das Schaf flö-tet, Lö-we Le-o tanzt!',
+        richtig: 'sz-oe-l1-1',
+        wahl: [
+          { s: 'sz-oe-l1-1', wer: 'schaf + leo', tut: 'flötet + tanzt', was: '', bild: 'Auf einer sonnigen Wiese spielt links das Schaf auf einer geraden Blockflöte, rechts tanzt Löwe Leo aufrecht mit erhobenen Vorderpfoten und einem angehobenen Bein.' },
+          { s: 'sz-oe-l1-2', wer: 'kröte + leo', tut: 'flötet + tanzt', was: '', satz: 'Die Krö-te flö-tet, Lö-we Le-o tanzt!', bild: 'Auf derselben sonnigen Wiese spielt links eine große braune Kröte mit Warzen auf derselben Blockflöte, rechts tanzt Löwe Leo in genau derselben Haltung. Das Schaf ist nicht da.' },
+          { s: 'sz-oe-l1-3', wer: 'schaf + leo', tut: 'flötet + schläft', was: '', satz: 'Das Schaf flö-tet, Lö-we Le-o schläft!', bild: 'Auf derselben sonnigen Wiese spielt links das Schaf auf der Blockflöte, rechts liegt Löwe Leo lang ausgestreckt im Gras und schläft mit geschlossenen Augen.' }
+        ]
+      },
       frage: 'Wer macht Musik, und wer tanzt dazu?'
     },
     {

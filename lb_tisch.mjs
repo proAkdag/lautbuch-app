@@ -8,12 +8,11 @@ import { ding, rege, halte } from './lb_dinge.mjs';
 import { wirdStein } from './lb_stein.mjs';
 import { klang } from './lb_klang.mjs';
 import { platte as tischplatte, nebenKnopf, rundKnopf, zeichen } from './lb_platte.mjs';
-import { gastDran, zieheGast, gastFach, gastReihe, gastMerken } from './lb_gast.mjs';
 const { el, faerbe, wort, sym } = LB;
 const TEILE =  (window).LAUTBUCH_TEILE;
 
 const TISCH_KEY = 'lautbuch.tisch.v1';
-export const GANZ = 3;
+const GANZ = 1;
 const ANTEIL_STEIN = .3;
 const ANTEIL_GOLD = .12;
 const ARBEIT = 3;
@@ -23,13 +22,14 @@ const SVGNS = 'http://www.w3.org/2000/svg';
 export const sv = (name, attr, kinder = []) => { const e = document.createElementNS(SVGNS, name); for (const k in attr) e.setAttribute(k, String(attr[k])); e.append(...kinder); return e; };
 
 export function zieheKarte(pool, art, gezogen, zuletzt, zufall = Math.random) {
-  const abstand = Math.min(ABSTAND, pool.length - 1);
+  const rest = pool.filter(s => art(s) !== 'gold').length, gold = ANTEIL_GOLD * rest / pool.length;
+  const abstand = Math.min(ABSTAND, pool.length - 1, rest ? Math.max(1, rest - 1) : ABSTAND);
   const gesperrt = abstand > 0 ? zuletzt.slice(-abstand) : [];
   const frei = pool.filter(s => !gesperrt.includes(s));
   const je = { offen: [], stein: [], gold: [] };
   for (const s of frei) je[art(s)].push(s);
   const w = zufall();
-  let topf = w < ANTEIL_STEIN ? je.stein : w < ANTEIL_STEIN + ANTEIL_GOLD ? je.gold : je.offen;
+  let topf = w < ANTEIL_STEIN ? je.stein : w < ANTEIL_STEIN + gold ? je.gold : je.offen;
   if (!topf.length) topf = je.offen.length ? je.offen : je.stein.length ? je.stein : je.gold;
   const gewicht = topf.map(s => 1 / Math.pow(1 + (gezogen.get(s) || 0), 2));
   let r = zufall() * gewicht.reduce((a, b) => a + b, 0);
@@ -84,14 +84,13 @@ export function tischModul(_A) {
   const mittigAlle = (...x) => _A.mittigAlle(...x);
   const level = (...x) => _A.level(...x);
 
-  function tisch(teil, lv, schalter, startBlatt) {
+  function tisch(teil, lv, wechsel, startBlatt) {
     document.body.classList.add('im-tisch', 'ohne-unten');
     const steine = stolper(teil, lv);
     const blaetter = (lv.blaetter || teil.blaetter).concat([['stolper', 'Stolpersteine']]);
     let art = blaetter.some(b => b[0] === startBlatt) ? startBlatt : blaetter[0][0];
     let umfang = 'lektion';
     let pool = [], gezogen = new Map(), zuletzt = [], verlauf = [], jetzt = null, gesperrt = false, heil = new Set();
-    let gaeste = new Map(), seitGast = 0, gastSteine = new Set();
 
     const alles = lies(TISCH_KEY, {}) || {};
     const fach = () => [teil.id, lv.id, art, teil.festerFall ? 'fest' : einst.schreibung].join('|');
@@ -104,9 +103,6 @@ export function tischModul(_A) {
     const istStein = (s) => (art === 'stolper' && umfang === 'alle' ? alleSteine() : steine).includes(steinName(s));
     const steinRaus = (s) => { const n = steinName(s); const wo = listen().filter(l => l.includes(n)); wo.forEach(l => l.splice(l.indexOf(n), 1)); speichern(teil.id); return wo.length > 0; };
     const steinRein = (s) => { const n = steinName(s); if (!steine.includes(n)) { steine.push(n); speichern(teil.id); } };
-
-    const gastListe = (g) => { const [t, l] = g.split('|'); return ((licht[t].stolper ||= {})[l] ||= []); };
-    const gastStein = (g, s, rein) => { const l = gastListe(g), i = l.indexOf(s); if (rein && i < 0) l.push(s); else if (!rein && i >= 0) l.splice(i, 1); else return; speichern(g.split('|')[0]); };
 
     const istGold = (s) => art === 'stolper' ? heil.has(s) : stufe(s) >= GANZ;
     const sorte = (s) => art === 'stolper' ? (heil.has(s) ? 'gold' : 'offen') : istStein(s) ? 'stein' : istGold(s) ? 'gold' : 'offen';
@@ -129,7 +125,7 @@ export function tischModul(_A) {
     werkzeugK.setAttribute('aria-expanded', 'false');
     const BILD = { tafel: 'silben', ketten: 'ketten', gemischt: 'ketten', woerter: 'woerter', stolper: 'stein' };
     const LESEN = { wort: 'gelesen', zeichen: 'haken', tu: () => gelesen(), ruht: false };
-    const T = tischplatte({ bereich: 'lesen', ort: teil.id + '|' + lv.id, klasse: 'kt-platte', schalter,
+    const T = tischplatte({ bereich: 'lesen', ort: teil.id + '|' + lv.id, klasse: 'kt-platte', wechsel,
       auswahl: blaetter.map(([k, name]) => ({ id: k, zeichen: BILD[k] || 'silben', wort: name, klasse: k === 'stolper' ? 'stolper-reiter' : '' })), wahl: art,
       beiWahl: (k) => { if (k !== art || uebersicht) { art = k; blatt(); } },
       links: [stapel], mitte, offen: true, rechts: [gold], haupt: { ...LESEN, klasse: 'kt-gelesen' }, neben: [zurueckK, schale, weiterK], extra: [werkzeugK] });
@@ -138,15 +134,15 @@ export function tischModul(_A) {
     let hauptUhr = 0;
     const hauptWechsel = (h) => { clearTimeout(hauptUhr); T.haupt({ ...h, ruht: true }); hauptUhr = setTimeout(() => T.haupt({ ruht: false }), ruhig() ? 300 : 700); };
     const lesenAn = (da = true) => { clearTimeout(hauptUhr); T.haupt({ ...LESEN, ruht: !da }); };
-    const ruheAus = () => { platte.classList.remove('alles-gold'); mitte.querySelectorAll('.kt-gold-ruhe').forEach(x => x.remove()); lesenAn(); };
+    const ruheAus = () => { platte.classList.remove('alles-gold', 'ziel-zeigen'); mitte.querySelectorAll('.kt-gold-ruhe').forEach(x => x.remove()); lesenAn(); };
 
-    const karteBauen = (s, f, gast) => {
+    const karteBauen = (s, f) => {
       const k = karteForm(setzen(f));
       if (art === 'stolper' && umfang === 'alle') {
         const n = steinName(s), von = teil.level.find(l => ((licht[teil.id].stolper || {})[l.id] || []).includes(n)), o = von && von !== lv ? ortZu(teil, von.id) : null;
         if (o) { const h = el('span', 'herkunft'); h.setAttribute('aria-hidden', 'true'); h.append(WEG.ortBild(o.w.ort, 'klein', o.w.voegel)); k.append(h); }
       }
-      k.classList.toggle('stein', gast ? gastListe(gast).includes(s) : art !== 'stolper' && istStein(s));
+      k.classList.toggle('stein', art !== 'stolper' && istStein(s));
       return k;
     };
     const randSetzen = (k, n, vorher) => {
@@ -157,7 +153,7 @@ export function tischModul(_A) {
       return vorher === undefined || ruhig() || vorher === n ? null
         : anim(g, [{ strokeDashoffset: String(an(vorher)) }, { strokeDashoffset: String(an(n)) }], { duration: 420, easing: 'cubic-bezier(.4,0,.3,1)' });
     };
-    const passen = (k) => { if (!k || !k.isConnected) return; textPassen(k); mittigAlle(k); randSetzen(k, jetzt.gast ? GANZ : art === 'stolper' ? 0 : stufe(jetzt.s)); };
+    const passen = (k) => { if (!k || !k.isConnected) return; textPassen(k); mittigAlle(k); randSetzen(k, art === 'stolper' ? 0 : stufe(jetzt.s)); };
 
     const lagen = (wo, n, von, farbe) => {
       const l = wo.querySelector('.kt-lagen'), z = n ? Math.max(1, Math.round(n / Math.max(1, von) * 9)) : 0;
@@ -170,14 +166,13 @@ export function tischModul(_A) {
       });
       wo.classList.toggle('leer', !z);
     };
-    const steinOffen = () => !jetzt ? 0 : jetzt.gast ? Number(gastSteine.has(jetzt.gast + '|' + jetzt.s)) : Number(art === 'stolper' ? !heil.has(jetzt.s) : steine.includes(steinName(jetzt.s)));
-    const steinZahl = () => Math.max(0, Math.min(7, (art === 'stolper' ? pool.length - heil.size : steine.length + gastSteine.size) - steinOffen() - fluege.size));
+    const steinOffen = () => !jetzt ? 0 : Number(art === 'stolper' ? !heil.has(jetzt.s) : steine.includes(steinName(jetzt.s)));
+    const steinZahl = () => Math.max(0, Math.min(7, (art === 'stolper' ? pool.length - heil.size : steine.length) - steinOffen() - fluege.size));
     const mengenZeigen = () => {
-      const liegt = pool.filter(s => !jetzt || jetzt.gast || s !== jetzt.s), fertig = liegt.filter(s => sorte(s) === 'gold').length;
+      const liegt = pool.filter(s => !jetzt || s !== jetzt.s), fertig = liegt.filter(s => sorte(s) === 'gold').length;
       lagen(stapel, liegt.length - fertig, pool.length, 'rueckenblau'); lagen(gold, fertig, pool.length, 'rueckengold');
       halte(schaleB, steinZahl());
       ruhe(zurueckK, !verlauf.length); T.reiterGold(blattGold);
-      const t = document.querySelector('.leiste .ueben-tuer .tuer-stein'); if (t) t.classList.toggle('aus', !steine.length);
     };
 
     const blattGold = (k) => {
@@ -203,18 +198,15 @@ export function tischModul(_A) {
       anim(rueck, [{ opacity: 1 }, { opacity: 1, offset: .5 }, { opacity: 0, offset: .501 }, { opacity: 0 }], { duration: 460, easing: 'linear' });
       return anim(k, [{ transform: l }, { transform: 'translate(-22%, -3%) scale(.02, .72)', offset: .5 }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.3,.1,.3,1)' });
     };
-    const gastOrt = () => gold.classList.contains('leer') ? stapel : gold;
-    const zeigeKarte = (s, f, von, gast = null, seit = seitGast) => {
-      jetzt = { s, f, gast, seit, k: karteBauen(s, f, gast) };
+    const zeigeKarte = (s, f, von) => {
+      jetzt = { s, f, k: karteBauen(s, f) };
       mitte.append(jetzt.k); passen(jetzt.k); mengenZeigen(); legtHin(jetzt.k, von);
     };
     const naechste = () => {
       if (pool.length && pool.every(istGold) && pool.every(s => sorte(s) === 'gold') && !weiterUeben) { allesGold(); return; }
-      const seit = seitGast, reihe = gaeste.size && gastDran(seit) ? gastReihe(art) : null, g = reihe && zieheGast(gaeste, reihe);
-      if (g) { gastMerken(art, [...reihe, g.wo]); seitGast = 0; zeigeKarte(g.s, formVon(g.s), gastOrt(), g.wo, seit); return; }
       const s = zieheKarte(pool, sorte, gezogen, zuletzt);
-      gezogen.set(s, (gezogen.get(s) || 0) + 1); zuletzt.push(s); seitGast++;
-      zeigeKarte(s, formVon(s), sorte(s) === 'gold' ? gold : stapel, null, seit);
+      gezogen.set(s, (gezogen.get(s) || 0) + 1); zuletzt.push(s);
+      zeigeKarte(s, formVon(s), sorte(s) === 'gold' ? gold : stapel);
     };
     const sperre = (ms) => { gesperrt = true; setTimeout(() => { gesperrt = false; }, ruhig() ? 80 : ms); };
     const lebt = (d) => d === durchgang && platte.isConnected;
@@ -224,16 +216,15 @@ export function tischModul(_A) {
     const gearbeitet = () => { getan++; if (getan >= ARBEIT && art !== 'stolper') setzeLesezeichen(teil, lv, art); };
     function gelesen() {
       if (gesperrt || !jetzt || uebersicht) return;
-      const { s, k, f, gast, seit } = jetzt, vor = gast || art === 'stolper' ? 0 : stufe(s), stein = gast ? gastListe(gast).includes(s) : istStein(s), d = durchgang;
-      verlauf.push({ s, f, vor, stein, gast, seit, schale: gastSteine.has(gast + '|' + s) }); gearbeitet();
-      let warte = 0; const wirdGold = !gast && (art === 'stolper' || vor + 1 === GANZ);
-      if (gast) { gastStein(gast, s, false); gastSteine.delete(gast + '|' + s); k.classList.remove('stein'); }
-      else if (art === 'stolper') { heil.add(s); steinRaus(s); k.classList.add('ganz'); }
+      const { s, k, f } = jetzt, vor = art === 'stolper' ? 0 : stufe(s), stein = istStein(s), d = durchgang;
+      verlauf.push({ s, f, vor, stein }); gearbeitet();
+      let warte = 0; const wirdGold = art === 'stolper' || vor + 1 === GANZ;
+      if (art === 'stolper') { heil.add(s); steinRaus(s); k.classList.add('ganz'); }
       else {
         if (stein) { steinRaus(s); k.classList.remove('stein'); }
         if (vor < GANZ) { setzeStufe(s, vor + 1); randSetzen(k, vor + 1, vor); warte = 380; }
       }
-      const ziel = gast ? gastOrt() : sorte(s) === 'gold' ? gold : stapel;
+      const ziel = sorte(s) === 'gold' ? gold : stapel;
       sperre(warte + 620);
       setTimeout(() => {
         if (!lebt(d)) return;
@@ -244,9 +235,9 @@ export function tischModul(_A) {
     }
     function gestolpert() {
       if (gesperrt || !jetzt || uebersicht) return;
-      const { s, k, f, gast, seit } = jetzt, d = durchgang;
-      verlauf.push({ s, f, vor: gast || art === 'stolper' ? 0 : stufe(s), stein: gast ? gastListe(gast).includes(s) : istStein(s), gast, seit, schale: gastSteine.has(gast + '|' + s) }); gearbeitet();
-      if (gast) { gastStein(gast, s, true); gastSteine.add(gast + '|' + s); } else if (art !== 'stolper') steinRein(s);
+      const { s, k, f } = jetzt, d = durchgang;
+      verlauf.push({ s, f, vor: art === 'stolper' ? 0 : stufe(s), stein: istStein(s) }); gearbeitet();
+      if (art !== 'stolper') steinRein(s);
       sperre(860); jetzt = null; const n = Math.min(7, steinZahl() + 1), flug = { ...wirdStein({ platte, karte: k, schale: schaleB, n }) }; fluege.add(flug);
       klang('stein_faellt', 780 + 300);
       flug.da.then(() => { fluege.delete(flug); if (!lebt(d)) return flug.weg(); if (!steinZahl()) return flug.weg(); rege(schaleB, steinZahl()); setTimeout(() => flug.weg(), ruhig() ? 0 : 60); });
@@ -256,22 +247,21 @@ export function tischModul(_A) {
       if (gesperrt || !verlauf.length || uebersicht) return;
       const v = verlauf.pop(); getan = Math.max(0, getan - 1);
       if (jetzt) {
-        const { k, s, gast, seit } = jetzt; seitGast = seit;
-        if (gast) gastMerken(art, gastReihe(art).slice(0, -1)); else { gezogen.set(s, gezogen.get(s) - 1); zuletzt.pop(); }
+        const { k, s } = jetzt; gezogen.set(s, gezogen.get(s) - 1); zuletzt.pop();
         jetzt = null; fliegt(k, stapel, 240);
       }
       if (platte.classList.contains('alles-gold')) ruheAus();
-      if (v.gast) { gastStein(v.gast, v.s, v.stein); gastSteine[v.schale ? 'add' : 'delete'](v.gast + '|' + v.s); }
-      else if (art === 'stolper') { heil.delete(v.s); steinRein(v.s); }
+      if (art === 'stolper') { heil.delete(v.s); steinRein(v.s); }
       else { setzeStufe(v.s, v.vor); if (v.stein) steinRein(v.s); else steinRaus(v.s); }
       sperre(420);
-      zeigeKarte(v.s, v.f, null, v.gast, v.seit);
+      zeigeKarte(v.s, v.f, null);
     }
     function allesGold() {
       platte.classList.add('alles-gold');
       const i = blaetter.findIndex(b => b[0] === art), folgt = blaetter[i + 1] && blaetter[i + 1][0] !== 'stolper' && art !== 'stolper' ? blaetter[i + 1] : null;
       const r = el('div', 'kt-gold-ruhe'); r.append(sym('haken', 'gross'));
-      hauptWechsel(folgt ? { wort: folgt[1], zeichen: zeichen(BILD[folgt[0]] || 'silben'), tu: () => { art = folgt[0]; blatt(); } } : { wort: 'Zeigen', zeichen: 'raute', tu: () => level(teil, lv, 'zeigen') });
+      hauptWechsel(folgt ? { wort: folgt[1], zeichen: zeichen(BILD[folgt[0]] || 'silben'), tu: () => { art = folgt[0]; blatt(); } } : { wort: 'Zeigen', zeichen: 'boss', tu: () => level(teil, lv, 'zeigen') });
+      platte.classList.toggle('ziel-zeigen', !folgt);
       platte.classList.toggle('nur-steine', art === 'stolper');
       mitte.append(r); mengenZeigen(); kommt(r, 60, 10, 460);
     }
@@ -284,7 +274,7 @@ export function tischModul(_A) {
       for (const r of reihen) {
         const zeile = el('div', 'reihe');
         for (const s of r) {
-          const schl = teil.festerFall ? s.toLowerCase() : s, z = el('div', 'zelle kt-zelle stufe-' + (art === 'stolper' ? 0 : stufe(schl)) + (art !== 'stolper' && istStein(schl) ? ' stein' : ''));
+          const schl = teil.festerFall ? s.toLowerCase() : s, z = el('div', 'zelle kt-zelle' + (art !== 'stolper' && istGold(schl) ? ' ist-gold' : '') + (art !== 'stolper' && istStein(schl) ? ' stein' : ''));
           z.append(setzen(teil.festerFall ? s : inForm(s, art === 'stolper' ? 'woerter' : art, false)));
           z.addEventListener('click', (e) => { e.stopPropagation(); const an = !z.classList.contains('zeig'); t.querySelectorAll('.zeig').forEach(x => x.classList.remove('zeig')); z.classList.toggle('zeig', an); if (an) silbenLicht(z); });
           zeile.append(z);
@@ -315,13 +305,12 @@ export function tischModul(_A) {
     hoere(document, 'pointerdown', (e) => { if (platte.querySelector('.kt-werkzeug') && e.target.closest && !e.target.closest('.kt-werkzeug, .kt-werkzeug-knopf')) werkzeugAuf(); });
 
     function blatt() {
-      durchgang++; fluege.forEach(f => f.weg()); fluege.clear(); jetzt = null; verlauf = []; gezogen = new Map(); zuletzt = []; heil = new Set(); weiterUeben = false; uebersicht = false; gesperrt = false; seitGast = 0; gastSteine = new Set();
+      durchgang++; fluege.forEach(f => f.weg()); fluege.clear(); jetzt = null; verlauf = []; gezogen = new Map(); zuletzt = []; heil = new Set(); weiterUeben = false; uebersicht = false; gesperrt = false;
       T.waehle(art);
       pool = poolBauen();
-      gaeste = art === 'stolper' ? new Map() : gastFach(TEILE, teil, lv, art, pool);
       const u = platte.querySelector('.kt-uebersicht'); if (u) geht(u, 0, 200).then(() => u.remove());
       tausche(mitte, () => {
-        platte.classList.remove('alles-gold', 'mit-uebersicht', 'nur-steine'); mitte.replaceChildren();
+        platte.classList.remove('alles-gold', 'mit-uebersicht', 'nur-steine', 'ziel-zeigen'); mitte.replaceChildren();
         if (!pool.length) mitte.append(el('div', 'kt-leer', 'Hier sammeln sich die Stolpersteine.'));
       }, { ruhend: true });
       lesenAn(!!pool.length); for (const b of [schale, stapel]) ruhe(b, !pool.length);

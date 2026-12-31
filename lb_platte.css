@@ -44,7 +44,7 @@
   .pl-karte.asche:not(.offen) { background: var(--asche-grund); } .pl-karte.asche:not(.offen)::before { border: 3px dashed var(--asche); }
 
   .pl-fuss { grid-area: fuss; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) var(--pl-haupt) minmax(0, 1fr); gap: 18px; align-items: center; padding: 0 22px 6px; }
-  .pl-neben { justify-self: end; } .pl-extra { justify-self: start; }
+  .pl-neben { grid-area: 1 / 1; justify-self: end; } .pl-mittefuss { grid-area: 1 / 2; } .pl-extra { grid-area: 1 / 3; justify-self: start; }
   .pl-neben, .pl-extra { display: flex; align-items: center; gap: 14px; min-width: 0; }
   .pl-mittefuss { height: var(--pl-hoch); }
   .knopf.pl-haupt { width: 100%; height: 100%; min-width: 0; min-height: 0; padding: 0 10px; border-radius: 24px; border: 2.5px solid var(--gold); background: var(--karte); gap: 12px; font-size: 25px; font-weight: 700; white-space: nowrap; box-shadow: 0 3px 0 rgb(84 56 22 / .22);
@@ -56,11 +56,10 @@
   .knopf.pl-rund { width: 48px; height: 48px; min-width: 0; min-height: 0; padding: 0; flex: none; border-radius: 50%; font-size: 18px; font-weight: 700; color: var(--tinte-70); } .pl-rund .sym { font-size: 24px; }
 
   .kruemel .kopf-hinweis { flex: none; }
-  .pl-schalter { margin-left: 10px; flex: none; display: flex; height: 48px; border: 2px solid var(--rand); border-radius: 24px; overflow: hidden; background: var(--karte); }
-  .kruemel > .pl-schalter:not(.kopf-hinweis + .pl-schalter) { margin-left: auto; }
-  .knopf.pl-schalt { min-width: 0; min-height: 0; height: 100%; padding: 0 20px; border: 0; border-radius: 0; background: transparent; box-shadow: none; font-size: 18px; color: var(--tinte-70); gap: 6px; }
-  .knopf.pl-schalt[aria-pressed="true"] { background: #dfe9f2; color: var(--tinte); font-weight: 700; box-shadow: none; } .knopf.pl-schalt.zeigen-tuer[aria-pressed="true"] { background: var(--gold-grund); }
-  .knopf.pl-schalt:focus-visible { outline-offset: -4px; }
+
+  .knopf.pl-wechsel { grid-column: 3; grid-row: 1; justify-self: end; height: var(--pl-hoch); min-width: 0; min-height: 0; padding: 0 22px 0 13px; border: 2.5px solid var(--gold); border-radius: 24px; background: #ffe9b0; gap: 12px; font-size: 23px; font-weight: 700; color: var(--tinte); white-space: nowrap; box-shadow: 0 3px 0 rgb(84 56 22 / .22); }
+  .pl-wechsel-zeichen { width: 52px; height: 52px; flex: none; display: grid; place-items: center; border: 3px solid var(--gold); border-radius: 50%; background: var(--gold-grund); color: var(--gold); } .pl-wechsel-zeichen > .sym { font-size: 32px; } .pl-wechsel-zeichen > .pl-zeichen { width: 31px; height: 27px; }
+  .knopf.pl-wechsel.ueben-tuer { border-color: var(--ueben-dunkel); background: var(--karte); } .ueben-tuer > .pl-wechsel-zeichen { border-color: var(--ueben-dunkel); background: #dfe9f2; }
 
   .pl-karte.hinweis-karte { z-index: 6; justify-content: center; gap: 14px; padding: 30px 44px; color: var(--tinte); }
   .hinweis-kopf { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; color: var(--ueben-dunkel); } .hinweis-kopf .hinweis-i { width: 34px; height: 34px; font-size: 21px; }
@@ -69,6 +68,9 @@
   .hinweis-i { box-sizing: border-box; flex: none; display: grid; place-items: center; border-radius: 50%; background: #dfe9f2; border: 2.5px solid var(--ueben-dunkel); color: var(--ueben-dunkel); font-weight: 700; line-height: 1; }
   .knopf.kopf-hinweis { width: 48px; height: 48px; min-width: 0; min-height: 0; padding: 0; border: 2.5px solid var(--ueben-dunkel); border-radius: 50%; background: #dfe9f2; color: var(--ueben-dunkel); font-size: 27px; font-weight: 700; line-height: 1; box-shadow: 0 3px 0 rgb(84 56 22 / .22); }
 
+  .pl[data-bereich="zeigen"] { --tuch: #7f93b8; --tuch-dunkel: #3f5278; --pl-holz: radial-gradient(60% 66% at 50% 46%, rgb(255 226 160 / .5), rgb(0 0 0 / 0)), linear-gradient(rgb(92 62 34 / .42), rgb(70 46 26 / .5)); }
+  .pl[data-bereich="zeigen"] .pl-karte { box-shadow: 0 0 60px rgb(255 226 160 / .55), 0 14px 26px -8px rgb(50 34 16 / .55); }
+  .pl[data-bereich="zeigen"] .pl-lohn:not(.da) .sym { color: rgb(255 255 255 / .85); }
   .pl[data-bereich="station"] { --tuch: #3d4658; --tuch-dunkel: #232936; --pl-holz: radial-gradient(56% 62% at 50% 46%, rgb(255 214 130 / .34), rgb(0 0 0 / 0)), linear-gradient(rgb(24 18 12 / .8), rgb(24 18 12 / .86)); }
   .pl[data-bereich="station"] > .pl-tuch { background: radial-gradient(60% 80% at 50% 45%, #3d4658, #232936); box-shadow: inset 0 0 0 3px #c8860a, 0 14px 30px -8px #000; }
   .pl[data-bereich="station"] > .pl-tuch::before { border-color: rgb(200 134 10 / .65); }
@@ -76,7 +78,7 @@
   .pl[data-bereich="station"] .pl-karte:not(.offen, .gold, .asche) { background: #fdf3da; } .pl[data-bereich="station"] .pl-karte { box-shadow: 0 0 70px rgb(255 214 130 / .45), 0 16px 30px -8px #000; }
   .pl[data-bereich="feuer"] { --pl-holz: linear-gradient(rgb(120 62 28 / .42), rgb(70 36 20 / .55)); }
 
-  .pl:is([data-bereich="station"], [data-bereich="feuer"]) .knopf.pl-haupt[aria-disabled="true"] { background: #ddd2bd; }
+  .pl:is([data-bereich="zeigen"], [data-bereich="station"], [data-bereich="feuer"]) .knopf.pl-haupt[aria-disabled="true"] { background: #ddd2bd; }
 
   @media (orientation: portrait) {
     .pl-tuch { grid-template: "links rechts" 130px "karte karte" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); gap: 10px 0; }
@@ -84,6 +86,8 @@
     .pl-karte { max-width: none; max-height: calc(60 * var(--vh)); }
     .pl-ding > :is(svg, img) { max-height: 126px; }
     .pl-nebenknopf.mit-bild .pl-wort { display: none; }
+
+    .pl:has(.pl-wechsel) { --pl-fuss: 184px; } .pl-fuss:has(> .pl-wechsel) { grid-template-rows: var(--pl-hoch) auto; align-content: center; row-gap: 12px; } .knopf.pl-wechsel { grid-column: 1 / -1; grid-row: 2; justify-self: center; height: 68px; min-width: var(--pl-haupt); }
   }
   @media (orientation: portrait) and (max-width: 699px) {
     .pl { --pl-wahl: 58px; --pl-fuss: 86px; --pl-haupt: 150px; --pl-hoch: 62px; }
@@ -96,9 +100,7 @@
     .knopf.pl-haupt { font-size: 18.5px; gap: 5px; border-radius: 20px; padding: 0 4px; } .pl-haupt .sym { font-size: 23px; } .pl-haupt .ort-bild.klein { width: 32px; height: 28px; }
     .knopf.pl-nebenknopf { padding: 0 9px; font-size: 15px; border-radius: 20px; } .pl-nebenknopf > svg:not(.sym) { width: 40px; } .pl-nebenknopf.mit-bild .pl-wort { display: none; }
     .knopf.pl-rund { width: 44px; height: 44px; }
-    .pl-schalter { margin-left: 6px; } .knopf.pl-schalt { padding: 0 10px; font-size: 15px; }
-    .kruemel:has(.pl-schalter) { gap: 4px; } .kruemel:has(.pl-schalter) > .ort-chip { flex: 0 1 auto; min-width: 0; padding: 0 8px; gap: 6px; font-size: 19px; overflow: hidden; } .kruemel:has(.pl-schalter) .kopf-hinweis { width: 44px; height: 44px; }
-    .leiste:has(.pl-schalter) { padding-inline: 8px; }
+    .pl:has(.pl-wechsel) { --pl-fuss: 142px; } .pl-fuss:has(> .pl-wechsel) { row-gap: 9px; } .knopf.pl-wechsel { height: 54px; padding: 0 16px 0 8px; gap: 9px; font-size: 18.5px; border-radius: 20px; } .pl-wechsel-zeichen { width: 38px; height: 38px; } .pl-wechsel-zeichen > .sym { font-size: 24px; } .pl-wechsel-zeichen > .pl-zeichen { width: 24px; height: 21px; }
   }
 
   @media (max-height: 500px) and (orientation: landscape) {
@@ -108,10 +110,11 @@
     .pl-ding { width: 76px; } .pl-ding > :is(svg, img) { max-height: 90px; } .pl-lohn { width: 66px; height: 66px; } .pl-lohn .sym { font-size: 36px; }
     .pl-karte { max-width: none; max-height: none; } .pl-karte:not(.offen) { padding: 10px 14px; border-radius: 20px; } .pl-karte:not(.offen)::before { inset: 6px; border-radius: 15px; }
     .pl-fuss { grid-template: minmax(0, 1fr) var(--pl-hoch) minmax(0, 1fr) / minmax(0, 1fr); gap: 8px; padding: 0 10px 8px; }
+    .pl-mittefuss { grid-area: 2 / 1; } .pl-extra { grid-area: 3 / 1; }
     .pl-neben { place-self: end center; flex-wrap: wrap; justify-content: center; gap: 6px; } .pl-extra { place-self: start center; flex-wrap: wrap; justify-content: center; gap: 6px; }
     .knopf.pl-haupt { font-size: 18.5px; gap: 5px; padding: 0 4px; border-radius: 20px; } .pl-haupt .sym { font-size: 23px; } .pl-haupt .ort-bild.klein { width: 32px; height: 28px; }
     .knopf.pl-nebenknopf { height: 48px; padding: 0 10px; font-size: 15px; border-radius: 18px; } .pl-nebenknopf > svg:not(.sym) { width: 42px; } .pl-nebenknopf .ort-bild.klein { width: 30px; height: 26px; }
     .knopf.pl-rund { width: 44px; height: 44px; }
-    .knopf.pl-schalt { font-size: 16px; padding: 0 16px; }
+    .knopf.pl-wechsel { grid-column: 1; grid-row: 3; place-self: end center; height: 46px; padding: 0 14px 0 6px; gap: 8px; font-size: 17px; border-radius: 18px; } .pl-wechsel-zeichen { width: 34px; height: 34px; border-width: 2.5px; } .pl-wechsel-zeichen > .sym { font-size: 21px; } .pl-wechsel-zeichen > .pl-zeichen { width: 21px; height: 18px; }
   }
 }

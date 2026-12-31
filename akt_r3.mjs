@@ -25,6 +25,16 @@ const teil = {
       z6: 'Der Storch sta-pelt Ster-ne für das Fest.',
       szene: { saetze: ['Er stol-pert und lan-det auf dem Schaf!', 'Das Schaf? Es schläft wie ein Stein.'],
                heft: 'Was stapelt der Storch, und wofür? Wo landet er? Und was macht das Schaf?' },
+      sinn: {
+        spaeter: true,
+        satz: 'Der Storch sta-pelt Ster-ne für das Fest.',
+        richtig: 'sz-r3-l1-1',
+        wahl: [
+          { s: 'sz-r3-l1-1', wer: 'storch', tut: 'stapelt', was: 'sterne', bild: 'Auf einer Wiese steht der weiße Storch mit langen roten Beinen und legt mit dem Schnabel einen großen gelben Papierstern oben auf einen Turm aus gelben Papiersternen.' },
+          { s: 'sz-r3-l1-2', wer: 'specht', tut: 'stapelt', was: 'sterne', satz: 'Der Specht sta-pelt Ster-ne für das Fest.', bild: 'Auf derselben Wiese steht auf einem Baumstumpf ein Buntspecht, schwarz und weiß mit rotem Fleck am Kopf, und legt mit dem Schnabel einen großen gelben Papierstern oben auf denselben Turm aus gelben Papiersternen. Der Storch ist nicht da.' },
+          { s: 'sz-r3-l1-3', wer: 'storch', tut: 'stapelt', was: 'steine', satz: 'Der Storch sta-pelt Stei-ne für das Fest.', bild: 'Auf derselben Wiese steht der weiße Storch in derselben Haltung und legt mit dem Schnabel einen grauen Stein oben auf einen Turm aus runden grauen Steinen. Sterne sind nicht zu sehen.' }
+        ]
+      },
       frage: 'Was stapelt der Storch, wo landet er, und warum tut es ihm nicht weh?'
     },
     {

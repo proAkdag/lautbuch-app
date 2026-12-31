@@ -60,8 +60,11 @@
 .knopf.sr-ort { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 0; width: max(48px, calc(118px * var(--s, 1))); height: max(48px, calc(120px * var(--s, 1))); padding: 4px; border-radius: calc(18px * var(--s, 1)); font-size: max(16px, calc(25px * var(--s, 1))); font-weight: 700; line-height: 1.15; }
 .sr-ort .ort-bild { width: calc(62px * var(--s, 1)); height: calc(60px * var(--s, 1)); } .sr-ort-zeichen, .sr-ort-wort { white-space: nowrap; }
 .sr-punkte { display: flex; gap: calc(5px * var(--s, 1)); margin-top: 2px; } .sr-punkte > i { width: max(7px, calc(10px * var(--s, 1))); height: max(7px, calc(10px * var(--s, 1))); border-radius: 50%; border: 1.5px solid rgb(42 37 32 / .35); background: #fff; } .sr-punkte > .gold { background: #e3a21f; border-color: #8a5c06; }
-.knopf.sr-ort.leer > :not(.sr-ort-zeichen) { opacity: .5; } .knopf.sr-ort.gold { border-color: var(--gold); background: var(--gold-grund); }
+.knopf.sr-ort.leer > :not(.sr-ort-zeichen, .sr-staffelei) { opacity: .5; } .knopf.sr-ort.gold { border-color: var(--gold); background: var(--gold-grund); }
 .knopf.sr-mischung { width: max(96px, calc(156px * var(--s, 1))); background: color-mix(in srgb, var(--tuch) 26%, var(--karte)); } .sr-misch { display: block; width: calc(74px * var(--s, 1)); height: calc(59px * var(--s, 1)); } .sr-mischung .sr-ort-wort { font-size: .84em; }
+
+.sr-staffelei { display: block; height: max(13px, calc(26px * var(--s, 1))); } .sr-staffelei > svg { display: block; width: auto; height: 100%; aspect-ratio: 1; }
+.pl[data-bereich="schreiben"][data-phase="leer"] .knopf.pl-haupt { visibility: hidden; }
 .knopf.pl-nebenknopf.sr-orte-knopf > .sr-haus { width: 44px; height: 42px; }
 .sr-hinauf .sr-haus { width: 40px; height: 38px; } .sr-hinauf .sr-titel { font-size: 21px; }
 .sr-hier { display: inline-flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 700; min-width: 0; } .sr-hier .ort-bild { width: 34px; height: 30px; } .sr-hier .sr-misch { width: 40px; height: 32px; }

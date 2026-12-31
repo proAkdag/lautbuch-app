@@ -52,15 +52,15 @@ export function galerieModul(_A) {
   };
   const gemalt = (s) => !!LB_BILDDATEN[s];
   const sinnDa = (lv, sn) => sn === lv.sinn || sn.wahl.every(b => gemalt(b.s));
-  const sinnRunde = new Map();
+  const SINN_KEY = 'lautbuch.sinn.v1';
+  let sinnOffen = null;
   const sinnPeek = (teil, lv) => {
-    const da = sinne(lv).filter(sn => sinnDa(lv, sn));
-    const n = sinnRunde.get(teil.id + '|' + lv.id) || 0;
-    return da.length ? da[n % da.length] : lv.sinn;
+    const da = sinne(lv).filter(sn => sinnDa(lv, sn)), g = lies(GALERIE_KEY, {}) || {}, letzte = (lies(SINN_KEY, {}) || {})[teil.id + '|' + lv.id];
+    return da.find(sn => !g[sn.richtig]) || da[(da.findIndex(sn => sn.richtig === letzte) + 1) % da.length] || lv.sinn;
   };
   const waehleSinn = (teil, lv) => {
-    const sn = sinnPeek(teil, lv), k = teil.id + '|' + lv.id;
-    sinnRunde.set(k, (sinnRunde.get(k) || 0) + 1);
+    const sn = sinnPeek(teil, lv); sinnOffen = { k: teil.id + '|' + lv.id, s: sn.richtig };
+    _A.beimGehen(() => { sinnOffen = null; });
     return sn;
   };
   const SINN_HALT = [];
@@ -91,6 +91,7 @@ export function galerieModul(_A) {
   const sammleSzene = (s) => {
     const g = lies(GALERIE_KEY, {}) || {};
     if (!g[s]) { g[s] = 1; schreib(GALERIE_KEY, g); }
+    if (sinnOffen && sinnOffen.s === s) { schreib(SINN_KEY, { ...(lies(SINN_KEY, {}) || {}), [sinnOffen.k]: s }); sinnOffen = null; }
   };
   const szeneGross = (b, sz) => {
     document.querySelectorAll('.szene-gross').forEach(x => x.remove());
@@ -141,7 +142,7 @@ export function galerieModul(_A) {
         } else { const f = el('div', 'galerie-leer'); f.setAttribute('aria-hidden', 'true'); f.append(el('i', 'galerie-nebel')); reihe.append(f); }
       }
       const szenen = [...t.level, t.boss].filter(Boolean)
-        .flatMap(lv => sinne(lv).filter(sn => sinnDa(lv, sn)).map(sn => ({ lv, haupt: sn === lv.sinn, b: sn.wahl.find(x => x.s === sn.richtig), sz: sn.satz }))).filter(x => x.b);
+        .flatMap(lv => sinne(lv).filter(sn => sinnDa(lv, sn)).map(sn => ({ lv, haupt: sn === lv.sinn && !sn.spaeter, b: sn.wahl.find(x => x.s === sn.richtig), sz: sn.satz }))).filter(x => x.b);
       if (szenen.length) {
         const sr = el('div', 'galerie-reihe galerie-szenen');
         for (const { lv, haupt, b, sz } of szenen) {
@@ -185,7 +186,7 @@ export function galerieModul(_A) {
     main.append(wand);
     const auswahl = () => gewaehlt.size ? gesammelt.filter(([w]) => gewaehlt.has(w)) : gesammelt;
     const ueben = knopf('galerie-ueben', [sym('bild'), el('span', null, 'Üben')], () => {
-      const ws = auswahl().filter(([w]) => !szeneVon.has(w)); if (!ws.length) return;
+      const nur = (l) => l.filter(([w]) => !szeneVon.has(w)), wahl = nur(auswahl()), ws = wahl.length ? wahl : nur(gesammelt); if (!ws.length) return;
       const teile = [...new Set(ws.map(([, t]) => t))];
       bilderRaum(teile[0], { galerie: true, pool: ws.map(([w]) => w), ablenker: [...new Set(teile.flatMap(t => ablenkerWoerter(t)))] });
     }, 'Üben');
@@ -195,7 +196,7 @@ export function galerieModul(_A) {
     const nurWort = (l) => [...new Set(l.map(([w]) => w))].filter(w => !szeneVon.has(w));
     const woerterK = knopf('galerie-druck', 'nur Wörter', () => { const ws = nurWort(auswahl()), alle = ws.length ? ws : nurWort(gesammelt); if (alle.length) druckRaum(alle, 'wort'); }, 'nur Wörter drucken');
     const knoepfe = [ueben, farbig, malen, woerterK];
-    const fertig = () => { schatzWand(); knoepfe.forEach(k => ruhe(k, !gesammelt.length)); };
+    const fertig = () => { schatzWand(); const ohneWort = !nurWort(gesammelt).length; knoepfe.forEach(k => ruhe(k, k === ueben || k === woerterK ? ohneWort : !gesammelt.length)); };
     if (offen.length) {
       knoepfe.forEach(k => ruhe(k, true));
       const haeppchen = () => {

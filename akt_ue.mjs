@@ -23,6 +23,16 @@ const teil = {
       zMehr: ['Hü-te', 'grün', 'Schü-ler', 'wü-tend'],
       bilder: ['Hü-te', 'Tü-te', 'Kü-he', 'Kü-ken', 'bü-gelt'],
       z6: 'Das Kü-ken bü-gelt Hü-te!',
+      sinn: {
+        spaeter: true,
+        satz: 'Das Kü-ken bü-gelt Hü-te!',
+        richtig: 'sz-ue-l1-1',
+        wahl: [
+          { s: 'sz-ue-l1-1', wer: 'küken', tut: 'bügelt', was: 'hüte', bild: 'Auf dem Deck eines Schiffs steht ein kleines gelbes Küken an einem Bügelbrett und bügelt einen blauen Hut; auf einem Hocker daneben liegen ein roter und ein gelber Hut. Das Küken hat keinen Hut auf.' },
+          { s: 'sz-ue-l1-2', wer: 'löwe', tut: 'bügelt', was: 'hüte', satz: 'Lö-we Le-o bü-gelt Hü-te!', bild: 'Auf demselben Deck steht Löwe Leo aufrecht am selben Bügelbrett und bügelt denselben blauen Hut; auf dem Hocker daneben liegen der rote und der gelbe Hut. Leo hat keinen Hut auf, das Küken ist nicht da.' },
+          { s: 'sz-ue-l1-3', wer: 'küken', tut: 'trägt', was: 'hüte', satz: 'Das Kü-ken trägt Hü-te!', bild: 'Auf demselben Deck geht das kleine gelbe Küken und trägt den roten, den blauen und den gelben Hut als hohen, schiefen Turm auf dem Kopf. Bügelbrett, Bügeleisen und Hocker sind nicht da.' }
+        ]
+      },
       frage: 'Was bügelt das Küken? Für wen könnten die vielen Hüte sein?'
     },
     {

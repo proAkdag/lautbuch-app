@@ -25,6 +25,16 @@ const teil = {
       z6: 'Eu-le Lu-na schläft im Beu-tel!',
       szene: { saetze: ['O-pa sucht sei-nen Hut im Heu.'],
                heft: 'Wo schläft Luna? Was sucht Opa? Wo könnte sein Hut sein?' },
+      sinn: {
+        spaeter: true,
+        satz: 'Eu-le Lu-na schläft im Beu-tel!',
+        richtig: 'sz-eu-l1-1',
+        wahl: [
+          { s: 'sz-eu-l1-1', wer: 'eule', tut: 'schläft', was: 'beutel', bild: 'In der Scheune hängt an einem Balken ein cremefarbener Zugbeutel mit Kordel; darin steckt Eule Luna bis zur Brust und schläft mit geschlossenen Augen. Der Holzboden ist leer, Heu ist nicht zu sehen.' },
+          { s: 'sz-eu-l1-2', wer: 'maus', tut: 'schläft', was: 'beutel', satz: 'Die Maus schläft im Beu-tel!', bild: 'In derselben Scheune hängt derselbe Beutel am Balken; darin steckt die graue Maus, Kopf und Vorderpfoten schauen groß über den Rand, und schläft mit geschlossenen Augen. Der Holzboden ist leer, Heu und Eule sind nicht zu sehen.' },
+          { s: 'sz-eu-l1-3', wer: 'eule', tut: 'schläft', was: 'heu', satz: 'Eu-le Lu-na schläft im Heu!', bild: 'In derselben Scheune liegt ein großer gelber Heuhaufen; darin steckt Eule Luna bis zur Brust und schläft mit geschlossenen Augen. Der Beutel ist nicht zu sehen.' }
+        ]
+      },
       frage: 'Wo schläft Eule Luna, und was sucht Opa? Wo ist sein Hut wohl?'
     },
     {

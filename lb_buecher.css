@@ -255,7 +255,7 @@
 .buch-komp .buch-text { position: absolute; left: 0; right: 0; bottom: 0; box-shadow: none; } .buch-komp .buch-text-innen { margin-block: auto; align-items: flex-start; gap: .34em; } .buch-komp .buch-satz { text-align: left; text-wrap: pretty; } .buch-komp .buch-satz .satz { justify-content: flex-start; }
 .buch-komp .bk-ganz { display: none; }
 @container (max-aspect-ratio: 6 / 5) {
-  .buch-komp { --bh: min(75cqw, 45cqh); --rh: min(24cqw, 13cqh); } .buch-komp.kurz { --bh: min(75cqw, 49cqh); --rh: min(15cqw, 11cqh); } .buch-komp.lang { --bh: min(75cqw, 43cqh); --rh: min(14cqw, 9cqh); } .buch-komp .bk-bild { aspect-ratio: auto; height: var(--bh); } .blick-hoch .bk-foto { object-position: 50% 6%; } .blick-halb .bk-foto { object-position: 50% 27%; } .blick-tief .bk-foto { object-position: 50% 88%; } .buch-komp:is(.alt, .p-weiss, .p-traum, .p-brief, .p-hell, .p-abend) .bk-foto { object-fit: contain; }
+  .buch-komp { --bh: min(75cqw, 45cqh); --rh: min(24cqw, 13cqh); } .buch-komp.kurz { --bh: min(75cqw, 49cqh); --rh: min(15cqw, 11cqh); } .buch-komp.lang { --bh: min(75cqw, 43cqh); --rh: min(14cqw, 9cqh); } .buch-komp.fuss { --bh: min(75cqw, 58cqh); --rh: min(15cqw, 9cqh); } .buch-komp .bk-bild { aspect-ratio: auto; height: var(--bh); } .blick-hoch .bk-foto { object-position: 50% 6%; } .blick-halb .bk-foto { object-position: 50% 27%; } .blick-tief .bk-foto { object-position: 50% 88%; } .blick-fuss .bk-foto { object-position: 50% 100%; } .buch-komp:is(.alt, .p-weiss, .p-traum, .p-brief, .p-hell, .p-abend) .bk-foto { object-fit: contain; }
   .buch-komp .buch-text { top: var(--bh); padding: 6px clamp(22px, 6cqw, 56px) calc(var(--rh) + 24px); } .buch-komp .bk-r { left: 10%; width: 80%; height: var(--rh); bottom: 20px; scale: 1.4; }
   .buch-komp.unten .buch-bildfeld { top: auto; bottom: 0; } .buch-komp.unten .buch-text { top: 0; bottom: var(--bh); padding-top: calc(var(--rh) + 20px); padding-bottom: 6px; } .buch-komp.unten .bk-r { top: 14px; bottom: auto; }
   .buch-komp > .buch-seitenzahl { left: auto; right: 12px; bottom: 10px; } .buch-komp.unten > .buch-seitenzahl { bottom: auto; top: 10px; }
@@ -273,11 +273,13 @@
 .buch-pdf-komp { --pb: 595px; --pr: 190px; --ps: 34px; --po: .5; }
 .buch-pdf-komp .bk-bild { position: absolute; left: 0; top: 0; width: 794px; height: var(--pb); aspect-ratio: auto; overflow: hidden; }
 .buch-pdf-komp .bk-foto { inset: auto; left: 0; top: calc((var(--pb) - 595px) * var(--po)); width: 794px; height: 595px; }
-.buch-pdf-komp .blick-hoch { --po: .06; } .buch-pdf-komp .blick-halb { --po: .27; } .buch-pdf-komp .blick-tief { --po: .88; }
+.buch-pdf-komp .blick-hoch { --po: .06; } .buch-pdf-komp .blick-halb { --po: .27; } .buch-pdf-komp .blick-tief { --po: .88; } .buch-pdf-komp .blick-fuss { --po: 1; }
 .buch-pdf-komp:is(.alt, .rand) .bk-foto { top: 0; height: var(--pb); width: calc(var(--pb) * 4 / 3); left: calc((794px - var(--pb) * 4 / 3) / 2); } .buch-pdf-komp.unten .bk-bild { top: auto; bottom: 0; }
 .buch-pdf-komp .buch-pdf-text { position: absolute; left: 76px; right: 60px; top: calc(var(--pb) + 27px); display: flex; flex-direction: column; align-items: flex-start; gap: 12px; } .buch-pdf-komp.unten .buch-pdf-text { top: 64px; } .buch-pdf-komp .buch-pdf-satz { text-align: left; font-size: var(--ps); } .buch-pdf-komp .buch-pdf-satz .satz { justify-content: flex-start; }
 .buch-pdf-komp .bk-r { left: 172px; width: 450px; height: var(--pr); bottom: 34px; } .buch-pdf-komp.unten .bk-r { bottom: calc(var(--pb) - 7px); }
 .lb-pdf-seite .buch-pdf-komp > .buch-seitenzahl { left: 40px; bottom: 34px; } .lb-pdf-seite .buch-pdf-komp.unten > .buch-seitenzahl { bottom: auto; top: 34px; left: auto; right: 34px; }
 @media (max-height: 560px) and (orientation: landscape) { .buch-komp .buch-text { padding: 12px 16px 26px 30px; } .buch-komp.mit-l .buch-text { padding-bottom: 44px; } .buch-komp > .buch-seitenzahl { left: 6px; bottom: 6px; scale: .8; } }
+
+.lb-buch .buch-seite.buch-einmal :is(.silbe, .halt)::after { opacity: 0; }
 
 body:has(> .lb-buch) .schienen-knopf[data-ziel="mehr"] { visibility: hidden; }

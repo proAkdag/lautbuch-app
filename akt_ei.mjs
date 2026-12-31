@@ -25,6 +25,16 @@ const teil = {
       z6: 'Ein Schwein rei-tet ein Schaf.',
       szene: { saetze: ['Ma-ma eilt mit Ei-ern.', 'Rums! Die Ei-er sind Brei!'],
                heft: 'Wer reitet auf wem? Womit eilt Mama? Was passiert mit den Eiern?' },
+      sinn: {
+        spaeter: true,
+        satz: 'Ein Schwein rei-tet ein Schaf.',
+        richtig: 'sz-ei-l1-1',
+        wahl: [
+          { s: 'sz-ei-l1-1', wer: 'schwein', tut: 'reitet', was: 'schaf', bild: 'Auf einem Wiesenweg reitet ein rosa Schwein vergnügt auf dem Rücken eines Schafs und hält rote Zügel; das Schaf trabt auf allen vier Beinen.' },
+          { s: 'sz-ei-l1-2', wer: 'meise', tut: 'reitet', was: 'schaf', satz: 'Ei-ne Mei-se rei-tet ein Schaf.', bild: 'Auf demselben Wiesenweg reitet eine große, runde Blaumeise mit gelbem Bauch vergnügt auf dem Rücken desselben Schafs und hält die roten Zügel im Schnabel; das Schaf trabt auf allen vier Beinen.' },
+          { s: 'sz-ei-l1-3', wer: 'schwein', tut: 'reitet', was: 'esel', satz: 'Ein Schwein rei-tet ei-nen E-sel.', bild: 'Auf demselben Wiesenweg reitet das rosa Schwein vergnügt auf dem Rücken eines grauen Esels mit langen Ohren und hält rote Zügel; der Esel trabt auf allen vier Beinen.' }
+        ]
+      },
       frage: 'Wer reitet hier, und auf wem? Und was passiert mit Mamas Eiern?'
     },
     {

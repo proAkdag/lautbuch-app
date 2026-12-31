@@ -72,10 +72,9 @@ export function platte(o) {
   };
   if (o.haupt) haupt(o.haupt);
 
-  if (o.schalter) {
-    const s = el('div', 'pl-schalter'), S = o.schalter; s.setAttribute('role', 'group'); s.setAttribute('aria-label', S.name || 'Ansicht');
-    for (const w of S.wahl) { const b = knopf('pl-schalt' + (w.klasse ? ' ' + w.klasse : ''), el('span', null, w.wort), () => { if (w.id !== S.an) S.tu(w.id); }, w.wort); b.dataset.wahl = w.id; b.setAttribute('aria-pressed', String(w.id === S.an)); s.append(b); }
-    (document.querySelector('.leiste .kruemel') || document.querySelector('.leiste')).append(s);
+  if (o.wechsel) {
+    const w = o.wechsel, z = el('span', 'pl-wechsel-zeichen'); z.append(zeichen(w.zeichen));
+    fuss.append(knopf('pl-wechsel' + (w.klasse ? ' ' + w.klasse : ''), [z, el('span', 'pl-wort', w.wort)], () => w.tu(), w.wort));
   }
   const ersetze = (feld) => (...n) => { feld.replaceChildren(...n); for (const x of n) if (x instanceof Element) kommt(x, 0, 8, 320); };
   return { el: g, tuch, karte, wahlFeld, get hauptKnopf() { return hauptKnopf; }, serie, haupt, rechts: ersetze(rechts), links: ersetze(links), neben: ersetze(neben), extra: ersetze(extra), waehle, reiterGold, golden: (an) => { karte.classList.toggle('gold', !!an); } };

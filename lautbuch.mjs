@@ -280,10 +280,27 @@ import { lauteModul } from './lb_laute.mjs';
     schreib(BEREINIGT_KEY, 1);
   };
   bereinigeV55();
+  const ohneZeichen = (w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+  const STEINE_KEY = 'lautbuch.bereinigt.steine.v1';
+  const bereinigeSteine = () => {
+    if (lies(STEINE_KEY, null)) return;
+    for (const id of Object.keys(TEILE)) {
+      const st = !TEILE[id].festerFall && licht[id].stolper; if (!st) continue;
+      let geaendert = false;
+      for (const k of Object.keys(st)) {
+        if (!Array.isArray(st[k])) continue;
+        const rein = [...new Set(st[k].map(w => ohneZeichen(String(w))).filter(Boolean))];
+        if (rein.join('|') !== st[k].join('|')) { st[k] = rein; geaendert = true; }
+      }
+      if (geaendert) speichern(id);
+    }
+    schreib(STEINE_KEY, 1);
+  };
+  bereinigeSteine();
   const liegtHier = (teil, lv) => { const lz = lesezeichen(); return !!lz && lz.teil === teil.id && lz.level === lv.id; };
   const stolper = (teil, lv) => ((licht[teil.id].stolper ||= {})[lv.id] ||= []);
   const herkunft = (teil, wort) => {
-    const norm = (x) => teil.festerFall ? x : x.toLowerCase().replace(/[-.,!?]/g, '');
+    const norm = (x) => teil.festerFall ? x : ohneZeichen(x.toLowerCase()).replace(/-/g, '');
     const w = norm(wort);
     const daten = (lv, mitZeigen) => [lv.tafel, lv.ketten, lv.woerter, lv.gemischt,
       ...(mitZeigen ? [lv.pruefung, lv.z4 && [lv.z4], lv.z5 && [lv.z5], lv.zMehr && [lv.zMehr], lv.z6 && [lv.z6.split(' ')]] : [])].filter(Boolean).flat(2);
@@ -314,7 +331,7 @@ import { lauteModul } from './lb_laute.mjs';
   };
   const zeilenSteine = (teil, z) => {
     if (z.dataset.art === 'buchstaben') return z.dataset.text.split(' ');
-    return z.dataset.text.split(' ').map(w => w.replace(/[.,!?]/g, '')).filter(Boolean);
+    return z.dataset.text.split(' ').map(w => teil.festerFall ? w.replace(/[.,!?]/g, '') : ohneZeichen(w)).filter(Boolean);
   };
   const alleGelerntenZeilen = () => {
     const pool = new Map();
@@ -504,7 +521,7 @@ import { lauteModul } from './lb_laute.mjs';
     const szenen = [];
     for (const { t } of galerieOrte()) for (const lv of [...t.level, t.boss].filter(Boolean)) for (const sn of sinne(lv)) {
       const b = sinnDa(lv, sn) && sn.wahl.find(x => x.s === sn.richtig);
-      if (b && (g[b.s] || (sn === lv.sinn && licht[t.id][lv.id]))) szenen.push((D[b.s] || {}).farbe);
+      if (b && (g[b.s] || (sn === lv.sinn && !sn.spaeter && licht[t.id][lv.id]))) szenen.push((D[b.s] || {}).farbe);
     }
     const wer = (figurStand() || {}).wer, moebel = ['ding-teppich', 'ding-pfeil', 'ding-regal', 'ding-klotz', 'ding-truhe', 'ding-truhe-offen', 'ding-tuer', 'ding-fenster',
       ...(FIGUR_BILD[wer] || []), FIGUR_SEITE[wer]].map(k => (D[k] || {}).farbe);

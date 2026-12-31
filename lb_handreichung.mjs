@@ -71,17 +71,17 @@ const LAUTBUCH_HANDREICHUNG = {
     {
       id: 'ueben', titel: 'Eine Lektion: Üben am Kartentisch', symbol: 'haus',
       teile: [
-        { p: 'Jede Lektion hat zwei Teile: Üben und Zeigen. Oben rechts schalten Sie um. Im Üben lesen Sie gemeinsam. Hier darf geholfen werden. Oben wählen Sie das Blatt: Silben, Ketten oder Wörter (im Prolog Buchstaben bzw. Ähnliche und Gemischt, in den Regel-Toren Paare, am Leuchtturm Kurz und Lang).' },
+        { p: 'Jede Lektion hat zwei Teile: Üben und Zeigen. Der große Knopf „Zeigen“ unten rechts am Tisch führt hinüber, dort bringt „Üben“ Sie an derselben Stelle zurück. Im Üben lesen Sie gemeinsam. Hier darf geholfen werden. Oben wählen Sie das Blatt: Silben, Ketten oder Wörter (im Prolog Buchstaben bzw. Ähnliche und Gemischt, in den Regel-Toren Paare, am Leuchtturm Kurz und Lang).' },
         { p: 'Auf dem Tisch liegt immer eine große Karte. Links wartet der Stapel, rechts wächst der goldene Stapel. Die Karten kommen in freier Reihenfolge. So liest Ihr Kind wirklich, was dasteht, und nicht die auswendig gelernte Folge.' },
         { liste: [
-          '„gelesen“: Ihr Kind hat die Karte selbst gelesen. Ihr Rand wird ein Stück golden. Nach dreimal Lesen ist er ganz golden, und die Karte wandert auf den goldenen Stapel. Von dort kommt sie ab und zu wieder.',
-          '„gestolpert“: Es hat gehakt, oder Sie mussten helfen. Ein Stein fällt in die Schale, und die Karte kommt bald wieder. Gold geht dabei nie verloren. Liest Ihr Kind die Karte später selbst, ist der Stein weg.',
+          '„gelesen“: Ihr Kind hat die Karte selbst gelesen. Ihr Rand wird golden, und die Karte wandert auf den goldenen Stapel. Karten ohne Gold gehen vor, eine goldene kommt nur ab und zu wieder.',
+          '„gestolpert“: Es hat gehakt, oder Sie mussten helfen. Ein Stein fällt in die Schale, und die Karte kommt bald wieder. Gold geht dabei nie verloren. Liest Ihr Kind die Karte später selbst, ist der Stein weg und die Karte golden.',
           'Der Pfeil links unten nimmt den letzten Tipp zurück, falls Sie sich vertippt haben.',
           'Ein Tipp auf den Stapel legt alle Karten des Blatts nebeneinander, jede mit ihrem Gold. Ein Tipp auf eine Karte hebt sie hervor. „zum Tisch“ führt zurück.',
           'Ein kurzer Wisch nach links zählt wie „gelesen“, einer nach rechts holt die vorige Karte zurück.'
         ] },
         { p: 'Auf der Karte dürfen Sie mit Finger oder Stift zeigen. Ruhen auf dem Wort und langsames Mitfahren unter den Silben lösen nichts aus. Der Stift zeigt nur, er blättert nie. Auch langes Drücken tut nichts mehr.' },
-        { p: 'Ab und zu liegt eine schon goldene Karte aus einer früheren Lektion dazwischen. So bleiben zum Beispiel ch und ie wach. Lesen Sie sie einfach mit.' },
+        { p: 'Auf dem Tisch liegen nur Karten dieser Lektion. Frühere Laute stecken in ihren Ketten und Wörtern, und alte Karten kommen am Feuer wieder.' },
         { p: 'Das Blatt „Stolpersteine“ sammelt die Karten dieser Lektion, die noch wackeln: gestolperte aus dem Üben und vorgezeigte aus dem Zeigen. Liest Ihr Kind dort eine Karte selbst, ist der Stein weg.' },
         { p: 'Der Knopf „Aa“ unten rechts neben „gelesen“ ändert die Schrift: GROSS, klein oder gemischt (im Prolog stehen groß und klein fest). Das Gold gilt je Schrift. Wer in GROSS sicher ist, darf in klein noch üben. Im Blatt Stolpersteine wählen Sie dort auch, ob nur diese Lektion oder alle Lektionen des Orts drankommen.' },
         { p: 'Hinter „Aa“ blenden Sie auch die Silbenbögen aus und wieder ein. Tippen Sie auf „ohne Bögen“, wenn Ihr Kind Wörter schon sicher liest. Das gilt im ganzen Buch, nur im Radio bleiben die Bögen. Ein kurzer Tipp mit dem Finger auf ein Wort lässt seine Silben trotzdem aufleuchten. Daneben schalten „mit Farben“ und „ohne Farben“ die Farben der Buchstaben. Ohne Farben ist die Schrift dunkel wie in gedruckten Büchern.' },
@@ -89,9 +89,9 @@ const LAUTBUCH_HANDREICHUNG = {
       ]
     },
     {
-      id: 'zeigen', titel: 'Eine Lektion: Zeigen', symbol: 'raute',
+      id: 'zeigen', titel: 'Eine Lektion: Zeigen', symbol: 'boss',
       teile: [
-        { p: 'Im Zeigen liest Ihr Kind allein. Es beginnt mit drei Zeilen Anlauf zum Aufwärmen. Sie zählen nicht, oben stehen dabei noch keine Lichtpunkte, Sie tippen nur „weiter“.' },
+        { p: 'Im Zeigen liest Ihr Kind allein. Der Tisch steht jetzt im Abendlicht. Es beginnt mit drei Zeilen Anlauf zum Aufwärmen. Sie zählen nicht, oben stehen dabei noch keine Lichtpunkte, Sie tippen nur „weiter“.' },
         { p: 'Danach kommt die Karte „Jetzt du.“. Ab hier zählt es: Tippen Sie auf „Los“, dann erscheinen oben kleine Lichtpunkte, einer je Zeile. Es kommen Wörter aus dem Üben, Ankerwörter, die Ihr Kind noch nie gesehen hat, und zum Schluss Sätze, die eine kleine Geschichte erzählen. Die Wörter wechseln: Jeder Durchgang zieht seine Wörter aus einem doppelt so großen Vorrat, darum lohnt auch ein zweiter Durchgang. Die Sätze bleiben gleich.' },
         { p: 'Sie entscheiden nach jeder Zeile: „gelesen“, wenn Ihr Kind selbst bis zum Ende gekommen ist, oder „vorgezeigt“, wenn Sie helfen mussten. Vorgezeigte Wörter wandern als Stolpersteine ins Üben dieser Lektion. Werden sie später im Zeigen gelesen, verschwinden sie wieder.' },
         { p: 'Liest Ihr Kind ohne Stocken, leuchtet der Stern. Langsames, genaues Lesen zählt als gelesen. Auch wenn Ihr Kind sich selbst verbessert, hat es gelesen.' },

@@ -33,7 +33,7 @@ const LB_AUSGABE = (() => {
     if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
       try {
         mark('teilen');
-        navigator.share({ files: [file] }).then(() => { if (opt.ok) opt.ok(); }).catch((e) => { if (e && e.name === 'AbortError') return; moodleApp ? (opt.fehlt ? opt.fehlt() : ansicht()) : dl(true); });
+        navigator.share({ files: [file] }).then(() => { if (opt.ok) opt.ok(); }).catch((e) => { if (e && e.name === 'AbortError') { if (opt.abbruch) opt.abbruch(); return; } if (moodleApp) { opt.fehlt ? opt.fehlt() : ansicht(); return; } dl(true); if (opt.geladen) opt.geladen(); });
         return;
       } catch (e) {}
     }

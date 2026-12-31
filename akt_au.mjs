@@ -23,6 +23,16 @@ const teil = {
       zMehr: ['Haus', 'laut', 'braun', 'Ur-laub'],
       bilder: ['Haus', 'Maus', 'Au-to', 'Rau-pe', 'baut', 'Bauch'],
       z6: 'Ei-ne Maus saust im Au-to zum Haus.',
+      sinn: {
+        spaeter: true,
+        satz: 'Ei-ne Maus saust im Au-to zum Haus.',
+        richtig: 'sz-au-l1-1',
+        wahl: [
+          { s: 'sz-au-l1-1', wer: 'maus', tut: 'saust', was: 'auto', bild: 'Eine kleine graue Maus mit großen Ohren saust in einem offenen roten Auto über einen Feldweg auf ein kleines Haus mit rotem Dach zu; kurze Striche hinter dem Auto zeigen das Tempo.' },
+          { s: 'sz-au-l1-2', wer: 'raupe', tut: 'saust', was: 'auto', satz: 'Ei-ne Rau-pe saust im Au-to zum Haus.', bild: 'Eine dicke grüne Raupe saust in demselben offenen roten Auto über denselben Feldweg auf dasselbe Haus zu; kurze Striche hinter dem Auto zeigen das Tempo. Die Maus ist nicht da.' },
+          { s: 'sz-au-l1-3', wer: 'maus', tut: 'saust', was: 'zug', satz: 'Ei-ne Maus saust im Zug zum Haus.', bild: 'Dieselbe kleine graue Maus saust in einer kleinen bunten Dampflok mit einem Wagen auf Schienen auf dasselbe Haus zu; kurze Striche hinter dem Zug zeigen das Tempo. Ein Auto ist nicht zu sehen.' }
+        ]
+      },
       frage: 'Wer sitzt im Auto, und wohin saust es?'
     },
     {

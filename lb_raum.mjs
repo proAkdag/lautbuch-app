@@ -12,9 +12,9 @@ export function raumModul(_A) {
     kopfLeiste(teil, lv.id, lv);
     document.body.classList.add(modus === 'ueben' ? 'im-ueben' : 'im-zeigen');
      sinnVorladen(teil, lv);
-    const schalter = { name: 'Üben oder Zeigen', an: modus, tu: (m) => level(teil, lv, m), wahl: [{ id: 'ueben', wort: 'Üben', klasse: 'ueben-tuer' }, { id: 'zeigen', wort: 'Zeigen', klasse: 'zeigen-tuer' }] };
-    if (modus === 'ueben') ueben(teil, lv, schalter, blatt); else lauf(teil, lv, schalter, false);
-    const tuer = document.querySelector('.leiste .ueben-tuer'); if (tuer) tuer.append(sym('stein', 'tuer-stein' + (stolper(teil, lv).length ? '' : ' aus')));
+    if (modus === 'ueben') ueben(teil, lv, { wort: 'Zeigen', zeichen: 'boss', klasse: 'zeigen-tuer', tu: () => level(teil, lv, 'zeigen') }, blatt);
+    else lauf(teil, lv, { wort: 'Üben', zeichen: 'silben', klasse: 'ueben-tuer', tu: () => level(teil, lv, 'ueben') }, false);
+    const tuer = document.querySelector('.ueben-tuer'); if (tuer) tuer.append(sym('stein', 'tuer-stein' + (stolper(teil, lv).length ? '' : ' aus')));
   }
 
   level = sanft(level, 'beiTipp');

@@ -99,7 +99,7 @@ export function schreibenModul(_A) {
     leer(); platzMerken({ besucht: true }); ton('pult_auf');
     const kopf = el('div', 'kruemel sr-kopf'); kopf.append(svg(HAUS, '0 0 230 226', 'sr-haus'), el('span', 'sr-titel', 'Schreiben')); oben.append(kopf);
     const box = el('div', 'at-box'), feld = el('div', 'at-in sr-orte'); feld.setAttribute('role', 'group'); feld.setAttribute('aria-label', 'Womit möchtest du schreiben?');
-    for (const o of orteZurWahl()) { const fertig = o.stufen.every(Boolean), b = knopf('sr-ort' + (fertig ? ' gold' : o.leer ? ' leer' : ''), [...zeichenBild(o), punkteVon(o.stufen)], () => auf(o), 'Schreiben ' + (o.teil.zeichen || 'Leuchtturm') + (fertig ? ', geschafft' : '')); b.dataset.teil = o.teil.id; feld.append(b); }
+    for (const o of orteZurWahl()) { const fertig = o.stufen.every(Boolean), ohneBild = !fertig && o.leer, b = knopf('sr-ort' + (fertig ? ' gold' : ohneBild ? ' leer' : ''), [...zeichenBild(o), ohneBild ? el('span', 'sr-staffelei', WEG.dingBild('staffelei', 26)) : punkteVon(o.stufen)], () => auf(o), 'Schreiben ' + (o.teil.zeichen || 'Leuchtturm') + (fertig ? ', geschafft' : ohneBild ? ', zuerst Bilder sammeln' : '')); b.dataset.teil = o.teil.id; feld.append(b); }
     const alle = [1, 2, 3].map(n => platzStand(n).gold), m = knopf('sr-ort sr-mischung' + (alle.every(Boolean) ? ' gold' : ''), [mischBild(), el('span', 'sr-ort-wort', 'Mischung'), punkteVon(alle)], () => auf('mischung'), 'Mischung aus allen Orten'); m.dataset.teil = 'mischung'; feld.append(m);
     box.append(feld); main.append(platte({ bereich: 'schreiben', ort: 'schreiben', klasse: 'sr-auswahl', mitte: box }).el); haltePassend(box, (f) => _A.abbau.push(f)); passend(box);
   }

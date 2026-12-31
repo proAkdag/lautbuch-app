@@ -25,6 +25,16 @@ const teil = {
       z6: 'Wett-ren-nen im Park!',
       szene: { saetze: ['Das La-ma rennt, das Schaf rennt.', 'Und die Schne-cke? Sitzt schon im Ziel!'],
                heft: 'Wo rennen alle? Wer rennt? Und wo ist die Schnecke?' },
+      sinn: {
+        spaeter: true,
+        satz: 'Und die Schne-cke? Sitzt schon im Ziel!',
+        richtig: 'sz-r4-l1-1',
+        wahl: [
+          { s: 'sz-r4-l1-1', wer: 'schnecke', tut: 'sitzt', was: 'ziel', bild: 'Im Park sitzt vorn die Schnecke groß und zufrieden im Ziel, zwischen zwei Pfosten mit bunter Wimpelkette auf einem schwarz-weiß karierten Streifen; weit hinten auf dem Weg rennen das Lama und das Schaf heran.' },
+          { s: 'sz-r4-l1-2', wer: 'teddy', tut: 'sitzt', was: 'ziel', satz: 'Und der Ted-dy? Sitzt schon im Ziel!', bild: 'Im selben Park sitzt vorn ein brauner Teddy groß und zufrieden im selben Ziel, zwischen den Pfosten mit bunter Wimpelkette auf dem karierten Streifen; weit hinten rennen das Lama und das Schaf heran. Die Schnecke ist nicht da.' },
+          { s: 'sz-r4-l1-3', wer: 'schnecke', tut: 'sitzt', was: 'bank', satz: 'Und die Schne-cke? Sitzt noch auf der Bank!', bild: 'Im selben Park steht vorn anstelle des Ziels eine grüne Parkbank, darauf sitzt die Schnecke groß und zufrieden; weit hinten auf dem Weg rennen das Lama und das Schaf. Pfosten, Wimpel und karierter Streifen sind nicht zu sehen.' }
+        ]
+      },
       frage: 'Wer gewinnt das Wettrennen, und wie kann das sein?'
     },
     {

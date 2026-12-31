@@ -39,10 +39,9 @@
   .kt-leer { background: var(--karte); padding: 24px; font-size: clamp(18px, 4.4cqw, 26px); font-weight: 700; text-align: center; text-wrap: balance; color: var(--tinte-70); }
 
   .kt-uebersicht { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; padding: 14px; border-radius: 20px; background: #faf3e5; }
-  .kt-platte.mit-uebersicht :is(.pl-neben, .pl-extra) { visibility: hidden; }
+  .kt-platte.mit-uebersicht :is(.pl-neben, .pl-extra, .pl-wechsel), .kt-platte.ziel-zeigen .pl-wechsel { visibility: hidden; }
   .kt-uebersicht-feld { flex: 1; min-height: 0; width: 100%; display: flex; justify-content: center; align-items: flex-start; padding: 8px; overflow: hidden; }
-  .kt-zelle.stufe-1 { box-shadow: inset 0 -4px 0 rgb(200 134 10 / .35); } .kt-zelle.stufe-2 { box-shadow: inset 0 -4px 0 var(--gold); }
-  .kt-zelle.stufe-3 { border-color: var(--gold); background: var(--gold-grund); }
+  .kt-zelle.ist-gold { border-color: var(--gold); background: var(--gold-grund); }
 
   .knopf.schienen-knopf.ding { width: 70px; min-height: 84px; font-size: 12.5px; color: var(--tinte); }
   .schienen-bild { width: 52px; height: 48px; overflow: visible; }

@@ -25,14 +25,14 @@ export function bossModul(_A) {
 
   const zahlBlock2 = (lv) => lv.pruefung ? lv.pruefung.length : lv.z4.length + lv.z5.length + 1 + ((lv.szene && lv.szene.saetze) || []).length;
 
-  function eingang(lv, istBoss) {
+  function eingang(lv) {
     const box = el('div', 'eingang');
-    box.append(sym(istBoss ? 'boss' : 'raute', 'gross'), el('h2', null, 'Jetzt du.'),
+    box.append(sym('boss', 'gross'), el('h2', null, 'Jetzt du.'),
       el('p', null, 'Die letzten ' + zahlBlock2(lv) + ' ohne Stocken – dann leuchtet der Stern.'));
     return box;
   }
 
-  function lauf(teil, lv, schalter, istBoss) {
+  function lauf(teil, lv, wechsel, istBoss) {
     const seite = el('div', 'seite');
     const zeilen = [];
     for (const r of anlauf(lv.anlauf)) {
@@ -61,7 +61,7 @@ export function bossModul(_A) {
     const mitte = el('div', 'la-mitte'); mitte.append(seite);
     const lohn = el('div', 'pl-lohn' + (licht[teil.id][id] ? ' da' : '')); lohn.append(sym(istBoss ? 'boss' : 'stern')); lohn.setAttribute('aria-hidden', 'true');
     const vorgezeigt = nebenKnopf('vorgezeigt', () => naechste(false));
-    const T = platte({ bereich: istBoss ? 'station' : 'lesen', ort: teil.id + '|' + id, klasse: 'lauf-tisch vor-start', schalter, serie: { ziel: gewertet.length }, mitte, rechts: [lohn],
+    const T = platte({ bereich: istBoss ? 'station' : 'zeigen', ort: teil.id + '|' + id, klasse: 'lauf-tisch vor-start', wechsel, serie: { ziel: gewertet.length }, mitte, rechts: [lohn],
       haupt: { wort: 'weiter', tu: () => tun(), klasse: 'gelesen' }, neben: [vorgezeigt] });
     main.append(T.el);
     const zeilenEinpassen = () => {
@@ -102,7 +102,7 @@ export function bossModul(_A) {
     const steinOrt = (s) => stolper(teil, istBoss ? herkunft(teil, s) : lv);
     const schwelle = (alt) => {
       inSchwelle = true; vorgezeigt.classList.add('verborgen'); kartenlicht('');
-      const box = eingang(lv, istBoss);
+      const box = eingang(lv);
       los = () => { los = null; hinweisZu(); tausche(mitte, () => {
         box.remove(); if (alt) alt.classList.remove('nachklang');
         T.el.classList.remove('vor-start'); mitte.append(seite);

@@ -25,6 +25,16 @@ const teil = {
       z6: 'Der Zau-be-rer zau-bert ei-ne Va-se für das Fest.',
       szene: { saetze: ['Huch! Aus dem Zy-lin-der reg-net es Ra-vi-o-li.', 'Pa-pa ruft: Ju-hu! Vie-le Ra-vi-o-li!'],
                heft: 'Was will der Zauberer zaubern? Was kommt aus dem Zylinder? Wer freut sich darüber?' },
+      sinn: {
+        spaeter: true,
+        satz: 'Huch! Aus dem Zy-lin-der reg-net es Ra-vi-o-li.',
+        richtig: 'sz-r2-l1-1',
+        wahl: [
+          { s: 'sz-r2-l1-1', wer: 'zylinder', tut: 'regnet', was: 'ravioli', bild: 'Auf einer Wiese schwebt ein schwarzer Zylinder mit goldenen Sternen mit der Öffnung nach unten in der Luft, viele große Ravioli regnen heraus; darunter steht der Zauberer ohne Hut und schaut verblüfft nach oben.' },
+          { s: 'sz-r2-l1-2', wer: 'vase', tut: 'regnet', was: 'ravioli', satz: 'Huch! Aus der Va-se reg-net es Ra-vi-o-li.', bild: 'Auf derselben Wiese schwebt anstelle des Zylinders eine große blaue Vase mit der Öffnung nach unten in der Luft, viele große Ravioli regnen heraus; darunter steht der Zauberer ohne Hut und schaut verblüfft nach oben.' },
+          { s: 'sz-r2-l1-3', wer: 'zylinder', tut: 'regnet', was: 'blumen', satz: 'Huch! Aus dem Zy-lin-der reg-net es Blu-men.', bild: 'Auf derselben Wiese schwebt derselbe schwarze Zylinder mit der Öffnung nach unten in der Luft, viele große bunte Blumen regnen heraus; darunter steht der Zauberer ohne Hut und schaut verblüfft nach oben.' }
+        ]
+      },
       frage: 'Was will der Zauberer zaubern, was kommt stattdessen, und wer freut sich?'
     },
     {

@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const APP_VERSION = '1.8.2';
+  const APP_VERSION = '1.9.0';
   const VOR = 'lautbuch.';
   const PROFIL = window.LB_PROFIL || null, NR = PROFIL ? PROFIL.aktiv() : 1;
   const appKey = (basis, nr) => nr === 1 ? basis : basis.replace(/\.v1$/, '.p' + nr + '.v1');
