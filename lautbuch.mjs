@@ -31,6 +31,7 @@ import { ortModul } from './lb_ort.mjs';
 import { raumModul } from './lb_raum.mjs';
 import { galerieModul } from './lb_galerie.mjs';
 import { lauteModul } from './lb_laute.mjs';
+import { vergroessert } from './lb_ruhe.mjs';
 
 (() => {
   'use strict';
@@ -47,7 +48,7 @@ import { lauteModul } from './lb_laute.mjs';
   const ruhigSetzen = () => document.documentElement.classList.toggle('ruhig', RUHIG.matches);
   if (RUHIG.addEventListener) RUHIG.addEventListener('change', ruhigSetzen);
   ruhigSetzen();
-  const vhSetzen = () => { const h = window.innerHeight; if (h > 0) document.documentElement.style.setProperty('--vh', (h / 100) + 'px'); };
+  const vhSetzen = () => { const h = window.innerHeight; if (h > 0 && !vergroessert()) document.documentElement.style.setProperty('--vh', (h / 100) + 'px'); };
   vhSetzen();
   window.addEventListener('resize', vhSetzen);
   window.addEventListener('orientationchange', () => { vhSetzen(); setTimeout(vhSetzen, 250); });

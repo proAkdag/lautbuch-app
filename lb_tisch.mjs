@@ -218,7 +218,7 @@ export function tischModul(_A) {
       if (gesperrt || !jetzt || uebersicht) return;
       const { s, k, f } = jetzt, vor = art === 'stolper' ? 0 : stufe(s), stein = istStein(s), d = durchgang;
       verlauf.push({ s, f, vor, stein }); gearbeitet();
-      let warte = 0; const wirdGold = art === 'stolper' || vor + 1 === GANZ;
+      let warte = 0;
       if (art === 'stolper') { heil.add(s); steinRaus(s); k.classList.add('ganz'); }
       else {
         if (stein) { steinRaus(s); k.classList.remove('stein'); }
@@ -228,7 +228,7 @@ export function tischModul(_A) {
       sperre(warte + 620);
       setTimeout(() => {
         if (!lebt(d)) return;
-        klang(wirdGold ? 'karte_gold' : 'karte_weg', 306);
+        klang('karte_weg', 306);
         jetzt = null; fliegt(k, ziel.querySelector('.kt-lagen')).then(() => { if (lebt(d)) mengenZeigen(); });
         setTimeout(() => { if (lebt(d)) naechste(); }, ruhig() ? 0 : 170);
       }, ruhig() ? 0 : warte);

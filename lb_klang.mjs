@@ -4,7 +4,7 @@ import { ruhig } from './lb_bewegung.mjs';
 const K = {
   karte_zieht: [['karte_zieht_2', 340, 475], ['karte_zieht_3', 60, 295], ['karte_zieht_4', 115, 277]],
   karte_weg: [['karte_weg_2', 230, 400], ['karte_weg_3', 160, 400], ['karte_weg_4', 25, 400]],
-  karte_gold: [['karte_gold', 40, 942]], stein_faellt: [['stein_faellt', 715, 1120]], silbe_leuchtet: [['silbe_leuchtet', 25, 300]],
+  stein_faellt: [['stein_faellt', 715, 1120]], silbe_leuchtet: [['silbe_leuchtet', 25, 300]],
   buch_auf: [['buch_auf', 690, 980]], buch_zu: [['buch_zu', 25, 800]], falz: [['falz', 95, 1264]], land_klappt: [['land_klappt', 105, 515]],
   stern: [['stern', 195, 1422]], boss_wolken: [['boss_wolken', 700, 2635]], truhe_auf: [['truhe_auf', 55, 416]],
 };
